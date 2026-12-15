@@ -1,0 +1,1624 @@
+\documentclass[11pt]{article}
+
+\usepackage{amsmath, amssymb, amsfonts, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{mathtools}
+\geometry{margin=1in}
+
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}{Remark}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator{\Tr}{Tr}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\vect}[1]{\mathbf{#1}}
+
+\title{Semantic Network Epidemic Model (S-NEM):\\
+A Content-Aware Framework for Information Diffusion\\[6pt]
+\large with Influence-Weighted Transmission and Persona Embeddings}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present the \textbf{Semantic Network Epidemic Model (S-NEM)}, a seven-state compartmental process on a directed social graph in which transmission and internal engagement rates depend on \emph{learned persona embeddings} and a \emph{content (meme) vector}. Classical diffusion models (Independent Cascade, Linear Threshold, SIR-type) treat edges as homogeneous; here, pairwise rates combine sender influence, topic resonance for sender and receiver, homophily, and optional edge weights. We specify persona construction, the full mean-field ODE system, a saturating exposure law, a Monte Carlo analogue, a practical $R_0$ approximation, threshold and herd-immunity interpretations, a complex-contagion extension, echo-chamber diagnostics, and an empirical section with metrics, tables, and honest comparison to topology-only baselines on Reddit reply data.
+\end{abstract}
+
+\paragraph{Reading guide.}
+\textbf{Sections~\ref{sec:nomenclature}--\ref{sec:persona}} fix symbols and define how user and content vectors are built. \textbf{Sections~\ref{sec:states}--\ref{sec:internal}} specify the compartmental dynamics. \textbf{Sections~\ref{sec:ode}--\ref{sec:mc}} give continuous-time and discrete-time simulators. \textbf{Sections~\ref{sec:R0}--\ref{sec:herd}} analyse thresholds, decay and final size. \textbf{Sections~\ref{sec:complex}--\ref{sec:echo}} are optional extensions and applications. \textbf{Section~\ref{sec:analytic}} collects results on seeding, semantic bottlenecks and opinion dynamics. \textbf{Section~\ref{sec:results}} reports benchmarks.
+
+% ============================================================
+\section*{Nomenclature}
+\label{sec:nomenclature}
+
+\subsection*{Document conventions}
+Throughout the paper we adopt the following stylistic and notational rules:
+\begin{itemize}[nosep]
+    \item \textbf{Disease metaphor.} We reuse epidemic vocabulary (\emph{susceptible}, \emph{infected}, \emph{recovered}) as \emph{information-theoretic labels}: ``infection'' means exposure to or adoption of a meme, not a medical state.
+    \item \textbf{British spelling} is used (e.g.\ \emph{normalised}, \emph{neighbourhood}) for consistency with the manuscript style.
+    \item \textbf{Vectors} are column vectors; $\vect{u}_i, \vect{m} \in \R^d$ are $\ell_2$-normalised unless stated otherwise, so $\cos(\vect{a},\vect{b}) = \vect{a}^\top\vect{b}$.
+    \item \textbf{Directed influence.} An edge $(j,i)\in E$ means ``$j$ can influence $i$'' (information may flow from $j$ toward $i$). This matches an adjacency convention $A_{ij}=1$ when $(j,i)\in E$ (see Definition below).
+    \item \textbf{Scalar $\lambda$ vs.\ subscripted $\lambda_\cdot$.} The symbol $\lambda$ (no subscript) denotes the \emph{homophily coupling} in $\phi_{ij}$. Symbols $\lambda_\epsilon, \lambda_\nu, \dots$ are \emph{unrelated} persona-modulation strengths for internal transitions.
+    \item \textbf{Parameters vs.\ implementation.} Numeric ``default'' values in tables refer to the reference implementation in the accompanying code repository; any empirical table in Section~\ref{sec:results} may use slightly different settings for a given experiment---the JSON logs should be treated as ground truth for those runs.
+\end{itemize}
+
+\subsection*{Sets, Indices, and Topology}
+\begin{description}[leftmargin=3cm, style=multiline, font=\bfseries]
+    \item[$G=(V,E)$] Directed social graph with user set $V$ and edge set $E$.
+    \item[$N$] Total number of users ($|V|$).
+    \item[$A$] Adjacency matrix; $A_{ij}=1$ if user $j$ can influence user $i$.
+    \item[$\mathcal{N}(i)$] Neighbourhood of user $i$ (incoming connections).
+    \item[$\ell_j$] \textbf{Influence Score}. Relative broadcasting power/centrality of user $j$.
+\end{description}
+
+\subsection*{Embeddings and Semantics}
+\begin{description}[leftmargin=3cm, style=multiline, font=\bfseries]
+    \item[$\vect{u}_i$] \textbf{Persona Embedding}. Unit vector $\in \mathbb{S}^{d-1}$ representing user $i$'s interests.
+    \item[$\vect{m}$] \textbf{Content Embedding}. Unit vector $\in \mathbb{S}^{d-1}$ representing the message.
+    \item[$\psi_i$] \textbf{Topic Resonance}. Probability that user $i$ resonates with content $\vect{m}$.
+    \item[$\phi_{ij}$] \textbf{Homophily Factor}. Transmission multiplier based on similarity of $\vect{u}_i$ and $\vect{u}_j$.
+    \item[$d$] Dimension of the embedding space (e.g., 384).
+\end{description}
+
+\subsection*{Model Parameters}
+\begin{description}[leftmargin=3cm, style=multiline, font=\bfseries]
+    \item[$\beta_0$] \textbf{Base Transmission Rate}. Baseline probability of infection per contact.
+    \item[$\beta_{ij}$] \textbf{Effective Transmission Rate}. Link-specific rate from $j$ to $i$.
+    \item[$\alpha$] Sensitivity of topic resonance to semantic alignment (steepness).
+    \item[$\theta$] Activation threshold for topic resonance.
+    \item[$\lambda$] Homophily coupling constant.
+    \item[$\gamma_i$] \textbf{Recovery Rate}. Content-dependent rate at which user $i$ loses interest.
+    \item[$\kappa$] Engagement retention factor (impact of alignment on $\gamma_i$).
+    \item[$\eta_B$] Booster amplification factor (infectiousness multiplier for Boosters).
+    \item[$\lambda_\epsilon, \lambda_\nu, \lambda_\zeta, \lambda_b$] Additive persona modulation parameters.
+    \item[$\kappa_\tau, \kappa_B$] Exit transition retention factors.
+    \item[$\lambda_t$] Content aging rate.
+    \item[$w_{ij}$] Edge weight (interaction history).
+\end{description}
+
+\subsection*{Compartments (States)}
+\begin{description}[leftmargin=3cm, style=multiline, font=\bfseries]
+    \item[$S$] Susceptible (never exposed).
+    \item[$E$] Exposed (content in feed).
+    \item[$V$] Viewer (passive consumption).
+    \item[$P$] Passive Engager (likes/reacts).
+    \item[$I$] Active Sharer (posts/shares).
+    \item[$B$] Booster (high-impact amplification).
+    \item[$R$] Recovered (immune/bored).
+\end{description}
+
+% ============================================================
+\section{Introduction}
+% ============================================================
+
+We introduce the \textbf{Semantic Network Epidemic Model (S-NEM)}, a framework for modelling the spread of information (memes, narratives, trends) on social networks. Classical epidemic models---Independent Cascade (IC), Linear Threshold (LT), SIR/SIS---assume a \emph{homogeneous} transmission probability that depends only on network topology. In reality, information adoption depends critically on:
+\begin{enumerate}[nosep]
+    \item the \emph{semantic alignment} between content and a user's interests,
+    \item the \emph{homophily} between the sender and the receiver, and
+    \item the \emph{broadcasting power} (influence) of the sender.
+\end{enumerate}
+
+S-NEM incorporates all three factors into a mathematically rigorous compartmental model with seven engagement states, heterogeneous transmission rates, and content-dependent recovery dynamics.
+
+\paragraph{Contributions (informal).}
+The model supplies (i) a \emph{constructive} recipe for persona vectors from text, (ii) explicit formulas for heterogeneous $\beta_{ij}$ with a double resonance gate and homophily, (iii) persona-dependent internal transitions through the engagement funnel, (iv) coupled mean-field ODEs with saturating exposure and optional content aging, (v) a Monte Carlo procedure aligned with the same rates, (vi) a computable $R_0$ surrogate, and (vii) empirical benchmarks comparing semantic and topology-only baselines.
+
+\paragraph{Related classical models.}
+Independent Cascade assigns a single propagation probability per edge; Linear Threshold requires a sufficient fraction of infected neighbours; SIR uses compartment counts with uniform mixing or mean-field degree. S-NEM \emph{specialises} to richer per-edge, per-user rates driven by $(\vect{u}_i, \vect{u}_j, \vect{m})$ and optional weights $w_{ij}$, $\ell_j$.
+
+% ============================================================
+\section{Notation and Preliminaries}
+% ============================================================
+
+We fix notation used throughout the paper. All subsequent definitions assume the graph, embeddings, and cosine similarity below unless a section explicitly states a variant (e.g.\ complex contagion).
+
+\begin{definition}[Social Network]
+Let $G = (V, E)$ be a directed graph with $N = |V|$ users.
+The adjacency matrix $A \in \{0,1\}^{N \times N}$ is defined by
+\[
+    A_{ij} =
+    \begin{cases}
+        1 & \text{if } (j,i) \in E \ (\text{user } j \text{ can influence user } i), \\
+        0 & \text{otherwise}.
+    \end{cases}
+\]
+\end{definition}
+
+\begin{definition}[Embedding Space]
+Let $d \in \mathbb{N}$ denote the embedding dimension (in our experiments $d = 384$, corresponding to the output of the \texttt{all-MiniLM-L6-v2} sentence transformer). All embedding vectors are $\ell_2$-normalised and lie on the unit sphere $\mathbb{S}^{d-1} \subset \R^d$.
+\end{definition}
+
+\begin{definition}[User Persona Embedding]
+Each user $i \in V$ is associated with a \emph{persona embedding}
+\[
+    \vect{u}_i \in \mathbb{S}^{d-1},
+\]
+constructed from the user's historical comments (see Section~\ref{sec:persona}).
+\end{definition}
+
+\begin{definition}[Content (Meme) Embedding]
+Each piece of content (post, meme, narrative) is encoded as
+\[
+    \vect{m} \in \mathbb{S}^{d-1},
+\]
+using the same sentence transformer.
+\end{definition}
+
+\begin{definition}[Cosine Similarity]
+For two unit vectors $\vect{a}, \vect{b} \in \mathbb{S}^{d-1}$, the cosine similarity reduces to the inner product:
+\[
+    \cos(\vect{a}, \vect{b}) \coloneqq \langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b} \in [-1, 1].
+\]
+\end{definition}
+
+\begin{definition}[Logistic (Sigmoid) Function]
+\[
+    \sigma(x) \coloneqq \frac{1}{1 + e^{-x}}, \qquad x \in \R.
+\]
+\end{definition}
+
+\begin{remark}[On $\sigma$ vs.\ $\psi$]
+We write $\sigma(\cdot)$ for the abstract logistic map. Topic resonance $\psi_i$ (Section~\ref{sec:transmission}) is a concrete instance $\sigma(\alpha(\cos(\vect{u}_i,\vect{m}) - \theta))$. Both notations appear: $\sigma$ when the functional form is generic, $\psi_i$ when it is tied to user $i$ and content $\vect{m}$.
+\end{remark}
+
+% ============================================================
+\section{Persona v2 Weighted Embeddings}
+\label{sec:persona}
+% ============================================================
+
+User persona vectors are constructed by a \emph{weighted mean-pooling} of the user's individual comment embeddings, followed by $\ell_2$-normalisation.
+
+\paragraph{Role in S-NEM.}
+The pipeline below is \emph{offline}: it runs once per dataset slice to produce $\{\vect{u}_i\}$. The epidemic model then treats $\vect{u}_i$ as \emph{fixed} during a simulation of a single meme $\vect{m}$. Time-varying interests would require sliding windows or sequential re-estimation (an extension; see Section~\ref{sec:extensions}).
+
+\paragraph{Encoder.}
+Every comment string is embedded with the same sentence-transformer model used for $\vect{m}$, so $\cos(\vect{u}_i, \vect{m})$ lives in a shared semantic space.
+
+\subsection{Comment Embedding}
+
+Let user $i$ have authored $K_i$ comments.
+For the $k$-th comment, the sentence transformer produces a unit vector
+\[
+    \vect{c}_{ik} \in \mathbb{S}^{d-1}, \qquad k = 1, \dots, K_i.
+\]
+
+\subsection{Weighting Scheme}
+
+Each comment $k$ of user $i$ receives a composite weight $W_{ik}$ that captures four distinct behavioural signals:
+
+\begin{equation}
+\label{eq:weight}
+    W_{ik} = w_{ik}^{(\mathrm{cons})} \cdot w_{ik}^{(\mathrm{emo})} \cdot w_{ik}^{(\mathrm{time})} \cdot w_{ik}^{(\mathrm{eng})}.
+\end{equation}
+
+\noindent Each factor is defined as follows.
+
+\paragraph{(i) Semantic Consistency.}
+Let $\bar{\vect{u}}_i^{(0)}$ denote a baseline (unweighted mean) embedding for user $i$. The consistency weight measures how on-topic comment $k$ is relative to the user's overall persona:
+\begin{equation}
+\label{eq:w_cons}
+    w_{ik}^{(\mathrm{cons})} =
+    \bigl[\max\!\bigl(0,\; \cos(\vect{c}_{ik},\, \bar{\vect{u}}_i^{(0)})\bigr)\bigr]^{\alpha_p},
+\end{equation}
+where $\alpha_p > 0$ is a steepness parameter. Higher $\alpha_p$ more aggressively down-weights comments that disagree with the user's baseline persona (large $\alpha_p$ can over-smooth diverse interests). The reference embedding script uses \textbf{$\alpha_p = 1.0$} (with $\alpha_p = 3.0$ retained in earlier experiments as a stronger consistency prior). \emph{Reproducibility:} match $\alpha_p$ to \texttt{ALPHA} in \texttt{pipeline/generate\_fandom\_embeddings\_v2.py} when regenerating vectors.
+
+\paragraph{(ii) Emotional Salience.}
+Let $\mathrm{polarity}(k) \in [-1, 1]$ denote the VADER compound sentiment score of comment $k$. The emotional salience weight up-weights comments with strong sentiment:
+\begin{equation}
+\label{eq:w_emo}
+    w_{ik}^{(\mathrm{emo})} = 1 + \beta_p\, \lvert \mathrm{polarity}(k) \rvert,
+\end{equation}
+where $\beta_p \geq 0$ controls the sensitivity. In our experiments $\beta_p = 0.5$.
+
+\paragraph{(iii) Temporal Recency.}
+Let $t_k$ denote the timestamp (Unix epoch) of comment $k$, and let $t_{\max}$ be the most recent timestamp in the dataset. The recency weight imposes exponential decay on older comments:
+\begin{equation}
+\label{eq:w_time}
+    w_{ik}^{(\mathrm{time})} = \exp\!\bigl(-\delta_p\,(t_{\max} - t_k)\bigr),
+\end{equation}
+where $\delta_p > 0$ is the decay rate (seconds$^{-1}$). In our experiments $\delta_p = 10^{-7}$.
+
+\paragraph{(iv) Community Engagement.}
+Let $s_k \in \mathbb{Z}$ denote the Reddit score (upvotes minus downvotes) of comment $k$. The engagement weight up-weights comments that received community endorsement:
+\begin{equation}
+\label{eq:w_eng}
+    w_{ik}^{(\mathrm{eng})} = 1 + \log\!\bigl(1 + \max(0, s_k)\bigr).
+\end{equation}
+
+\subsection{Aggregation and Normalisation}
+
+The weighted persona embedding for user $i$ is:
+\begin{equation}
+\label{eq:persona}
+    \hat{\vect{u}}_i =
+    \frac{\displaystyle\sum_{k=1}^{K_i} W_{ik}\, \vect{c}_{ik}}
+         {\displaystyle\sum_{k=1}^{K_i} W_{ik}},
+    \qquad
+    \vect{u}_i = \frac{\hat{\vect{u}}_i}{\lVert \hat{\vect{u}}_i \rVert_2}.
+\end{equation}
+
+\begin{remark}
+The final $\ell_2$-normalisation ensures $\vect{u}_i \in \mathbb{S}^{d-1}$, so that all subsequent cosine similarities reduce to inner products.
+\end{remark}
+
+% ============================================================
+\section{The 7-State Compartmental Model}
+\label{sec:states}
+% ============================================================
+
+Each user $i \in V$ occupies one of seven states at time $t$. We write $X_i(t) \in \{S, E, V, P, I, B, R\}$ for the state of user $i$, and for the mean-field fractions:
+\[
+    S_i(t) + E_i(t) + V_i(t) + P_i(t) + I_i(t) + B_i(t) + R_i(t) = 1,
+    \qquad \forall\, i \in V,\; t \geq 0.
+\]
+
+\paragraph{Interpretation.}
+States are \emph{exclusive}: each user is in exactly one compartment. The funnel $E \!\to\! V/P \!\to\! I$ captures deepening engagement; side exits to $R$ model boredom or satiation; $B$ represents unusually high-visibility amplification. In stochastic simulations (Section~\ref{sec:mc}), $X_i(t)$ is a discrete label; in the ODE (Section~\ref{sec:ode}), $S_i(t),\dots,R_i(t)$ are \emph{fractions} that sum to one per user index $i$ in the mean-field interpretation.
+
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+\textbf{Symbol} & \textbf{State} & \textbf{Interpretation} \\
+\midrule
+$S$ & Susceptible  & Not yet exposed to the content \\
+$E$ & Exposed      & Content has reached the user's feed \\
+$V$ & Viewer       & Passive consumption (watched / read) \\
+$P$ & Passive Engager & Low-effort interaction (like, brief comment) \\
+$I$ & Active Sharer & Generates new content, reshares \\
+$B$ & Booster      & Influencer-level amplification \\
+$R$ & Recovered    & Disengaged / immune to further spread \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The schematic below uses $\Lambda_i$ for the \emph{effective} probability flux from susceptible to exposed per unit time in the ODE (Section~\ref{sec:ode}); in discrete Monte Carlo, the corresponding quantity is the exposure probability $p_i^{(\mathrm{expose})}$ (eq.~\ref{eq:mc_exposure}).
+
+\[
+    S
+    \xrightarrow{\;\Lambda_i\;}
+    E
+    \begin{cases}
+        \xrightarrow{\;\epsilon_i\;} V
+            \begin{cases}
+                \xrightarrow{\;\eta_i\;} I \\
+                \xrightarrow{\;\nu_i\;} P
+            \end{cases} \\[4pt]
+        \xrightarrow{\;\rho_i\;} P
+            \begin{cases}
+                \xrightarrow{\;\zeta_i\;} I \\
+                \xrightarrow{\;\tau_i\;} R
+            \end{cases} \\[4pt]
+        \xrightarrow{\;\mu_i\;} B
+    \end{cases}
+    \qquad
+    I \xrightarrow{\;\gamma_i\;} R, \quad
+    I \xrightarrow{\;\beta_{\mathrm{boost},i}\;} B, \quad
+    B \xrightarrow{\;\gamma^B_i\;} R.
+\]
+
+\begin{table}[h]
+\centering
+\caption{Transition Rate Definitions}
+\label{tab:transitions}
+\begin{tabular}{@{}cll@{}}
+\toprule
+\textbf{Rate} & \textbf{Transition} & \textbf{Meaning} \\
+\midrule
+$\epsilon_i$ & $E \to V$ & Exposure to viewing rate (persona-dependent click-through). \\
+$\rho_i$ & $E \to P$ & Exposure to passive engagement (persona-dependent like). \\
+$\mu_i$ & $E \to B$ & Direct boost activation (persona + influence dependent). \\
+$\eta_i$ & $V \to I$ & Viewer to active sharer (persona-dependent conversion). \\
+$\nu_i$ & $V \to P$ & Viewer to passive engager (persona-dependent). \\
+$\zeta_i$ & $P \to I$ & Passive to active promotion (persona-dependent). \\
+$\tau_i$ & $P \to R$ & Passive drop-off (persona-dependent boredom). \\
+$\beta_{\mathrm{boost},i}$ & $I \to B$ & Active sharer to booster (influence-dependent). \\
+$\gamma^B_i$ & $B \to R$ & Booster recovery (persona-dependent). \\
+$\gamma_i$ & $I \to R$ & Active sharer recovery (content-dependent). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
+\section{Semantic Transmission with Influence}
+\label{sec:transmission}
+% ============================================================
+
+Transmission from an infectious or boosting user $j$ to a susceptible user $i$ is \emph{zero} unless $A_{ij}=1$ (edge present). The rate $\beta_{ij}$ stacks multiplicative factors: sender influence, base rate, sender and receiver resonance with $\vect{m}$, pairwise homophily, and an optional history weight $w_{ij}$.
+
+\subsection{Influence Score}
+
+\begin{definition}[Influence Score]
+Each user $j \in V$ is assigned a non-negative influence score $\ell_j \geq 0$, reflecting the user's relative broadcasting power (follower count, centrality, average engagement). The scores are normalised so that
+\[
+    \E[\ell] = \frac{1}{N} \sum_{j=1}^{N} \ell_j = 1.
+\]
+When influence data is unavailable, we use degree centrality:
+\[
+    \ell_j = \frac{\deg_{\text{out}}(j)}{\max_{v \in V} \deg_{\text{out}}(v)}.
+\]
+Here $\deg_{\text{out}}(j) = \lvert\{ i \in V : (j,i) \in E \}\rvert$ counts users that $j$ can directly influence (out-neighbours in the same orientation as $A_{ij}=1$ for $(j,i)$).
+\end{definition}
+
+\subsection{Topic Resonance}
+
+\begin{definition}[Topic Resonance]
+The topic resonance of user $i$ with respect to content $\vect{m}$ is:
+\begin{equation}
+\label{eq:psi}
+    \psi_i
+    \coloneqq
+    \psi(\vect{u}_i, \vect{m})
+    =
+    \sigma\!\bigl(\alpha\,(\cos(\vect{u}_i, \vect{m}) - \theta)\bigr)
+    =
+    \frac{1}{1 + \exp\!\bigl(-\alpha\,(\vect{u}_i^\top \vect{m} - \theta)\bigr)},
+\end{equation}
+where:
+\begin{itemize}[nosep]
+    \item $\alpha > 0$ is the \emph{sensitivity} parameter controlling the steepness of the sigmoid (in our experiments $\alpha = 5.0$),
+    \item $\theta \in \R$ is the \emph{activation threshold}: users with $\cos(\vect{u}_i, \vect{m}) < \theta$ have resonance suppressed below $0.5$ (in our experiments $\theta = 0.2$).
+\end{itemize}
+\end{definition}
+
+\begin{remark}
+The notation $\alpha$ for topic resonance sensitivity is distinct from $\alpha_p$ used in the Persona v2 consistency weight (eq.~\ref{eq:w_cons}).
+\end{remark}
+
+\subsection{Homophily Factor}
+
+\begin{definition}[Homophily Factor]
+The homophily factor between users $i$ and $j$ is:
+\begin{equation}
+\label{eq:phi}
+    \phi_{ij}
+    \coloneqq
+    \phi(\vect{u}_i, \vect{u}_j)
+    =
+    1 + \lambda \max\!\bigl(0,\; \cos(\vect{u}_i, \vect{u}_j)\bigr),
+\end{equation}
+where $\lambda \geq 0$ is the \emph{homophily coupling constant} (in our experiments $\lambda = 0.5$). Note that $\phi_{ij} \in [1, 1+\lambda]$; the $\max(0, \cdot)$ ensures that dissimilar users do not \emph{reduce} the baseline.
+\end{definition}
+
+\subsection{Transmission Rate}
+
+\begin{definition}[Pairwise Transmission Rate]
+The influence-weighted semantic transmission rate from user $j$ (infectious) to user $i$ (susceptible) is:
+\begin{equation}
+\label{eq:beta}
+\boxed{
+    \beta_{ij}
+    =
+    \ell_j \cdot \beta_0 \cdot \psi_j \cdot \psi_i \cdot \phi_{ij} \cdot w_{ij}
+}
+\end{equation}
+where:
+\begin{itemize}[nosep]
+    \item $\ell_j \geq 0$: influence score of the sender $j$ (Influence Score definition above),
+    \item $\beta_0 > 0$: base transmission rate (in our experiments $\beta_0 = 0.005$),
+    \item $\psi_j$: topic resonance of the sender $j$ (eq.~\ref{eq:psi})---content must resonate with the sender for compelling sharing,
+    \item $\psi_i$: topic resonance of the receiver $i$ (eq.~\ref{eq:psi})---content must be noticeable to the receiver,
+    \item $\phi_{ij}$: homophily factor between users $i$ and $j$ (eq.~\ref{eq:phi}),
+    \item $w_{ij} \geq 0$: edge weight capturing interaction history between $i$ and $j$ (see below).
+\end{itemize}
+The \emph{double resonance gate} $\psi_j \cdot \psi_i$ ensures that transmission is suppressed unless the content aligns with \emph{both} the sender's interests (so they share compellingly) and the receiver's interests (so they actually notice it).
+\end{definition}
+
+\begin{definition}[Edge Weight]
+When interaction history is available (e.g.\ reply counts), the edge weight is:
+\begin{equation}
+\label{eq:edge_weight}
+    w_{ij} = \min\!\Bigl(1,\; \frac{\log(1 + n_{ij})}{\log C}\Bigr),
+\end{equation}
+where $n_{ij}$ is the number of past interactions between users $i$ and $j$, and $C > 0$ is a normalisation constant. When interaction data is unavailable, $w_{ij} = 1$ for all edges.
+\end{definition}
+
+\begin{remark}[Direction of $n_{ij}$]
+Counts $n_{ij}$ should be defined consistently with the direction of influence: if $j$ influences $i$, store past $j$-to-$i$ interactions so that stronger history on $(j,i)$ increases $\beta_{ij}$. Swapping indices without transposing data would misalign weights with $A_{ij}$.
+\end{remark}
+
+\begin{remark}
+In the implementation the transmission matrix $\widetilde{B} \in \R^{N \times N}$ is stored as a sparse matrix with entry $\widetilde{B}_{ij} = A_{ij}\, \beta_{ij}$, i.e.\ non-zero only along edges of $G$.
+\end{remark}
+
+% ============================================================
+\section{Semantic Recovery}
+\label{sec:recovery}
+% ============================================================
+
+Once a user is an \emph{active sharer} $I$, they leave that state to $R$ (lose interest) or escalate to $B$ (Section~\ref{sec:internal}). The rate $\gamma_i$ models how quickly alignment with $\vect{m}$ is ``used up'' or crowded out by new content. Users disengage faster when the content is misaligned with their interests.
+
+\begin{definition}[Content-Dependent Recovery Rate]
+The recovery rate for user $i$ (from state $I$ to state $R$) is:
+\begin{equation}
+\label{eq:gamma}
+\boxed{
+    \gamma_i =
+    \gamma_0 \bigl(1 - \kappa\, \cos(\vect{u}_i, \vect{m})\bigr)
+}
+\end{equation}
+subject to $\gamma_i \geq \gamma_{\min} > 0$, where:
+\begin{itemize}[nosep]
+    \item $\gamma_0 > 0$: base recovery rate (in our experiments $\gamma_0 = 0.1$),
+    \item $\kappa \in [0, 1]$: \emph{engagement retention} parameter; higher $\kappa$ means aligned content prolongs engagement (in our experiments $\kappa = 0.5$),
+    \item $\gamma_{\min} = 0.01$: minimum recovery rate preventing permanent lock-in.
+\end{itemize}
+\end{definition}
+
+\begin{remark}
+When $\cos(\vect{u}_i, \vect{m}) = 1$ (perfect alignment), the recovery rate drops to $\gamma_0(1 - \kappa)$, i.e.\ the user stays engaged longer.
+When $\cos(\vect{u}_i, \vect{m}) = -1$ (maximum misalignment), $\gamma_i = \gamma_0(1+\kappa)$, ensuring rapid disengagement.
+\end{remark}
+
+% ============================================================
+\section{Persona-Dependent Internal Transitions}
+\label{sec:internal}
+% ============================================================
+
+Beyond the network-coupled transmission ($S \to E$) and content-dependent recovery ($I \to R$), we extend the model to make all internal behavioral transitions persona-dependent, reflecting how user interests drive engagement patterns.
+
+\paragraph{Units.}
+Rates $\epsilon_i, \rho_i, \dots$ are \emph{per unit time} in the ODE. In the discrete-time Monte Carlo code, the same symbols are used as \emph{per-step} probabilities; agreement between ODE and simulation requires choosing a time step $\Delta t$ and scaling rates, or interpreting the implementation as a phenomenological Bernoulli trial per step---see Section~\ref{sec:mc}.
+
+\subsection{Engagement Deepening Transitions}
+
+Users with higher topic resonance are more likely to progress deeper into the engagement funnel.
+
+\begin{definition}[Click-Through Rate]
+The rate at which exposed users view content:
+\begin{equation}
+\label{eq:epsilon}
+    \epsilon_i = \epsilon_0 \bigl(1 + \lambda_\epsilon\, \psi_i\bigr),
+\end{equation}
+where $\epsilon_0 > 0$ is the base click-through rate and $\lambda_\epsilon \geq 0$ controls persona sensitivity.
+\end{definition}
+
+\begin{definition}[Impulsive Engagement Rate]
+The rate of immediate passive engagement from exposure:
+\begin{equation}
+\label{eq:rho}
+    \rho_i = \rho_0 \cdot \psi_i,
+\end{equation}
+where $\rho_0 > 0$ is the base rate. Non-resonant users rarely engage impulsively.
+\end{definition}
+
+\begin{definition}[Viewer-to-Sharer Conversion]
+The rate at which viewers become active sharers:
+\begin{equation}
+\label{eq:eta}
+    \eta_i = \eta_0 \cdot \psi_i,
+\end{equation}
+where $\eta_0 > 0$ is the base conversion rate. This is the primary content-to-creation gateway.
+\end{definition}
+
+\begin{definition}[Passive-to-Active Escalation]
+The rate at which passive engagers escalate to sharing:
+\begin{equation}
+\label{eq:zeta}
+    \zeta_i = \zeta_0 \bigl(1 + \lambda_\zeta\, \psi_i\bigr),
+\end{equation}
+where $\zeta_0 > 0$ and $\lambda_\zeta \geq 0$. The additive form reflects that passive engagers have already shown interest.
+\end{definition}
+
+\subsection{Amplification Transitions}
+
+Becoming a booster requires both content resonance and broadcasting influence.
+
+\begin{definition}[Direct Boost Activation]
+The rate of instant viral amplification from exposure:
+\begin{equation}
+\label{eq:mu}
+    \mu_i = \mu_0 \cdot \psi_i \cdot \ell_i,
+\end{equation}
+where $\mu_0 > 0$ is the base rate. Both resonance and influence are required.
+\end{definition}
+
+\begin{definition}[Sharer-to-Booster Promotion]
+The rate at which active sharers gain booster momentum:
+\begin{equation}
+\label{eq:beta_boost}
+    \beta_{\mathrm{boost},i} = \beta_{\mathrm{boost},0} \cdot \ell_i \bigl(1 + \lambda_b\, \psi_i\bigr),
+\end{equation}
+where influence is the primary factor and resonance provides additional momentum.
+\end{definition}
+
+\subsection{Exit Transitions}
+
+Users aligned with content linger longer before disengaging, mirroring the recovery rate logic.
+
+\begin{definition}[Passive Drop-Off Rate]
+The rate at which passive engagers become bored:
+\begin{equation}
+\label{eq:tau}
+    \tau_i = \tau_0 \bigl(1 - \kappa_\tau\, \cos(\vect{u}_i, \vect{m})\bigr),
+\end{equation}
+subject to $\tau_i \geq \tau_{\min} > 0$, where $\kappa_\tau \in [0,1]$ controls retention.
+\end{definition}
+
+\begin{definition}[Booster Recovery Rate]
+The rate at which boosters disengage:
+\begin{equation}
+\label{eq:gamma_B}
+    \gamma^B_i = \gamma^B_0 \bigl(1 - \kappa_B\, \cos(\vect{u}_i, \vect{m})\bigr),
+\end{equation}
+subject to $\gamma^B_i \geq \gamma^B_{\min} > 0$, where $\kappa_B \in [0,1]$ may exceed $\kappa$ since boosters self-select for high engagement.
+\end{definition}
+
+\begin{definition}[Viewer-to-Passive Engagement]
+The rate at which viewers leave a low-effort interaction (like, brief comment):
+\begin{equation}
+\label{eq:nu}
+    \nu_i = \nu_0 \bigl(1 + \lambda_\nu\, \psi_i\bigr),
+\end{equation}
+where $\nu_0 > 0$ is the base rate and $\lambda_\nu \geq 0$ provides a mild persona modulation. Even without resonance, viewers occasionally leave a like, but resonant viewers do so more readily.
+\end{definition}
+
+\subsection{Rates as Implemented}
+\label{sec:rates_impl}
+
+The definitions above give the rates in their simplest (linear) form. The implementation used for every benchmark (\texttt{core/simulate\_semantic\_epidemic\_v3.py}) applies the same modulations on the logit scale, so that each rate is a valid per-step probability in $(0,1)$ for all parameter values. With $\operatorname{logit}(p) = \ln\frac{p}{1-p}$, $c_i = \cos(\vect{u}_i, \vect{m})$ and the topic-aware influence $\tilde\ell_i = \ell_i\,\bigl((1 - w_\ell) + w_\ell\, \psi_i\bigr)$ ($w_\ell = 0.3$):
+\begin{align*}
+    \epsilon_i &= \sigma\bigl(\operatorname{logit}\epsilon_0 + \lambda_\epsilon \psi_i\bigr), &
+    \rho_i &= \sigma\bigl(\operatorname{logit}\rho_0 + \psi_i\bigr), &
+    \eta_i &= \sigma\bigl(\operatorname{logit}\eta_0 + \psi_i\bigr), \\
+    \nu_i &= \sigma\bigl(\operatorname{logit}\nu_0 + \lambda_\nu \psi_i\bigr), &
+    \zeta_i &= \sigma\bigl(\operatorname{logit}\zeta_0 + \lambda_\zeta \psi_i\bigr), &
+    \tau_i &= \sigma\bigl(\operatorname{logit}\tau_0 - \kappa_\tau c_i\bigr), \\
+    \gamma_i &= \sigma\bigl(\operatorname{logit}\gamma_0 - \kappa\, c_i\bigr), &
+    \gamma^B_i &= \sigma\bigl(\operatorname{logit}\gamma^B_0 - \kappa_B c_i\bigr), &
+    \mu_i &= \sigma\bigl(\operatorname{logit}\mu_0 + \psi_i + \ln\tilde\ell_i\bigr),
+\end{align*}
+and $\beta_{\mathrm{boost},i} = \sigma\bigl(\operatorname{logit}\beta_{\mathrm{boost},0} + \lambda_b \psi_i + \ln\tilde\ell_i\bigr)$. If the rates leaving one state sum to more than $0.95$ they are rescaled to that sum. Each rate depends on resonance, alignment and influence in the same direction as its linear counterpart, and equals the base rate when the modulation is zero. In the transmission rate the implementation uses the receiver factor $\max(\psi_i^{1/2}, \psi_{\min})$ with $\psi_{\min} = 0.15$ in place of $\psi_i$.
+
+The analytical results of Sections~\ref{sec:R0}--\ref{sec:herd} and~\ref{sec:submodular} use only that the rates are fixed, strictly positive numbers per user; they hold for either form. Numerical values (for example $R_0$ in Section~\ref{sec:finalsize}) are computed with the implemented form.
+
+% ============================================================
+\section{Mean-Field ODE System}
+\label{sec:ode}
+% ============================================================
+
+\subsection{Force of Exposure}
+
+The ODE system treats each user $i$ as having six nonnegative compartments $(S_i, E_i, V_i, P_i, I_i, B_i)$ plus $R_i$, normalised to sum to one. This is a \emph{mean-field} description: it does not track finite-population noise. Coupling between users enters only through $\Lambda_i$, which aggregates infectious mass from in-neighbours.
+
+\begin{definition}[Force of Exposure]
+The raw exposure pressure on susceptible user $i$ at time $t$ is:
+\[
+    \hat{\Lambda}_i(t)
+    =
+    e^{-\lambda_t\, t}
+    \sum_{j=1}^{N}
+    A_{ij}\, \beta_{ij}
+    \bigl(I_j(t) + \eta_B\, B_j(t)\bigr),
+\]
+where $\eta_B \geq 1$ is the \emph{booster amplification factor} (in our experiments $\eta_B = 2.0$), and $\lambda_t \geq 0$ is the \emph{content aging rate} capturing the decay of novelty over time (set to $0$ for non-decaying content).
+
+The effective force of exposure applies a \emph{saturating} (diminishing returns) transformation:
+\begin{equation}
+\label{eq:lambda}
+    \Lambda_i(t) = 1 - \exp\!\bigl(-\hat{\Lambda}_i(t)\bigr).
+\end{equation}
+This ensures $\Lambda_i \in [0, 1)$ and models the empirical reality that seeing the same content from many neighbours yields diminishing additional exposure probability.
+\end{definition}
+
+In matrix form, $\hat{\vect{\Lambda}}(t) = e^{-\lambda_t t}\, \widetilde{B}\,(\vect{I}(t) + \eta_B\, \vect{B}(t))$.
+
+\subsection{Feed Exposure}
+\label{sec:feed}
+
+On platforms organised around communities rather than follower ties, most users meet a piece of content in a shared feed, not through someone they have interacted with before. In the Reddit data only about one in ten thread participants had previously replied to the thread's root author, while almost all of them were already active in the subreddit. The network term alone cannot reach such users, so the raw pressure is extended by a second, non-network channel:
+\begin{equation}
+\label{eq:feed}
+    \hat{\Lambda}_i(t)
+    =
+    e^{-\lambda_t\, t}
+    \Bigl[
+    \sum_{j=1}^{N} A_{ij}\, \beta_{ij}\bigl(I_j(t) + \eta_B\, B_j(t)\bigr)
+    \;+\;
+    \beta_f\, \pi_i \sum_{j=1}^{N} \bigl(I_j(t) + \eta_B\, B_j(t)\bigr)
+    \Bigr],
+    \qquad
+    \pi_i = \frac{a_i\, \psi_i}{\sum_{k=1}^{N} a_k\, \psi_k}.
+\end{equation}
+Here $\beta_f \geq 0$ is the \emph{feed exposure rate}: each unit of infectious mass produces $\beta_f$ feed exposures per unit time. The \emph{feed share} $\pi_i$ distributes them over users in proportion to their resonance $\psi_i$ with the content and an optional \emph{audience weight} $a_i \geq 0$ (for example a power of the user's past activity in the community where the content was posted; $a_i \equiv 1$ when no audience is specified). Since $\sum_i \pi_i = 1$, $\beta_f$ has a direct reading that does not depend on $\alpha$, $\theta$ or $N$. Setting $\beta_f = 0$ recovers the network-only model.
+
+\paragraph{Community-dependent form used in the evaluation.}
+In the benchmark of Section~\ref{sec:fairbench} each cascade is a thread in one community (subreddit) $s$, started by a root comment with embedding $\vect{r}$. Let $n_{i,s}$ be the number of comments user $i$ wrote in $s$ during the training period. The community enters the feed channel in three places:
+\begin{align}
+    \vect{m} &= \frac{(1 - c_w)\, \vect{r} + c_w\, \vect{\mu}_s}{\lVert (1 - c_w)\, \vect{r} + c_w\, \vect{\mu}_s \rVert},
+    & \vect{\mu}_s &\propto \sum_{i} \log(1 + n_{i,s})\, \vect{u}_i,
+    \label{eq:feed_meme} \\
+    a_i &= \bigl(n_{i,s} + a_0\bigr)^{p_a},
+    & a_0 &= 0.05,
+    \label{eq:feed_audience} \\
+    \beta_f^{(s)} &= \beta_f\, \kappa_s^{\,q},
+    & \kappa_s &= \frac{1 - 1/\bar m_s}{1 - 1/\bar m}.
+    \label{eq:feed_rate}
+\end{align}
+The content vector \eqref{eq:feed_meme} blends the root comment with the community centroid $\vect{\mu}_s$ (unit norm), with weight $c_w \in [0,1]$. The audience weight \eqref{eq:feed_audience} is a power $p_a \geq 0$ of the user's past activity in the community; the constant $a_0$ keeps users never seen in $s$ reachable. The \emph{per-community feed rate} \eqref{eq:feed_rate} replaces $\beta_f$ in \eqref{eq:feed} for all cascades of community $s$. Here $\bar m$ is the mean number of participants per thread over all threads of the calibration period and $\bar m_s = (\sum_{c \in s} m_c + n_0 \bar m)/(n_s + n_0)$ is the same mean for the $n_s$ threads of community $s$, shrunk towards $\bar m$ with $n_0 = 20$ pseudo-threads. The form of $\kappa_s$ follows from Theorem~\ref{thm:finalsize}: a sub-critical cascade with reproduction number $R$ has mean size $1/(1-R)$, so a mean size $\bar m$ corresponds to $R = 1 - 1/\bar m$, and $\kappa_s$ is the ratio of the reproduction number of community $s$ to the average one. The exponent $q \in \{0, \tfrac12, 1\}$ is fitted; $q = 0$ gives one rate for all communities.
+
+All three quantities use only data that precede the evaluation period. For a single cascade they are constants, so every result below holds per cascade with $\beta_f$ read as $\beta_f^{(s)}$. The values selected by calibration are $\beta_0 = 0$, $\beta_f = 0.04$, $q = 1$, $p_a = 1$, $c_w = 0.3$, $\alpha = 5$, $\theta = 0.4$ and $\lambda_t = 0$; all other parameters keep the defaults of the parameter table below.
+
+In matrix form the transmission operator becomes $\widetilde{B} + \beta_f\, \vect{\pi}\, \vect{1}^{\top}$, a rank-one perturbation of the network matrix. The saturating map \eqref{eq:lambda}, the internal transitions and the conservation law are unchanged, and the next-generation operator of Section~\ref{sec:R0} gains the same rank-one term.
+
+\subsection{Full System of Differential Equations}
+
+The $7N$-dimensional ODE system, with one copy of the following per user $i \in V$, is:
+
+\begin{align}
+    \frac{dS_i}{dt} &= -S_i\, \Lambda_i, \label{eq:dS} \\[4pt]
+    \frac{dE_i}{dt} &= S_i\, \Lambda_i - (\epsilon_i + \rho_i + \mu_i)\, E_i, \label{eq:dE} \\[4pt]
+    \frac{dV_i}{dt} &= \epsilon_i\, E_i - (\eta_i + \nu_i)\, V_i, \label{eq:dV} \\[4pt]
+    \frac{dP_i}{dt} &= \rho_i\, E_i + \nu_i\, V_i - (\zeta_i + \tau_i)\, P_i, \label{eq:dP} \\[4pt]
+    \frac{dI_i}{dt} &= \eta_i\, V_i + \zeta_i\, P_i - (\gamma_i + \beta_{\mathrm{boost},i})\, I_i, \label{eq:dI} \\[4pt]
+    \frac{dB_i}{dt} &= \mu_i\, E_i + \beta_{\mathrm{boost},i}\, I_i - \gamma^B_i\, B_i, \label{eq:dB} \\[4pt]
+    \frac{dR_i}{dt} &= \gamma_i\, I_i + \gamma^B_i\, B_i + \tau_i\, P_i. \label{eq:dR}
+\end{align}
+
+\subsection{Parameter Table}
+
+All transition-rate parameters are summarised below, together with their default values used in our experiments:
+
+\begin{center}
+\begin{tabular}{@{}clll@{}}
+\toprule
+\textbf{Symbol} & \textbf{Transition} & \textbf{Description} & \textbf{Default} \\
+\midrule
+$\beta_0$            & ---          & Base transmission rate           & $0.005$  \\
+$\alpha$             & ---          & Topic resonance sensitivity      & $5.0$    \\
+$\theta$             & ---          & Topic resonance threshold        & $0.2$    \\
+$\lambda$            & ---          & Homophily coupling constant      & $0.5$    \\
+$\gamma_0$           & ---          & Base recovery rate               & $0.1$    \\
+$\kappa$             & ---          & Engagement retention             & $0.5$    \\
+$\eta_B$             & ---          & Booster amplification factor     & $2.0$    \\
+$\lambda_t$          & ---          & Content aging rate               & $0.0$    \\
+\midrule
+$\epsilon_0$         & $E \to V$    & Base exposure to viewing rate    & $0.3$    \\
+$\lambda_\epsilon$   & ---          & Click-through persona sensitivity & $0.5$   \\
+$\rho_0$             & $E \to P$    & Base impulsive engagement rate   & $0.2$    \\
+$\mu_0$              & $E \to B$    & Base direct boost rate           & $0.05$   \\
+$\eta_0$             & $V \to I$    & Base viewer-to-sharer rate       & $0.4$    \\
+$\nu_0$              & $V \to P$    & Base viewer-to-passive rate      & $0.3$    \\
+$\lambda_\nu$        & ---          & Viewer-to-passive persona sensitivity & $0.2$ \\
+$\zeta_0$            & $P \to I$    & Base passive-to-active rate      & $0.5$    \\
+$\lambda_\zeta$      & ---          & Escalation persona sensitivity    & $0.3$   \\
+$\tau_0$             & $P \to R$    & Base passive drop-off rate       & $0.1$    \\
+$\kappa_\tau$        & ---          & Passive retention factor         & $0.4$    \\
+$\beta_{\mathrm{boost},0}$ & $I \to B$ & Base sharer-to-booster rate   & $0.1$    \\
+$\lambda_b$          & ---          & Booster persona sensitivity      & $0.2$    \\
+$\gamma^B_0$         & $B \to R$    & Base booster recovery rate       & $0.15$   \\
+$\kappa_B$           & ---          & Booster retention factor         & $0.6$    \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Conservation Law}
+
+\begin{proposition}[Conservation]
+For each user $i$, summing equations~\eqref{eq:dS}--\eqref{eq:dR} yields
+\[
+    \frac{d}{dt}\bigl(S_i + E_i + V_i + P_i + I_i + B_i + R_i\bigr) = 0.
+\]
+Hence $S_i(t) + E_i(t) + V_i(t) + P_i(t) + I_i(t) + B_i(t) + R_i(t) = 1$ for all $t \geq 0$, provided the initial condition sums to $1$.
+\end{proposition}
+
+\begin{proof}
+Direct verification. Both $+S_i \Lambda_i$ (from $dE_i/dt$) and $-S_i \Lambda_i$ (from $dS_i/dt$) cancel. Every rate leaving a compartment appears with a positive sign in exactly one other compartment (e.g.\ $\epsilon_i E_i$ leaves $E$ and enters $V$; $\gamma_i I_i$ leaves $I$ and enters $R$; $\beta_{\mathrm{boost},i} I_i$ leaves $I$ and enters $B$). By exhaustive accounting, all terms cancel pairwise regardless of the user-dependence of the rates.
+\end{proof}
+
+% ============================================================
+\section{Stochastic (Monte Carlo) Formulation}
+\label{sec:mc}
+% ============================================================
+
+In addition to the deterministic ODEs, we implement an agent-based stochastic simulation for finite-population effects.
+
+\paragraph{Time discretisation.}
+The code advances integer steps $t = 0,1,2,\ldots$ with no explicit $\Delta t$ in the notation: each step applies one exposure draw for each susceptible user, then one multinomial-style draw for each non-$S$ user among competing exits. Thus the printed ``rates'' $\epsilon_i, \eta_i, \dots$ act as \textbf{step probabilities} in the implementation. Matching a continuous-time Markov chain would require $\text{prob} \approx 1 - e^{-\text{rate}\cdot\Delta t}$ or sufficiently small $\Delta t$. For qualitative and comparative benchmarks, fixed per-step probabilities are standard; for quantitative calibration to real timestamps, rescaling is needed.
+
+\begin{definition}[Discrete-State Process]
+At each discrete time step $t = 0, 1, 2, \dots$, every user $i$ occupies a single state $X_i(t) \in \{0, 1, 2, 3, 4, 5, 6\}$ corresponding to $\{S, E, V, P, I, B, R\}$.
+\end{definition}
+
+\paragraph{Exposure step ($S \to E$).}
+For each susceptible user $i$, the total exposure pressure is accumulated across all infectious neighbours:
+\[
+    \hat{\Lambda}_i = e^{-\lambda_t\, t} \sum_{\substack{j \in \mathcal{N}(i) \\ X_j \in \{I, B\}}} \beta_{ij}\, b_j,
+\]
+where $b_j = \eta_B$ if $X_j = B$ and $b_j = 1$ if $X_j = I$. User $i$ then becomes exposed with the saturating probability:
+\begin{equation}
+\label{eq:mc_exposure}
+    p_i^{(\mathrm{expose})} = 1 - \exp\!\bigl(-\hat{\Lambda}_i\bigr).
+\end{equation}
+This replaces per-edge independent coin flips with a single aggregated probability, correctly modelling diminishing returns from multiple exposures.
+
+\paragraph{Internal transitions.}
+All other transitions ($E \to V$, $E \to P$, $E \to B$, $V \to I$, $V \to P$, $P \to I$, $P \to R$, $I \to R$, $I \to B$, $B \to R$) occur independently with their respective rate parameters, using a single uniform draw per user per step to select among competing transitions.
+
+\paragraph{Averaging.}
+The Monte Carlo procedure is repeated $M$ times (in our experiments $M = 10$). The reported trajectory is the element-wise mean across simulations.
+
+% ============================================================
+\section{Basic Reproduction Number}
+\label{sec:R0}
+% ============================================================
+
+$R_0$ is interpreted in the \textbf{van den Driessche--Watmough} sense for compartmental models: if $R_0>1$, a small seed of infectious-type compartments can grow in the linearised dynamics; if $R_0<1$, the disease-free equilibrium is locally stable. For information diffusion, ``outbreak'' means sustained growth of engaged/infectious states, not morbidity.
+
+\subsection{Next-Generation Matrix}
+
+The basic reproduction number $R_0$ characterises whether a single initial infection can trigger a macroscopic outbreak.
+
+\begin{definition}[Next-Generation Matrix]
+Let the infectious compartments be $\{I, B\}$. Using the van den Driessche--Watmough formulation~\cite{driessche2002}, define:
+\begin{itemize}[nosep]
+    \item $F$: the matrix of \emph{new infections} generated by each infectious individual,
+    \item $V$: the matrix of \emph{transfers} out of and into infectious compartments.
+\end{itemize}
+Then
+\begin{equation}
+\label{eq:R0}
+    R_0 = \rho(FV^{-1}),
+\end{equation}
+where $\rho(\cdot)$ denotes the spectral radius (largest eigenvalue in absolute value).
+\end{definition}
+
+\subsection{Practical Approximation}
+
+A computationally tractable approximation is obtained by absorbing the multi-step pathway $S \to E \to \{V, P\} \to I$ into an effective probability $p_{i}^{(\mathrm{reach})}$ that exposed user $i$ eventually reaches an infectious state ($I$ or $B$). This probability is now \emph{user-dependent} because all internal transitions depend on the persona:
+
+\begin{equation}
+\label{eq:R0_approx}
+    R_0 \approx
+    \rho\!\left(
+    \Gamma_{\mathrm{eff}}^{-1}\,
+    \mathrm{diag}(p_1^{(\mathrm{reach})}, \dots, p_N^{(\mathrm{reach})})\,
+    \widetilde{B}
+    \right),
+\end{equation}
+where:
+\begin{itemize}[nosep]
+    \item $\widetilde{B}_{ij} = A_{ij}\, \beta_{ij}$ is the transmission matrix (eq.~\ref{eq:beta}),
+    \item $\Gamma_{\mathrm{eff}} = \mathrm{diag}(\gamma_1, \dots, \gamma_N)$ is the diagonal recovery matrix.
+\end{itemize}
+
+\subsection{Reach-Through Probability}
+
+The probability that an exposed user $i$ eventually reaches an infectious state is computed from the absorbing Markov chain formed by the internal transitions. Conditional on leaving each state:
+\begin{align}
+    p_i^{(V \to I)} &= \frac{\eta_i}{\eta_i + \nu_i}, \qquad
+    p_i^{(P \to I)} = \frac{\zeta_i}{\zeta_i + \tau_i}, \\[3pt]
+    p_i^{(V \to I/B)} &= p_i^{(V \to I)} + \frac{\nu_i}{\eta_i + \nu_i}\, p_i^{(P \to I)}, \\[3pt]
+    p_i^{(\mathrm{reach})} &= \frac{\mu_i}{\epsilon_i + \rho_i + \mu_i}
+    + \frac{\epsilon_i}{\epsilon_i + \rho_i + \mu_i}\, p_i^{(V \to I/B)}
+    + \frac{\rho_i}{\epsilon_i + \rho_i + \mu_i}\, p_i^{(P \to I)}.
+\end{align}
+This per-user quantity captures how the persona-dependent internal rates affect each user's propensity to become infectious after initial exposure.
+
+\subsection{Exact $R_0$ for the Directed Model with Feed Exposure}
+\label{sec:R0exact}
+
+The approximation~\eqref{eq:R0_approx} ignores the exit $I \to B$ and the time spent in the boosting state. The exact value follows from the next-generation matrix and needs neither an undirected graph nor a symmetric rate matrix, so it covers the model as implemented: directed edges, the receiver gate $\max(\psi_i^{r}, \psi_{\min})$, controversy homophily and the feed term of Section~\ref{sec:feed}.
+
+For each user let $y_{X,i}$ be the expected time spent in state $X$ after entering $E$. The internal transitions form a linear chain, hence
+\begin{align*}
+    y_{E,i} &= \frac{1}{\epsilon_i + \rho_i + \mu_i}, &
+    y_{V,i} &= \frac{\epsilon_i\, y_{E,i}}{\eta_i + \nu_i}, &
+    y_{P,i} &= \frac{\rho_i\, y_{E,i} + \nu_i\, y_{V,i}}{\zeta_i + \tau_i}, \\
+    y_{I,i} &= \frac{\eta_i\, y_{V,i} + \zeta_i\, y_{P,i}}{\gamma_i + \beta_{\mathrm{boost},i}}, &
+    y_{B,i} &= \frac{\mu_i\, y_{E,i} + \beta_{\mathrm{boost},i}\, y_{I,i}}{\gamma^B_i}, &
+    \bar y_i &= y_{I,i} + \eta_B\, y_{B,i}.
+\end{align*}
+The quantity $\bar y_i$ is the \emph{effective infectious time} of user $i$; write $\bar Y = \mathrm{diag}(\bar y_1, \dots, \bar y_N)$ and $\bar{\vect{y}} = (\bar y_1, \dots, \bar y_N)^{\top}$.
+
+\begin{theorem}[Exact basic reproduction number]
+\label{thm:R0exact}
+Linearise the system \eqref{eq:dS}--\eqref{eq:dR} with exposure \eqref{eq:feed} at the disease-free state $S \equiv 1$, at $t = 0$. Then
+\begin{equation}
+\label{eq:R0_exact}
+    R_0 = \rho\bigl(K\bigr),
+    \qquad
+    K = \bigl(\widetilde{B} + \beta_f\, \vect{\pi}\, \vect{1}^{\top}\bigr)\, \bar Y
+      = \widetilde{B}\, \bar Y + \beta_f\, \vect{\pi}\, \bar{\vect{y}}^{\top},
+\end{equation}
+and the disease-free state is locally asymptotically stable if $R_0 < 1$ and unstable if $R_0 > 1$. Moreover:
+\begin{enumerate}[nosep]
+    \item[(i)] \textbf{Feed only.} If $\beta_0 = 0$ then $R_0 = \beta_f\, \vect{\pi}^{\top} \bar{\vect{y}} = \beta_f \sum_i \pi_i\, \bar y_i$: the feed rate times the feed-share-weighted mean infectious time.
+    \item[(ii)] \textbf{Lower bound.} $R_0 \geq \max\bigl\{\rho(\widetilde{B}\bar Y),\; \beta_f\, \vect{\pi}^{\top}\bar{\vect{y}}\bigr\}$: neither channel can lower the threshold set by the other.
+    \item[(iii)] \textbf{Combined threshold.} Let $R_{\mathrm{net}} = \rho(\widetilde{B}\bar Y)$. Then $R_0 < 1$ if and only if $R_{\mathrm{net}} < 1$ and
+    \[
+        \beta_f\; \bar{\vect{y}}^{\top} \bigl(I - \widetilde{B}\, \bar Y\bigr)^{-1} \vect{\pi} \;<\; 1 .
+    \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+With $\vect{x} = (E, V, P, I, B)$ the linearised dynamics are $\dot{\vect{x}} = (F - V)\vect{x}$, where the only non-zero blocks of $F$ are $F_{EI} = T$ and $F_{EB} = \eta_B T$ with $T = \widetilde{B} + \beta_f \vect{\pi}\vect{1}^{\top} \geq 0$, and $V$ is block lower triangular with positive diagonal blocks (the total exit rates) and non-positive off-diagonal blocks, all of them diagonal matrices. Hence $V$ is a non-singular M-matrix, $V^{-1} \geq 0$, and $(V^{-1})_{XE} = \mathrm{diag}(y_{X,i})$ by the recursion above. By the next-generation theorem of van den Driessche and Watmough~\cite{driessche2002}, the stability of the disease-free state is decided by $\rho(F V^{-1})$ relative to $1$. Only the first block row of $F V^{-1}$ is non-zero, so its non-zero spectrum is that of its $(E,E)$ block $T\,\mathrm{diag}(y_{I,i}) + \eta_B T\,\mathrm{diag}(y_{B,i}) = T \bar Y = K$.
+
+(i) With $\widetilde{B} = 0$, $K = \beta_f \vect{\pi}\bar{\vect{y}}^{\top}$ has rank one and its only non-zero eigenvalue is $\beta_f \bar{\vect{y}}^{\top}\vect{\pi}$. (ii) $K$ dominates both non-negative matrices $\widetilde{B}\bar Y$ and $\beta_f \vect{\pi}\bar{\vect{y}}^{\top}$ entrywise, and the spectral radius is monotone on non-negative matrices. (iii) Put $M = \widetilde{B}\bar Y$. If $R_{\mathrm{net}} \geq 1$ then $R_0 \geq 1$ by (ii). If $R_{\mathrm{net}} < 1$, then for real $\lambda > R_{\mathrm{net}}$ the matrix determinant lemma gives $\det(\lambda I - K) = \det(\lambda I - M)\,\bigl(1 - f(\lambda)\bigr)$ with $f(\lambda) = \beta_f\, \bar{\vect{y}}^{\top}(\lambda I - M)^{-1}\vect{\pi}$. Since $(\lambda I - M)^{-1} = \sum_{k \geq 0} M^k / \lambda^{k+1} \geq 0$, $f$ is non-negative, continuous and non-increasing on $(R_{\mathrm{net}}, \infty)$ and tends to $0$. By Perron--Frobenius $R_0$ is itself an eigenvalue of $K$, so $R_0 \geq 1$ exactly when $1 - f$ vanishes somewhere on $[1, \infty)$, that is when $f(1) \geq 1$.
+\end{proof}
+
+\begin{remark}[Relation to the symmetric closed form]
+If the graph is undirected and the rates factor as $\beta_{ij} = \beta_0\, \ell_j\, \phi_{ij} w_{ij} \psi_i \psi_j$ with $\beta_f = 0$, then $K = \beta_0 A D_g$ with $A_{ij} = \phi_{ij} w_{ij}\psi_i\psi_j$ symmetric and $g_j = \ell_j \bar y_j$, which is similar to $\beta_0 D_g^{1/2} A D_g^{1/2}$; \eqref{eq:R0_exact} then reduces to $R_0 = \beta_0 \lambda_{\max}(D_g^{1/2} A D_g^{1/2})$. For the directed, gated model no such symmetrisation exists, but Perron--Frobenius still guarantees that $R_0$ is a real, non-negative eigenvalue of $K$.
+\end{remark}
+
+\begin{remark}[Implementation]
+\texttt{compute\_R0\_exact} evaluates \eqref{eq:R0_exact}; \texttt{compute\_R0} is the earlier approximation~\eqref{eq:R0_approx}. A test checks that \eqref{eq:R0_exact} equals $\rho(FV^{-1})$ assembled from the full $5N \times 5N$ blocks and that the linearised system changes stability exactly at $R_0 = 1$.
+\end{remark}
+
+\subsection{Sub-critical Decay, Content Aging and Termination}
+\label{sec:termination}
+
+Theorem~\ref{thm:R0exact} is a statement about the linearised system near the disease-free state. The next result is global: it bounds the full non-linear system for every initial condition, and it includes content aging. Write $\vect{x} = (E, V, P, I, B) \in [0,1]^{5N}$ for the transient compartments, $T = \widetilde{B} + \beta_f \vect{\pi}\vect{1}^{\top}$, and let $\mathcal{F}$ and $\mathcal{V}$ be the new-exposure and transfer matrices of the proof of Theorem~\ref{thm:R0exact} (there called $F$ and $V$). With aging, the reproduction number at time $t$ is
+\[
+    R_0(t) = \rho\bigl(e^{-\lambda_t t}\, \mathcal{F}\mathcal{V}^{-1}\bigr) = e^{-\lambda_t t}\, R_0 ,
+    \qquad R_0 = R_0(0) = \rho(K).
+\]
+
+\begin{theorem}[Decay, aging and termination]
+\label{thm:termination}
+Consider the system \eqref{eq:dS}--\eqref{eq:dR} with exposure \eqref{eq:feed}, $\lambda_t \geq 0$, and any initial condition in which the compartments of each user are non-negative and sum to one.
+\begin{enumerate}[nosep]
+    \item[(i)] \textbf{Every cascade terminates.} For all parameter values, $\vect{x}(t) \to 0$ as $t \to \infty$ and $\int_0^\infty \vect{x}(t)\, dt < \infty$: every user ends in $S$ or $R$.
+    \item[(ii)] \textbf{Sub-critical content decays from the start.} If $R_0 < 1$, the vector $\vect{w} = (\mathcal{V} - \mathcal{F})^{-\top}\vect{1}$ is strictly positive and $L(t) = \vect{w}^{\top}\vect{x}(t)$ satisfies
+    \[
+        \dot L(t) \;\leq\; -\vect{1}^{\top}\vect{x}(t) \;\leq\; -\frac{L(t)}{\lVert \vect{w} \rVert_\infty},
+        \qquad\text{hence}\qquad
+        L(t) \leq L(0)\, e^{-t / \lVert \vect{w} \rVert_\infty}.
+    \]
+    The weighted load $L$ never increases, not even transiently.
+    \item[(iii)] \textbf{Aging closes the super-critical window.} If $R_0 \geq 1$ and $\lambda_t > 0$, let $t^\star = \lambda_t^{-1} \ln R_0$. Then $R_0(t) < 1$ for $t > t^\star$, and for every $t_1 > t^\star$ the bound of (ii) holds on $[t_1, \infty)$ with $\mathcal{F}$ replaced by $e^{-\lambda_t t_1}\mathcal{F}$. Growth is possible only on $[0, t^\star]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The set $\{S_i, \dots, R_i \geq 0,\ \text{sum} = 1\}$ is invariant: each compartment has a non-negative inflow and an outflow proportional to itself, and the sum is conserved. Since $S_i \leq 1$ and $1 - e^{-z} \leq z$, the inflow into $E_i$ is at most $\hat\Lambda_i = e^{-\lambda_t t}\,(T(I + \eta_B B))_i$, and all other equations of $\vect{x}$ are linear. Therefore, componentwise,
+\begin{equation}
+\label{eq:comparison}
+    \dot{\vect{x}}(t) \;\leq\; \bigl(e^{-\lambda_t t}\, \mathcal{F} - \mathcal{V}\bigr)\, \vect{x}(t).
+\end{equation}
+
+(i) $S_i$ is non-increasing, so the total inflow into $E_i$ is $S_i(0) - S_i(\infty) \leq 1$. Integrating \eqref{eq:dE} gives $(\epsilon_i + \rho_i + \mu_i)\int_0^\infty E_i\, dt \leq E_i(0) + 1$. The total inflow into $V_i$ is then finite, hence so is $\int V_i\, dt$, and the same argument applies in turn to $P_i$, $I_i$ and $B_i$, because every transient state has a strictly positive exit rate ($\gamma_i \geq \gamma_{\min}$, $\gamma^B_i \geq \gamma^B_{\min}$, $\zeta_i + \tau_i > 0$, and so on). Each component of $\vect{x}$ is non-negative, integrable and has a bounded derivative, so it tends to zero.
+
+(ii) $\mathcal{V}$ is a non-singular M-matrix and $\rho(\mathcal{F}\mathcal{V}^{-1}) = R_0 < 1$, so
+\[
+    (\mathcal{V} - \mathcal{F})^{-1} = \mathcal{V}^{-1} \sum_{k \geq 0} (\mathcal{F}\mathcal{V}^{-1})^{k} \;\geq\; \mathcal{V}^{-1} \;\geq\; 0 .
+\]
+The diagonal of $\mathcal{V}^{-1}$ consists of the reciprocal exit rates, which are positive; hence $\vect{w} \geq \mathcal{V}^{-\top}\vect{1} > 0$. As $\vect{w} \geq 0$ and $\mathcal{F} \geq 0$, \eqref{eq:comparison} gives $\dot L \leq \vect{w}^{\top}(\mathcal{F} - \mathcal{V})\vect{x} = -\vect{1}^{\top}\vect{x}$, and $\vect{1}^{\top}\vect{x} \geq L / \lVert\vect{w}\rVert_\infty$ because $\vect{x} \geq 0$.
+
+(iii) For $t \geq t_1$ we have $e^{-\lambda_t t}\mathcal{F} \leq e^{-\lambda_t t_1}\mathcal{F}$ entrywise and $\vect{x} \geq 0$, so \eqref{eq:comparison} holds with the constant matrix $e^{-\lambda_t t_1}\mathcal{F} - \mathcal{V}$, whose reproduction number is $e^{-\lambda_t t_1} R_0 < 1$. Apply (ii) from time $t_1$.
+\end{proof}
+
+\begin{remark}[Meaning of the weights]
+The entry of $\vect{w}$ for compartment $X$ of user $i$ is the expected total time that this unit of mass and all its descendants spend in transient states in the linearised process. $L$ is therefore the expected remaining ``person-time'' of the cascade, and (ii) says that it is used up at least as fast as it is spent. No irreducibility of the graph is needed, in contrast to arguments based on a Perron eigenvector.
+\end{remark}
+
+\begin{remark}[Discrete time]
+The same statements hold for the expected state of the Monte Carlo process of Section~\ref{sec:mc}, provided the step probabilities leaving each state sum to at most one. There $\E[\vect{x}(t+1)] \leq (\mathbb{I} - \mathcal{V} + e^{-\lambda_t t}\mathcal{F})\, \E[\vect{x}(t)]$, and $\vect{w}^{\top}(\mathbb{I} - \mathcal{V} + \mathcal{F}) = \vect{w}^{\top} - \vect{1}^{\top}$ gives $\E[L(t+1)] \leq (1 - 1/\lVert\vect{w}\rVert_\infty)\, \E[L(t)]$.
+\end{remark}
+
+\subsection{Expected Final Size}
+\label{sec:finalsize}
+
+The \emph{final size} of a cascade is the number of users who ever leave the susceptible state, seeds included. We state the result for the stochastic process that is actually simulated (Section~\ref{sec:mc}, with the feed term): in each step a susceptible user $i$ is exposed with probability $1 - \exp(-\hat\Lambda_i)$, and internal transitions use per-step probabilities whose sum per state is at most one. Seeds start in state $E$, as in the implementation. In discrete time $y_{X,i}$ is the expected number of steps spent in $X$, and the formulas of Section~\ref{sec:R0exact} hold unchanged.
+
+\begin{theorem}[Final size of a sub-critical cascade]
+\label{thm:finalsize}
+Let $Q \subseteq V$ be the seed set, $\vect{1}_Q$ its indicator vector, and $z_i$ the probability that user $i$ is ever exposed. For every $\lambda_t \geq 0$:
+\begin{enumerate}[nosep]
+    \item[(i)] \textbf{Duration.} The process is absorbed (no user in $E, V, P, I, B$) after a finite time $\tau_{\mathrm{end}}$ almost surely, with $\E[\tau_{\mathrm{end}}] \leq \sum_i z_i\,(y_{E,i} + y_{V,i} + y_{P,i} + y_{I,i} + y_{B,i})$.
+    \item[(ii)] \textbf{Size bound.} If $R_0 = \rho(K) < 1$, then $\vect{z} \leq (\mathbb{I} - K)^{-1}\vect{1}_Q$ componentwise, and
+    \begin{equation}
+    \label{eq:finalsize}
+        \E[\text{final size}] \;\leq\; \vect{1}^{\top}(\mathbb{I} - K)^{-1}\vect{1}_Q \;=\; \sum_{k \geq 0} \vect{1}^{\top} K^{k}\, \vect{1}_Q .
+    \end{equation}
+    \item[(iii)] \textbf{Feed only, one seed.} If $\beta_0 = 0$ and $Q = \{s\}$,
+    \begin{equation}
+    \label{eq:finalsize_feed}
+        \E[\text{final size}] \;\leq\; 1 + \frac{\beta_f\, \bar y_s}{1 - R_0},
+        \qquad R_0 = \beta_f\, \vect{\pi}^{\top}\bar{\vect{y}} .
+    \end{equation}
+\end{enumerate}
+The right-hand sides are the mean total progeny of the multi-type branching process with mean offspring matrix $K$. The inequalities come only from users who are exposed more than once and from the saturation $1 - e^{-z} \leq z$; they become equalities to first order when each user's exposure probability is small.
+\end{theorem}
+
+\begin{proof}
+(i) A user leaves $S$ at most once and then follows an absorbing chain with strictly positive exit probabilities, so its time in transient states has finite mean $y_{E,i} + \dots + y_{B,i}$. Before absorption at least one user is in a transient state in every step, so $\tau_{\mathrm{end}}$ is at most the total number of person-steps spent in transient states.
+
+(ii) Let $b_j(t) = \mathbf{1}\{X_j(t) = I\} + \eta_B \mathbf{1}\{X_j(t) = B\}$. For $i \notin Q$ the events ``$i$ is exposed in step $t$'' are disjoint, each has conditional probability at most $\hat\Lambda_i(t) \leq \sum_j T_{ij}\, b_j(t)$, and therefore
+\[
+    z_i \;\leq\; \sum_j T_{ij}\; \E\Bigl[\sum_{t \geq 0} b_j(t)\Bigr] \;=\; \sum_j T_{ij}\, \bar y_j\, z_j \;=\; (K\vect{z})_i .
+\]
+The middle equality holds because the internal path of $j$ after its exposure is a time-homogeneous Markov chain that does not depend on the rest of the system, so its expected weighted infectious time is $\bar y_j$ whenever $j$ is exposed, and zero otherwise. With $\vect{h} = \vect{z} - \vect{1}_Q \geq 0$ this reads $\vect{h} \leq K\vect{1}_Q + K\vect{h}$ (trivially also on $Q$, where $h_i = 0$). Since $\rho(K) < 1$, $(\mathbb{I} - K)^{-1} = \sum_k K^k \geq 0$, and multiplying gives $\vect{h} \leq (\mathbb{I} - K)^{-1} K \vect{1}_Q$, that is $\vect{z} \leq (\mathbb{I} - K)^{-1}\vect{1}_Q$. Summing over users gives \eqref{eq:finalsize}.
+
+(iii) With $K = \beta_f \vect{\pi}\bar{\vect{y}}^{\top}$ and $\vect{1}^{\top}\vect{\pi} = 1$, $\vect{1}^{\top}K^{k}\vect{1}_{\{s\}} = \beta_f\, \bar y_s\, (\beta_f \vect{\pi}^{\top}\bar{\vect{y}})^{k-1}$ for $k \geq 1$; sum the geometric series.
+\end{proof}
+
+\begin{remark}[Reading of \eqref{eq:finalsize_feed}]
+The seed produces $\beta_f \bar y_s$ exposures on average; each exposed user is drawn from the feed share $\vect{\pi}$ and produces $R_0$ further exposures on average. If the seed is a typical member of the audience ($\bar y_s \approx \vect{\pi}^{\top}\bar{\vect{y}}$) the mean size is $1/(1 - R_0)$. This relation between mean thread size and reproduction number is the one used for the per-community rate \eqref{eq:feed_rate}.
+\end{remark}
+
+\begin{remark}[Numerical check]
+At the calibrated settings ($200$ evaluation cascades, $400$ simulations each; \texttt{benchmarks/check\_r0\_final\_size.py}) $R_0$ has mean $0.59$ and range $0.45$--$0.70$, so every cascade is sub-critical. The simulated mean size is $2.45$ after $150$ steps and $2.46$ after $600$ steps, and the mean of the bound \eqref{eq:finalsize_feed} is $2.51$: the bound exceeds the simulation by $0.05$ ($1.9\%$). On small synthetic graphs, 	exttt{tests/test\_snem\_v3\_core.py} checks the bound \eqref{eq:finalsize} with both channels active, the live-arc representation of Lemma~
+ef{lem:liveedge} against the simulator, and (numerically, on the ODE) the inequality of Theorem~
+ef{thm:termination}(ii)--(iii).
+\end{remark}
+
+% ============================================================
+\section{Epidemic Threshold}
+\label{sec:threshold}
+% ============================================================
+
+\begin{theorem}[Semantic Epidemic Threshold]
+On a network with heterogeneous degree distribution, the critical base transmission rate for onset of an epidemic is:
+\begin{equation}
+\label{eq:beta_c}
+    \beta_c^{(\mathrm{semantic})}
+    =
+    \frac{\beta_c^{(\mathrm{classical})}}
+    {\E\bigl[\psi(\vect{u}, \vect{m})\bigr]},
+\end{equation}
+where $\beta_c^{(\mathrm{classical})}$ is the classical epidemic threshold (which depends on the ratio $\langle k \rangle / \langle k^2 \rangle$ on scale-free networks~\cite{pastor2001}), and
+\[
+    \E[\psi(\vect{u}, \vect{m})]
+    = \frac{1}{N} \sum_{i=1}^{N} \psi_i
+\]
+is the population-averaged topic resonance.
+\end{theorem}
+
+\begin{remark}[Heuristic nature]
+Equation~\eqref{eq:beta_c} is a \emph{scaling} argument: semantic factors divide the classical threshold by typical resonance. It should not be read as a substitute for spectral conditions on the full next-generation matrix when internal compartments matter; the practical formula~\eqref{eq:R0_approx} is used numerically in code.
+\end{remark}
+
+\begin{remark}
+When $\E[\psi] \ll 1$ (the content is irrelevant to most users), the effective threshold $\beta_c^{(\mathrm{semantic})}$ becomes very large, preventing virality even on highly connected networks. This formalises the intuition that ``bad content cannot go viral on structure alone.''
+\end{remark}
+
+% ============================================================
+\section{Semantic Herd Immunity}
+\label{sec:herd}
+% ============================================================
+
+Equation~\eqref{eq:herd} is the standard $p_c = 1 - 1/R_0$ relation from SIR-type theory, applied here to the \emph{effective} $R_0$ that already folds in semantic suppression. Low-resonance users contribute to ``semantic herd immunity'' without being removed from the graph.
+
+\begin{definition}[Semantic Herd Immunity Threshold]
+The critical fraction of the population that must be immune (or semantically disengaged) to prevent sustained transmission is:
+\begin{equation}
+\label{eq:herd}
+    p_c = 1 - \frac{1}{R_0}.
+\end{equation}
+\end{definition}
+
+\begin{proposition}[Effective Immunity via Semantic Misalignment]
+Users with low topic resonance,
+\[
+    \cos(\vect{u}_i, \vect{m}) < \theta,
+\]
+have $\psi_i < 0.5$ (eq.~\ref{eq:psi}), resulting in suppressed transmission rates. These users act as \emph{effectively immune} even without explicit removal from the network.
+\end{proposition}
+
+% ============================================================
+\section{Complex Contagion Extension}
+\label{sec:complex}
+% ============================================================
+
+The base model treats contagion as \emph{simple}: a single exposure suffices. We also implement a \emph{complex contagion} variant where adoption requires social reinforcement, in the spirit of threshold models~\cite{centola2007}: multiple neighbours must be active before a user adopts.
+
+\begin{definition}[Adaptive Threshold Complex Contagion]
+In the complex contagion model, a susceptible user $i$ transitions to the Exposed state only if the fraction of infected neighbours exceeds a user-specific threshold:
+\begin{equation}
+\label{eq:complex}
+    \frac{\lvert \{j \in \mathcal{N}(i) : X_j \in \{I, B\}\} \rvert}{\lvert \mathcal{N}(i) \rvert}
+    \;\geq\;
+    T_i,
+\end{equation}
+where $\mathcal{N}(i) = \{j : A_{ij} = 1\}$ is the neighbourhood of $i$, and the threshold is:
+\begin{equation}
+\label{eq:threshold}
+    T_i = \max\!\bigl(T_{\min},\; T_0 - \eta_s\, \cos(\vect{u}_i, \vect{m})\bigr),
+\end{equation}
+with:
+\begin{itemize}[nosep]
+    \item $T_0 > 0$: base threshold (in our experiments $T_0 = 0.15$),
+    \item $\eta_s \geq 0$: semantic sensitivity (in our experiments $\eta_s = 0.1$),
+    \item $T_{\min} > 0$: minimum threshold preventing trivial adoption (in our experiments $T_{\min} = 0.01$).
+\end{itemize}
+\end{definition}
+
+\begin{remark}
+When $\cos(\vect{u}_i, \vect{m})$ is high (strong interest), the threshold $T_i$ decreases, meaning fewer social contacts are required for adoption. When the similarity is negative (opposing interests), $T_i > T_0$, requiring overwhelming social pressure.
+\end{remark}
+
+% ============================================================
+\section{Echo Chamber Detection}
+\label{sec:echo}
+% ============================================================
+
+As an application of the persona embeddings, we define two complementary measures of echo-chamber formation, one structural and one semantic.
+
+\subsection{Topological Echo Chambers}
+
+\begin{definition}[Topological Echo Chamber]
+User $i$ is in a \emph{topological echo chamber} if the local clustering coefficient
+\[
+    C_i = \frac{2\lvert\{(j,k) : j,k \in \mathcal{N}(i),\; (j,k) \in E\}\rvert}{\deg(i)\,(\deg(i)-1)}
+\]
+exceeds a threshold $C_i \geq \tau_C$ (in our experiments $\tau_C = 0.5$).
+Here $\mathcal{N}(i)$ is the set of nodes adjacent to $i$ in the \emph{undirected} sense used for clustering (typically neighbours in the reply graph treated as undirected), and $\deg(i) = \lvert\mathcal{N}(i)\rvert$.
+\end{definition}
+
+\subsection{Semantic Echo Chambers}
+
+\begin{definition}[Neighbourhood Semantic Homogeneity]
+The semantic homogeneity of user $i$'s neighbourhood is:
+\begin{equation}
+\label{eq:homogeneity}
+    H_i =
+    \frac{2}{\lvert\mathcal{N}(i)\rvert\,(\lvert\mathcal{N}(i)\rvert - 1)}
+    \sum_{\substack{j, k \in \mathcal{N}(i) \\ j < k}}
+    \cos(\vect{u}_j, \vect{u}_k).
+\end{equation}
+User $i$ is in a \emph{semantic echo chamber} if $H_i \geq \tau_H$ (in our experiments $\tau_H = 0.7$).
+\end{definition}
+
+\begin{definition}[Neighbourhood Diversity Index]
+The diversity of user $i$'s neighbourhood is:
+\begin{equation}
+\label{eq:diversity}
+    D_i = \frac{1}{d} \sum_{p=1}^{d}
+    \mathrm{Var}\!\bigl(\{[\vect{u}_j]_p : j \in \mathcal{N}(i)\}\bigr),
+\end{equation}
+where $[\vect{u}_j]_p$ denotes the $p$-th component of $\vect{u}_j$.
+Low diversity ($D_i \leq \tau_D$) is an alternative indicator of echo-chamber membership.
+\end{definition}
+
+\begin{remark}[Key Insight]
+Topological and semantic echo chambers capture \emph{different phenomena}. A user may have a densely connected neighbourhood (high $C_i$) but interact with semantically diverse peers, or conversely, may have sparse connections but consume homogeneous content. The correlation between $C_i$ and $H_i$ is empirically weak, indicating that topology-only analysis systematically misses content-driven filter bubbles.
+\end{remark}
+
+% ============================================================
+\section{Seeding, Semantic Bottlenecks and Opinion Dynamics}
+\label{sec:analytic}
+% ============================================================
+
+This section collects three further analytical results. The first (seeding) holds for the full model with feed exposure. The other two concern the geometry of the \emph{network} channel and are stated for the symmetric form of the rate \eqref{eq:beta}; Remark~\ref{rem:scope} states what they do and do not say about the model fitted in Section~\ref{sec:fairbench}.
+
+\subsection{Submodularity of the Expected Spread}
+\label{sec:submodular}
+
+Let $\sigma(Q)$ be the expected final size of the stochastic process of Section~\ref{sec:finalsize} started from the seed set $Q$. We assume:
+\begin{itemize}[nosep]
+    \item[\textbf{(E1)}] no content aging and no return to the susceptible state ($\lambda_t = 0$, no $R \to S$ transition);
+    \item[\textbf{(E2)}] simple contagion: exposure follows \eqref{eq:feed} and \eqref{eq:mc_exposure}, not the threshold rule of Section~\ref{sec:complex};
+    \item[\textbf{(E3)}] the content $\vect{m}$, the audience weights $a_i$ and the feed rate $\beta_f$ are the same for every seed set (all seeds post the same content in the same community).
+\end{itemize}
+
+\begin{lemma}[Live-edge representation]
+\label{lem:liveedge}
+Under (E1)--(E3), draw independently for every user $j$ an internal path from $E$ to $R$, with $n_{I,j}$ and $n_{B,j}$ steps spent in $I$ and $B$, and for every ordered pair $(j,i)$ an independent exponential variable $\xi_{ji}$ of mean one. Call the arc $j \to i$ \emph{live} if $T_{ij}\,(n_{I,j} + \eta_B\, n_{B,j}) \geq \xi_{ji}$. Then for every $Q$ the set of users ever exposed has the same distribution as the set of users reachable from $Q$ along live arcs, and the distribution of the live-arc graph does not depend on $Q$.
+\end{lemma}
+
+\begin{proof}
+In one step an infectious user $j$ with weight $b_j \in \{1, \eta_B\}$ contributes $T_{ij} b_j$ to $\hat\Lambda_i$, and $1 - \exp(-\sum_j T_{ij} b_j) = 1 - \prod_j \exp(-T_{ij} b_j)$. The aggregated exposure draw is therefore equal in law to independent attempts, one per infectious user, with success probability $1 - \exp(-T_{ij} b_j)$; this covers the feed term, which only adds $\beta_f \pi_i$ to every $T_{ij}$. By the memoryless property, ``some attempt of $j$ on $i$ succeeds during the infectious period of $j$'' is the event that the accumulated pressure $T_{ij}(n_{I,j} + \eta_B n_{B,j})$ exceeds $\xi_{ji}$. Under (E1) the path of $j$ has the same distribution whenever $j$ is exposed, and an exposed user cannot be exposed again, so attempts on already exposed users have no effect. Induction on the exposure time shows that the exposed set is the set reachable from $Q$. Under (E3) nothing in the construction refers to $Q$.
+\end{proof}
+
+\begin{theorem}[Submodularity and greedy guarantee]
+\label{thm:submodular}
+Under (E1)--(E3), also with feed exposure ($\beta_f > 0$), $\sigma$ is monotone and submodular with $\sigma(\emptyset) = 0$: for $Q \subseteq Q' \subseteq V$ and $v \notin Q'$,
+\[
+    \sigma(Q \cup \{v\}) - \sigma(Q) \;\geq\; \sigma(Q' \cup \{v\}) - \sigma(Q').
+\]
+The same holds if users are counted with arbitrary non-negative weights. Consequently the greedy algorithm that adds the seed of largest marginal gain $k$ times returns $Q_k$ with $\sigma(Q_k) \geq (1 - 1/e) \max_{|Q| = k} \sigma(Q)$~\cite{nemhauser1978}, and with Monte Carlo estimates of $\sigma$ it attains $1 - 1/e - \varepsilon$ with high probability~\cite{kempe2003}.
+\end{theorem}
+
+\begin{proof}
+For a fixed live-arc graph, the number (or weight) of users reachable from $Q$ is a coverage function, which is monotone and submodular: the users newly reached by adding $v$ to $Q'$ are a subset of those newly reached by adding $v$ to $Q \subseteq Q'$. By Lemma~\ref{lem:liveedge}, $\sigma$ is an average of such functions with weights that do not depend on $Q$, and both properties are preserved by averaging.
+\end{proof}
+
+\begin{remark}[What fails outside (E1)--(E3)]
+With global aging ($\lambda_t > 0$) the probability that an arc is live depends on \emph{when} its source is exposed, hence on $Q$, and the argument breaks; setting the factor $e^{-\lambda_t t}$ to one gives a submodular upper bound on $\sigma$. Threshold contagion (Section~\ref{sec:complex}) is not submodular in general. If seeds are placed in different communities, the feed share differs between seeds and (E3) fails; the theorem then applies to each community separately.
+\end{remark}
+
+\begin{corollary}[Seeding in the feed-only model]
+\label{cor:feedseed}
+If $\beta_0 = 0$ and $R_0 < 1$, Theorem~\ref{thm:finalsize} gives
+\[
+    \sigma(Q) \;\leq\; |Q| + \frac{\beta_f}{1 - R_0} \sum_{j \in Q} \bar y_j ,
+\]
+with equality to first order in the exposure probabilities. The bound is additive over seeds: it is maximised by the $k$ users with the largest effective infectious time $\bar y_j$, which depends on $j$ only through the resonance $\psi_j$ and the influence score $\ell_j$. In the model fitted to the Reddit data, seed selection is thus a ranking of single users by resonance with the content, and network position plays no role.
+\end{corollary}
+
+\subsection{Semantic Bottlenecks in the Network Channel}
+\label{sec:bottleneck}
+
+Assume in this subsection and the next:
+\begin{itemize}[nosep]
+    \item[\textbf{(N1)}] the graph is undirected and connected, $w_{ij} = w_{ji} > 0$ on edges and $w_{ij} = 0$ otherwise, and rates have the form \eqref{eq:beta}.
+\end{itemize}
+Define the \emph{semantic affinity} $\mathcal{A}_{ij}(\vect{m}) = \phi_{ij}\, w_{ij}\, \psi_i\, \psi_j$, so that $\beta_{ij} = \beta_0\, \ell_j\, \mathcal{A}_{ij}$ and $\mathcal{A}$ is symmetric. For $U \subset V$ write
+\[
+    \mathrm{Vol}(U) = \sum_{i \in U}\sum_{j} \mathcal{A}_{ij}, \qquad
+    \mathrm{cut}(U) = \sum_{i \in U,\, j \notin U} \mathcal{A}_{ij},
+\]
+\[
+    \Phi_{\mathrm{out}}(U) = \frac{\mathrm{cut}(U)}{\mathrm{Vol}(U)}, \qquad
+    \Phi(U) = \frac{\mathrm{cut}(U)}{\min\{\mathrm{Vol}(U), \mathrm{Vol}(U^c)\}},
+\]
+and for the bare edge weights $w(\partial U) = \sum_{i \in U,\, j \notin U} w_{ij}$ and $w_{\mathrm{in}}(U) = \sum_{i, j \in U} w_{ij}$. Let $\lambda_2$ be the second-smallest eigenvalue of the normalised Laplacian $\mathcal{L} = \mathbb{I} - D^{-1/2}\mathcal{A}D^{-1/2}$, $D = \mathrm{diag}(\sum_j \mathcal{A}_{ij})$.
+
+A set $U$ is a \emph{semantic cluster for the content $\vect{m}$} if, for some $\delta, \delta' \geq 0$ and $r = \delta + \delta'$:
+\begin{itemize}[nosep]
+    \item[\textbf{(H1)}] \textbf{Cohesion and alignment.} There is $\vect{c} \in \R^d$ with $\lVert \vect{u}_j - \vect{c} \rVert \leq \delta$ for all $j \in U$ and $\lVert \vect{m} - \vect{c} \rVert \leq \delta'$.
+    \item[\textbf{(H2)}] \textbf{Boundary opposition.} $\vect{u}_j^{\top}\vect{u}_n \leq 0$ for all $j \in U$, $n \notin U$ with $w_{jn} > 0$.
+    \item[\textbf{(H3)}] \textbf{Threshold window.} $r < \theta < 1 - r^2/2$. Put $\eta_\partial = \theta - r > 0$.
+    \item[\textbf{(H4)}] \textbf{Resonant audience elsewhere.} $w_{\mathrm{in}}(U) > 0$, and there is $U' \subseteq U^c$ with $w_{\mathrm{in}}(U') > 0$ and $\vect{u}_n^{\top}\vect{m} \geq \theta$ for all $n \in U'$.
+\end{itemize}
+
+\begin{theorem}[Semantic bottleneck]
+\label{thm:bottleneck}
+Assume (N1) and (H1)--(H3). For every $\alpha > 0$:
+\begin{enumerate}[nosep]
+    \item[(a)] \textbf{Boundary suppression.} For $j \in U$ and a neighbour $n \notin U$: $\phi_{jn} = 1$, $\psi_j \geq \tfrac12$ and $\psi_n \leq e^{-\alpha\eta_\partial}$. Hence $\mathcal{A}_{jn} \leq w_{jn}\, e^{-\alpha\eta_\partial}$, $\mathrm{cut}(U) \leq e^{-\alpha\eta_\partial}\, w(\partial U)$, and an infectious user $j \in U$ exposes users outside $U$ through the network at total rate at most $\beta_0\, \ell_j\, e^{-\alpha\eta_\partial} \sum_{n \notin U} w_{jn}$.
+    \item[(b)] \textbf{Trapping.} $\mathrm{Vol}(U) \geq \tfrac14 w_{\mathrm{in}}(U)$, hence $\Phi_{\mathrm{out}}(U) \leq \dfrac{4\, w(\partial U)}{w_{\mathrm{in}}(U)}\, e^{-\alpha\eta_\partial}$.
+    \item[(c)] \textbf{Spectral bottleneck.} If (H4) also holds,
+    \[
+        \lambda_2 \;\leq\; 2\,\Phi(U) \;\leq\; \frac{8\, w(\partial U)}{\min\{w_{\mathrm{in}}(U),\, w_{\mathrm{in}}(U')\}}\; e^{-\alpha\eta_\partial}.
+    \]
+\end{enumerate}
+The bounds are non-asymptotic and are produced by content resonance alone: on the boundary the homophily factor equals one.
+\end{theorem}
+
+\begin{proof}
+(a) Personas and $\vect{m}$ are unit vectors, so for $j \in U$, $\vect{u}_j^{\top}\vect{m} = 1 - \tfrac12\lVert\vect{u}_j - \vect{m}\rVert^2 \geq 1 - r^2/2 > \theta$ by (H1) and (H3), which gives $\psi_j \geq \tfrac12$. For a neighbour $n \notin U$, (H2) gives $\phi_{jn} = 1$ and $\vect{u}_n^{\top}\vect{m} = \vect{u}_n^{\top}\vect{u}_j + \vect{u}_n^{\top}(\vect{m} - \vect{u}_j) \leq 0 + r$, so $\psi_n \leq \sigma(-\alpha\eta_\partial) \leq e^{-\alpha\eta_\partial}$. The three consequences follow from $\psi_j \leq 1$ by summation. (b) For $i, j \in U$, $\mathcal{A}_{ij} \geq \tfrac14 w_{ij}$ since $\phi_{ij} \geq 1$ and $\psi_i\psi_j \geq \tfrac14$; sum over $U \times U$. (c) By (H4), $\psi_n \geq \tfrac12$ on $U'$, so $\mathrm{Vol}(U^c) \geq \tfrac14 w_{\mathrm{in}}(U')$. Inserting the vector equal to $1/\mathrm{Vol}(U)$ on $U$ and $-1/\mathrm{Vol}(U^c)$ on $U^c$ into the Rayleigh quotient of $\mathcal{L}$ gives the easy direction of Cheeger's inequality~\cite{chung1997}, $\lambda_2 \leq \mathrm{cut}(U)\,\bigl(1/\mathrm{Vol}(U) + 1/\mathrm{Vol}(U^c)\bigr) \leq 2\Phi(U)$; combine with (a) and (b).
+\end{proof}
+
+\subsection{Opinion Dynamics on the Semantic Affinity}
+\label{sec:opinion}
+
+Let opinions $\vect{x}(t) \in \R^N$ evolve by the DeGroot rule~\cite{degroot1974} $\vect{x}(t+1) = P\,\vect{x}(t)$ with $P = D^{-1}\mathcal{A}(\vect{m})$: each user averages its neighbours' opinions with weights proportional to the semantic affinity. Let $\varpi_i = D_{ii}/\mathrm{Vol}(V)$, let $1 = \mu_1 \geq \mu_2 \geq \dots \geq \mu_N$ be the eigenvalues of $P$, and $\mathrm{Var}_\varpi(\vect{x}) = \sum_i \varpi_i (x_i - \vect{\varpi}^{\top}\vect{x})^2$.
+
+\begin{theorem}[Consensus and slow mixing]
+\label{thm:opinion}
+Assume (N1) and that the graph is not bipartite.
+\begin{enumerate}[nosep]
+    \item[(a)] \textbf{Reversibility and consensus.} $P$ is reversible with respect to $\vect{\varpi}$, $\mu_\ast = \max\{|\mu_2|, |\mu_N|\} < 1$, and $\mathrm{Var}_\varpi(\vect{x}(t)) \leq \mu_\ast^{2t}\, \mathrm{Var}_\varpi(\vect{x}(0))$; opinions converge to the common value $\vect{\varpi}^{\top}\vect{x}(0)$.
+    \item[(b)] \textbf{Without a topic the gap is set by structure.} For $\mathcal{A}^{0}_{ij} = \phi_{ij} w_{ij}$ (no resonance factor; this is $\mathcal{A}$ at $\alpha = 0$ up to a constant), $1 - \mu_2 \geq \Phi_w^2 / \bigl(2(1 + \lambda)^2\bigr)$, where $\Phi_w = \min_U \Phi_w(U)$ is the conductance of the graph with weights $w$.
+    \item[(c)] \textbf{With a topic the gap can collapse.} If a set $U$ satisfies (H1)--(H4) for $\vect{m}$, then
+    \[
+        1 - \mu_2 \;\leq\; \frac{8\, w(\partial U)}{\min\{w_{\mathrm{in}}(U),\, w_{\mathrm{in}}(U')\}}\; e^{-\alpha\eta_\partial},
+    \]
+    so the relaxation time $1/(1 - \mu_2)$ grows at least like $e^{\alpha\eta_\partial}$: the cluster keeps its own opinion for a time exponential in the sensitivity $\alpha$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) $\varpi_i P_{ij} = \mathcal{A}_{ij}/\mathrm{Vol}(V)$ is symmetric, so $P$ is self-adjoint in $\ell^2(\vect{\varpi})$ with real eigenvalues; $\mu_2 < 1$ because the graph is connected and $\mathcal{A}_{ij} > 0$ on every edge, $\mu_N > -1$ because it is not bipartite. Expanding $\vect{x}(0)$ in an orthonormal eigenbasis gives the variance bound. (b) $P$ and $\mathbb{I} - \mathcal{L}$ are similar, so $1 - \mu_2 = \lambda_2$, and Cheeger's inequality gives $\lambda_2 \geq \Phi_{\mathcal{A}^0}^2/2$. For every $U$, $\mathrm{cut}_{\mathcal{A}^0}(U) \geq \mathrm{cut}_w(U)$ and $\mathrm{Vol}_{\mathcal{A}^0}(\cdot) \leq (1 + \lambda)\mathrm{Vol}_w(\cdot)$ since $1 \leq \phi_{ij} \leq 1 + \lambda$; hence $\Phi_{\mathcal{A}^0} \geq \Phi_w/(1 + \lambda)$. (c) is Theorem~\ref{thm:bottleneck}(c) with $1 - \mu_2 = \lambda_2$.
+\end{proof}
+
+\begin{proposition}[Hard-gate limit]
+\label{prop:hardgate}
+Let $V_{\vect{m}} = \{i : \vect{u}_i^{\top}\vect{m} > \theta\}$, assume that no user has $\vect{u}_i^{\top}\vect{m} = \theta$ and that every $j \in V_{\vect{m}}$ has a neighbour in $V_{\vect{m}}$. As $\alpha \to \infty$, for $j \in V_{\vect{m}}$,
+\[
+    P_{jk} \;\longrightarrow\; P^{\infty}_{jk} = \frac{\phi_{jk} w_{jk}\, \mathbf{1}\{k \in V_{\vect{m}}\}}{\sum_{l \in V_{\vect{m}}} \phi_{jl} w_{jl}} .
+\]
+The limiting dynamics of the resonant users decouple over the connected components of the subgraph induced by $V_{\vect{m}}$, and each non-bipartite component converges to its own consensus value. Under (H1)--(H4) there are at least two such components, one meeting $U$ and one meeting $U'$.
+\end{proposition}
+
+\begin{proof}
+$\psi_j$ cancels in $P_{jk} = \phi_{jk}w_{jk}\psi_k / \sum_l \phi_{jl}w_{jl}\psi_l$, and $\psi_k \to \mathbf{1}\{k \in V_{\vect{m}}\}$. The limit is a stochastic matrix supported on arcs inside $V_{\vect{m}}$, hence block diagonal over components; apply Theorem~\ref{thm:opinion}(a) to each block. By the proof of Theorem~\ref{thm:bottleneck}(a), $U \subseteq V_{\vect{m}}$ while every neighbour of $U$ outside $U$ has $\vect{u}_n^{\top}\vect{m} \leq r < \theta$, so no component containing a user of $U$ leaves $U$; $U' \subseteq V_{\vect{m}} \setminus U$ is not empty.
+\end{proof}
+
+\begin{remark}[Scope of this section]
+\label{rem:scope}
+\begin{itemize}[nosep]
+    \item Theorems~\ref{thm:bottleneck} and~\ref{thm:opinion} and Proposition~\ref{prop:hardgate} describe the network channel with the symmetric rate \eqref{eq:beta}. The model calibrated on Reddit has $\beta_0 = 0$ (Section~\ref{sec:fairbench}), so these results are not used by, and are not tested by, the reported benchmarks. They are properties of the framework that become relevant on platforms where exposure follows ties.
+    \item The feed channel is not subject to the bottleneck. An infectious user in $U$ exposes users outside $U$ through the feed at rate $\beta_f \sum_{n \notin U} \pi_n$, and (H2) restricts only the \emph{neighbours} of $U$. Under (H4) resonant users exist outside $U$, so content can leave a semantic cluster through the feed even when the network cut is exponentially small. Trapping in the full model requires in addition that the audience share outside the cluster, $\sum_{n \notin U}\pi_n$, is small.
+    \item The implementation replaces the receiver factor $\psi_i$ by $\max(\psi_i^{1/2}, \psi_{\min})$ (with $\psi_{\min} = 0.15$) and can let opposed pairs raise the homophily factor. The suppression in Theorem~\ref{thm:bottleneck}(a) is then capped at $\psi_{\min}$ and is no longer exponentially sharp; the theorem holds for the rate as defined in \eqref{eq:beta}.
+    \item Finding sets that satisfy (H1)--(H4) in data is a separate problem and is not attempted here. The opinion model has no ground truth in the Reddit data.
+\end{itemize}
+\end{remark}
+
+% ============================================================
+\section{Empirical Evaluation and Results}
+\label{sec:results}
+% ============================================================
+
+We evaluate S-NEM and persona-based baselines against conventional topology-only models on a large Reddit-derived dataset. This section states \emph{what} was measured, \emph{how} metrics are defined, \emph{which} pipelines were used, and \emph{where} semantic models win or lose relative to classical baselines.
+
+\paragraph{Integrity of comparisons.}
+Numbers from different scripts are \textbf{not} always interchangeable: the comprehensive runner and the S-NEM~v3 runner use different sample sizes, simulation counts, and (for link prediction) different supervised setups. Where we stress this in the discussion, treat the accompanying JSON files as the authoritative record for each table.
+
+\subsection{Data and software setup}
+
+\paragraph{Network and split.}
+We use a \textbf{reply network} built from comment threads (directed edges indicating who replied to whom). A \textbf{temporal train/test split} (May~2015) ensures that link prediction and cascade extraction use training-period structure to score events in the test window, limiting lookahead bias.
+
+\paragraph{Persona embeddings.}
+User vectors $\vect{u}_i \in \R^{384}$ are produced with the \texttt{all-MiniLM-L6-v2} sentence encoder, aggregated over each author's comments on the training slice (persona v2 weighting: score, mild temporal decay, optional sentiment, and consistency vs.\ a baseline embedding). Approximately \textbf{20{,}000} active users carry embeddings; the reply graph is larger ($\sim$131k users in the full network), so experiments intersect network and embedded users where required.
+
+\paragraph{Code and reproducibility.}
+Benchmarks are implemented in the repository under \texttt{benchmarks/}: a \textbf{comprehensive suite} (\texttt{run\_all\_benchmarks.py}) covers eight tasks, and a focused \textbf{S-NEM~v3 suite} (\texttt{run\_v3\_benchmarks.py}) stress-tests the refined seven-state Monte Carlo implementation (vectorized exposure, softer receiver resonance, controversy-aware homophily, topic-aware influence, optional meme mutation). JSON outputs used below are \texttt{benchmark\_results\_all\_2026-04-05.json} and \texttt{benchmark\_results\_v3.json}.
+
+\subsection{Metrics: definitions and interpretation}
+
+\begin{description}[style=nextline, leftmargin=1.2cm]
+    \item[\textbf{AUC-ROC} (link prediction, churn).]
+    Area under the receiver operating characteristic curve for ranking \textbf{positive} pairs (e.g.\ new edges in the test window, or churned users) above \textbf{negative} samples. $0.5$ is random; higher is better.
+
+    \item[\textbf{Precision@$K$} (link prediction).]
+    Fraction of the top-$K$ predicted edges that are true new edges. Reported for $K \in \{100,500,1000\}$ in the comprehensive suite.
+
+    \item[\textbf{NMI} (community detection).]
+    \emph{Normalized Mutual Information} between predicted clusters and ground-truth subreddit labels (primary subreddit per user). Range $[0,1]$; higher indicates better alignment with forum communities.
+
+    \item[\textbf{Purity / Modularity}.]
+    \emph{Purity}: fraction of nodes in a cluster sharing the dominant subreddit label. \emph{Modularity}: quality of partition on the graph (invalid partitions report modularity $-1$ in logs).
+
+    \item[\textbf{MAE} (cascade and sentiment tasks).]
+    Mean absolute error between \textbf{predicted cascade size} (expected or average activated count from simulations) and \textbf{observed cascade size} from held-out threads. Lower is better. Very large MAE usually indicates a miscalibrated baseline (e.g.\ independent cascade with uniform probability on a dense graph).
+
+    \item[\textbf{Pearson correlation}.]
+    Linear correlation between predicted and actual cascade sizes (supplementary to MAE).
+
+    \item[\textbf{$F_1$ score} (set overlap).]
+    For each cascade, we compare the set of users predicted to participate (e.g.\ those active in $>50\%$ of simulation runs, or probability $\geq 0.5$ in the v3 probability map) with ground-truth participants. $F_1$ is the harmonic mean of precision and recall on the induced binary classification over the union of nodes. Higher is better.
+
+    \item[\textbf{Spread and Precision@$K$} (influence).]
+    \emph{Spread}: average number of users activated under a propagation simulator (IC and persona-weighted IC variants) from a seed set of size $K$. \emph{Precision@$K$}: overlap between chosen seeds and a proxy set of high-impact users from large test cascades.
+
+    \item[\textbf{Churn AUC and hybrid scores}.]
+    Churn labels compare training vs.\ test activity; semantic drift and topic-resonance features from S-NEM-style quantities are combined with degree-based risk in a convex hybrid.
+\end{description}
+
+\subsection{Comprehensive benchmark suite (eight tasks)}
+
+Table~\ref{tab:fullbench} summarises the main methods per task from the full automated run. Methods labelled ``persona'' or ``S-NEM'' use embeddings or meme vectors; ``topology'' methods use only the graph (or classical link features).
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Comprehensive suite: representative scores (best or canonical method per family). Full splits and auxiliary metrics (e.g.\ Precision@$K$, purity) are in the JSON export.}
+\label{tab:fullbench}
+\begin{tabular}{@{}p{3.2cm}p{4.2cm}l@{}}
+\toprule
+\textbf{Task} & \textbf{Method (family)} & \textbf{Primary result} \\
+\midrule
+Link prediction & Pref.\ Attachment (topology) & AUC $= 0.898$ \\
+ & Persona cosine & AUC $= 0.700$ \\
+ & Hybrid ($\alpha{=}0.7$) & AUC $= 0.742$ \\
+\midrule
+Community detection & Label propagation (topology) & NMI $= 0.729$ \\
+ & $K$-means on embeddings & NMI $= 0.601$ \\
+ & Hybrid Louvain\,+\,persona & NMI $= 0.669$ \\
+\midrule
+Influence max. & PageRank seeds (topology) & P@$50 = 0.62$ \\
+ & Topic affinity seeds (persona) & Persona spread $\approx 9382$ \\
+\midrule
+Cascade prediction & LT (topology) & MAE $= 65.2$, $F_1 = 0.278$ \\
+ & Complex contagion (persona) & MAE $= 94.1$, $F_1 = 0.091$ \\
+ & IC / Persona IC (uniform-style) & MAE $\sim 10^4$--$10^5$ (miscalibrated) \\
+\midrule
+Opinion dynamics & Voter (topology) & Higher final variance / clusters \\
+ & Weighted DeGroot (persona) & Strongest consensus (low variance) \\
+\midrule
+Sentiment spread & IC (topology) & Overall $F_1 \approx 0.015$ \\
+ & LT\,+\,persona threshold & Overall $F_1 \approx 0.070$ \\
+ & Persona\,+\,sentiment (S-NEM) & Overall $F_1 \approx 0.239$ \\
+\midrule
+Churn & Degree (topology) & AUC $\approx 0.608$ \\
+ & Hybrid ($\alpha{=}0.5$) & AUC $\approx 0.609$ \\
+\midrule
+Cross-community & --- & No valid cascades under current extractor \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Head-to-head persona vs.\ topology (heuristic pairing).}
+The suite's automated summary compares, for each task, a single scalar: e.g.\ best topology vs.\ best persona/hybrid on that scalar. On \textbf{seven} such comparisons: \textbf{topology wins four} (link prediction NMI-style pairing uses hybrid Louvain vs.\ LPA; link and community and cascade favour structure-heavy methods), \textbf{persona wins three} (influence under persona spread metric, sentiment $F_1$, churn AUC for hybrid vs.\ degree). These counts are \emph{illustrative}: the pairing rule is heuristic and some tasks (e.g.\ opinion dynamics) admit multiple valid interpretations of ``better.''
+
+\subsection{Refined S-NEM v3 evaluation (focused suite)}
+
+The v3 implementation replaces the inner Python neighbour loops with \textbf{sparse matrix--vector exposure} and adds \textbf{controversy homophily} (negative cosine can increase engagement), \textbf{softer receiver gating}, \textbf{topic-aware influence}, and optional \textbf{meme mutation}. Table~\ref{tab:v3bench} reports the focused rerun (150 cascades $\times$ 30 simulations for cascade; balanced sentiment sample; logistic \emph{learned hybrid} for link features; PCA\,+\,$K$-means for community).
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{S-NEM v3 focused suite vs.\ baselines on the same harness (see \texttt{benchmark\_results\_v3.json}).}
+\label{tab:v3bench}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\textbf{Task} & \textbf{Method} & \textbf{MAE} & \textbf{Corr.} & \textbf{$F_1$} \\
+\midrule
+\multirow{3}{*}{Cascade} & IC (topology) & 44742 & 0.011 & 0.006 \\
+ & LT (topology) & 84.4 & $-0.060$ & 0.087 \\
+ & S-NEM v3 & \textbf{11.1} & 0.031 & \textbf{0.339} \\
+\midrule
+\textbf{Task} & \textbf{Method} & \multicolumn{3}{c}{\textbf{Overall $F_1$} (sentiment)} \\
+\midrule
+\multirow{2}{*}{Sentiment} & IC (topology) & \multicolumn{3}{c}{$0.006$} \\
+ & S-NEM v3 (controversy) & \multicolumn{3}{c}{\textbf{$0.344$}} \\
+\midrule
+\textbf{Task} & \textbf{Method} & \multicolumn{3}{c}{\textbf{AUC-ROC}} \\
+\midrule
+\multirow{2}{*}{Link (learned)} & Pref.\ attach.\ (single feat.) & \multicolumn{3}{c}{$0.682$} \\
+ & Learned hybrid (5 feats.) & \multicolumn{3}{c}{\textbf{$0.683$}} \\
+\midrule
+\textbf{Task} & \textbf{Method} & \multicolumn{3}{c}{\textbf{NMI}} \\
+\midrule
+\multirow{2}{*}{Community} & $K$-means $384$d & \multicolumn{3}{c}{$0.601$} \\
+ & $K$-means PCA-$64$d & \multicolumn{3}{c}{\textbf{$0.608$}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+For sentiment, v3 also drives per-class MAE down to order \textbf{10} (vs.\ $10^4$ for IC on the same harness), indicating that the previous hand-tuned sentiment simulator's huge error on negative threads is largely remedied by the unified epidemic dynamics.
+
+\subsection{Like-for-like cascade benchmark with calibration}
+\label{sec:fairbench}
+
+The cascade rows of Table~\ref{tab:v3bench} are not a like-for-like comparison: S-NEM was simulated on a sub-network built from the true participants of each test cascade and their neighbours, IC and LT ran on the full network with an untuned edge probability, and predicted user counts were compared with comment counts. Those rows are kept for the record only. Table~\ref{tab:fairbench} replaces them with a protocol in which every model sees the same information.
+
+\paragraph{Protocol.}
+All models run on one graph: the training reply network (1--24 May) restricted to the $19{,}996$ users with a persona, with an edge from an author to each user who replied to them ($430{,}460$ edges). A cascade is a top-level comment and its reply tree (at least five comments); the task is to give every user a probability of joining, knowing only the root author, the root comment and its subreddit. Tunable models are fitted on $400$ cascades posted 25--27 May by minimising the per-user log-loss, and evaluated on $2{,}000$ cascades posted 28--31 May. S-NEM is simulated for $150$ steps, long enough for every cascade to end by itself: at the calibrated settings $R_0$ (Theorem~\ref{thm:R0exact}) lies between $0.45$ and $0.70$, the predicted size does not change when the horizon is quadrupled, and it agrees with the branching-process value $1 + \beta_f \bar y_{\mathrm{seed}} / (1 - R_0)$ to within $2\%$ (\texttt{benchmarks/check\_r0\_final\_size.py}). We report the MAE of the predicted number of participants, the $F_1$ of users with probability $\geq 0.5$, and ranking quality over all non-root users (AUC, average precision, recall among the $100$ highest-ranked users), with bootstrap $95\%$ intervals over cascades (\texttt{benchmarks/calibrate\_snem.py}, \texttt{results/calibrated\_cascade\_results.json}).
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Like-for-like cascade benchmark ($2{,}000$ evaluation cascades; mean actual size $3.84$, median $3$ participants in the graph). Brackets are bootstrap $95\%$ intervals.}
+\label{tab:fairbench}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Method} & \textbf{MAE} & \textbf{$F_1$} & \textbf{AUC} & \textbf{Avg.\ prec.} & \textbf{Recall@100} \\
+\midrule
+Seed only (root author) & 2.84 & 0.571 & 0.500 & 0.001 & 0.006 \\
+Constant size (calibration median) & 2.10 & -- & -- & -- & -- \\
+IC, calibrated ($p = 0.008$) & 3.43 & 0.568 & 0.747 & 0.025 & 0.192 \\
+S-NEM v3, original settings & 2.93 & 0.569 & 0.582 & 0.021 & 0.120 \\
+S-NEM v3, calibrated, network only & 2.80 & 0.569 & 0.717 & 0.026 & 0.197 \\
+S-NEM v3 + feed exposure, calibrated & 2.15 & 0.571 & \textbf{0.959} & \textbf{0.043} & \textbf{0.321} \\
+\quad same, content resonance off ($\alpha = 0$) & 2.13 & 0.571 & 0.955 & 0.038 & 0.307 \\
+\quad same, network off ($\beta_0 = 0$) & 2.13 & 0.571 & 0.959 & 0.043 & 0.321 \\
+\midrule
+Content similarity only (ranking) & -- & -- & 0.904 & 0.026 & 0.202 \\
+Subreddit activity only (ranking) & -- & -- & 0.955 & 0.038 & 0.305 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Findings.}
+\begin{itemize}[nosep]
+    \item \textbf{The reply network carries little signal for this task.} Only about $10\%$ of the non-root participants had replied to the root author during training, whereas $99\%$ were already active in the subreddit. Network-only models (IC, network-only S-NEM) therefore cannot beat the trivial ``seed only'' prediction on MAE or $F_1$. Calibration of the full model set the network rate to $\beta_0 = 0$, also when the degree-based influence factor was allowed to be switched off, and the ``network off'' row is indistinguishable from the calibrated model. Among network-only models, calibrated S-NEM has lower size error than calibrated IC (MAE $2.80$ against $3.43$) but ranks participants slightly worse (AUC $0.717$ against $0.747$).
+    \item \textbf{Feed exposure is what makes the model competitive.} With the feed channel of Section~\ref{sec:feed} ($\beta_f = 0.04$, scaled by a per-subreddit growth factor fitted on the calibration period; audience weight equal to the user's training activity in the subreddit), S-NEM improves on calibrated IC in MAE by $1.28$ $[1.07, 1.49]$, in AUC by $0.212$ $[0.201, 0.221]$ and in recall@100 by $0.129$ $[0.113, 0.144]$.
+    \item \textbf{Content resonance adds a small, significant ranking gain.} Against the same model with $\alpha = 0$, resonance raises average precision by $0.0044$ $[0.0031, 0.0059]$ and recall@100 by $0.014$ $[0.009, 0.020]$; it does not improve MAE. Community-specific personas (one vector per user and subreddit) were also tried and left the calibration loss unchanged. Most of the ranking quality comes from the audience weight alone, as the ``subreddit activity only'' row shows.
+    \item \textbf{What is not achieved.} No model exceeds ``seed only'' in $F_1$: the most likely additional participant has a probability of a few per cent, far below what is needed for a thresholded prediction to pay off. No model predicts well \emph{which} cascades grow large (rank correlation between predicted and actual size $0.16$ for the calibrated model, $0.13$ for IC), and a constant prediction of the median size has slightly lower MAE ($2.10$) than every simulated model. Calibration selected no content aging ($\lambda_t = 0$).
+\end{itemize}
+All calibrated values of the feed model lie inside the search grid.
+
+\subsection{Robustness: state ablation, learned baselines, repeated calibration}
+\label{sec:robustness}
+
+Four further checks use the protocol of Section~\ref{sec:fairbench} without changing the calibrated model. The code is \texttt{benchmarks/run\_robustness\_suite.py} and the output is in \texttt{results/} (files \texttt{robustness\_*.json}). Differences are paired over cascades; brackets are bootstrap $95\%$ intervals.
+
+\paragraph{Do the seven states matter?}
+The intermediate states were removed step by step and the feed rate, $\alpha$ and $\theta$ were re-tuned for each variant on the same $400$ calibration cascades (Table~\ref{tab:stateablation}). The five-state variant removes the paths through $P$ and $B$; the three-state variants keep only a delay between exposure and posting; the last one also removes the persona dependence of recovery.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{State ablation on the $2{,}000$ evaluation cascades (mean actual size $3.84$). Each variant is re-tuned ($\beta_f$, $\alpha$, $\theta$). ``Pred.'' is the mean predicted size.}
+\label{tab:stateablation}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Variant} & $\beta_f$ & $R_0$ & \textbf{MAE} & \textbf{Log-loss} & \textbf{AUC} & \textbf{Avg.\ prec.} & \textbf{Pred.} \\
+\midrule
+Seven states (calibrated model) & 0.04 & 0.57 & 2.14 & 21.68 & 0.959 & 0.0425 & 2.40 \\
+Five states S--E--V--I--R & 0.06 & 0.75 & 2.43 & 21.12 & 0.959 & 0.0412 & 3.88 \\
+Three states S--I--R, two-step delay & 0.06 & 0.75 & 2.47 & 21.06 & 0.959 & 0.0423 & 3.97 \\
+S--I--R, one recovery rate for all users & 0.08 & 0.78 & 2.72 & 21.18 & 0.960 & 0.0445 & 4.45 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ranking of participants does not depend on the number of states: AUC is $0.959$--$0.960$ for every variant and average precision changes by at most $0.002$. The simpler variants have a lower log-loss than the seven-state model (by $0.50$ to $0.61$, all intervals exclude zero). The seven-state model has the lowest MAE, but it also predicts the smallest cascades ($2.40$ against an actual mean of $3.84$); cascade sizes are heavy-tailed, so a prediction near the median of $3$ is rewarded by MAE, and the constant median prediction ($2.10$) is still lower. The lower MAE is therefore not evidence for the extra states. Two caveats apply. The grid for $\beta_f$ is coarse for the seven-state model, whose predicted size rises from $2.4$ to $6.3$ between $\beta_f = 0.04$ and $0.06$ because of the booster feedback, so part of its log-loss gap may be a tuning effect. And the comparison scores only who joins a cascade and how many; the data contain no labels for viewing, passive sharing or boosting, so the intermediate states cannot be tested directly. On this task they are not identified: they change $R_0$ and the predicted size, which a different feed rate also does.
+
+\paragraph{Learned baselines.}
+A logistic regression was fitted to the same calibration cascades (every participant and $2{,}000$ sampled non-participants per cascade, weighted back to the full population), with the features the simulator uses: the user's activity in the subreddit, total activity, the community rate, cosine similarity of the persona to the root comment and to the subreddit centroid, and the number of earlier replies to the root author. A further model adds a \emph{learned resonance}: one weight per embedding dimension on the element-wise product of persona and content ($384$ weights, ridge penalty chosen on held-out cascades). Table~\ref{tab:learned} gives the results on all $9{,}340$ evaluation cascades for the fixed models, and on the $2{,}000$-cascade sample for the rest.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Learned baselines. Top: all $9{,}340$ evaluation cascades (mean actual size $3.89$). Bottom: the $2{,}000$-cascade sample of Table~\ref{tab:fairbench}.}
+\label{tab:learned}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Method} & \textbf{MAE} & \textbf{Log-loss} & \textbf{AUC} & \textbf{Avg.\ prec.} & \textbf{Recall@100} \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{All $9{,}340$ evaluation cascades}} \\
+Constant size (calibration median) & 2.12 & -- & -- & -- & -- \\
+IC, calibrated ($p = 0.008$) & 3.42 & 33.66 & 0.752 & 0.0300 & 0.206 \\
+S-NEM v3 + feed exposure, calibrated & 2.17 & 21.90 & 0.960 & 0.0454 & 0.323 \\
+\quad same, content resonance off ($\alpha = 0$) & 2.17 & 22.05 & 0.956 & 0.0419 & 0.310 \\
+Logistic regression, all features & 2.81 & 21.55 & 0.962 & 0.0507 & 0.335 \\
+Subreddit activity only (ranking) & -- & -- & 0.956 & 0.0419 & 0.310 \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{$2{,}000$-cascade sample}} \\
+S-NEM v3 + feed exposure, calibrated & 2.14 & 21.68 & 0.959 & 0.0425 & 0.321 \\
+Logistic: activity + community rate & 2.85 & 21.59 & 0.955 & 0.0380 & 0.307 \\
+Logistic: + content similarity & 2.86 & 21.28 & 0.960 & 0.0453 & 0.335 \\
+Logistic: all features & 2.82 & 21.24 & 0.961 & 0.0466 & 0.331 \\
+Logistic: all features, $4{,}000$ training cascades & 3.07 & 21.25 & 0.961 & 0.0483 & 0.338 \\
+Logistic: + learned resonance, $4{,}000$ training cascades & 2.63 & 20.95 & 0.960 & 0.0510 & 0.334 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}[nosep]
+    \item \textbf{The full evaluation set confirms the sample.} On all $9{,}340$ cascades the calibrated model improves on calibrated IC in AUC by $0.208$ $[0.204, 0.213]$ and in MAE by $1.25$ $[1.17, 1.35]$. Content resonance raises average precision by $0.0035$ $[0.0029, 0.0041]$ and recall@100 by $0.013$ $[0.010, 0.016]$.
+    \item \textbf{A logistic regression on the same features ranks slightly better than the simulator.} On the full set it exceeds calibrated S-NEM in average precision by $0.0053$ $[0.0036, 0.0069]$, in recall@100 by $0.012$ $[0.008, 0.016]$ and in log-loss by $0.35$ $[0.23, 0.50]$. Its MAE is higher ($2.81$ against $2.17$) because it reproduces the mean size ($4.0$) and S-NEM under-predicts it ($2.4$). Without the content features the regression equals the ``activity only'' ranking, as S-NEM does with $\alpha = 0$. The epidemic structure therefore adds no ranking power over its own inputs; what it adds is a generative model with a threshold and a final-size law.
+    \item \textbf{A fixed cosine captures about a third of the content signal that can be learned.} Over the regression without content, the gain in average precision is $0.0045$ $[0.0032, 0.0061]$ for S-NEM's resonance, $0.0074$ $[0.0053, 0.0096]$ for the two cosine features with free weights, and $0.0130$ $[0.0094, 0.0169]$ for the learned resonance trained on $4{,}000$ cascades. With $400$ training cascades the learned resonance over-fits (log-loss $22.01$).
+\end{itemize}
+
+\paragraph{Repeated calibration.}
+The whole calibration was repeated three times with other random seeds, each drawing its own $400$ calibration and $2{,}000$ evaluation cascades. Every run chose $\beta_0 = 0$, $\lambda_t = 0$, no degree-based influence, and audience and community-rate exponents of $1$. The other values moved inside the grid: $\beta_f \in \{0.04, 0.06\}$, $\alpha \in \{5, 10\}$, $\theta \in \{0.4, 0.5, 0.6\}$, and the content weight $c_w$ was $0$, $0$ and $1$ (against $0.3$ in the main run), so $c_w$ is not identified. The gain over calibrated IC is stable (AUC $+0.186$ to $+0.204$). The gain from content resonance is positive in every run but varies in size: average precision $+0.0072$ $[0.0049, 0.0096]$, $+0.0093$ $[0.0063, 0.0122]$ and $+0.0019$ $[0.0012, 0.0027]$; recall@100 $+0.027$, $+0.026$ and $+0.002$ $[-0.002, 0.006]$. In all three runs the constant median prediction has a lower MAE ($2.04$--$2.27$) than the calibrated model ($2.37$--$2.66$).
+
+\subsection{Like-for-like link prediction, community detection and churn}
+\label{sec:fairstructure}
+
+The link, community and churn rows of Tables~\ref{tab:fullbench} and~\ref{tab:v3bench} compared methods on different user sets: graph methods saw all $\sim\!137$k network users, persona methods only the $20{,}000$ users with a persona, and a missing persona was scored as zero similarity. They are superseded by Table~\ref{tab:fairstructure}, in which every method is scored on the same $20{,}000$ persona users, with features from 1--24 May and labels from 25--31 May (\texttt{benchmarks/run\_fair\_structure\_tasks.py}, \texttt{results/fair\_structure\_tasks.json}).
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Like-for-like structure tasks on the $20{,}000$ persona users. Link prediction: AUC for $20{,}000$ new reply ties against three kinds of negatives (second user drawn uniformly, in proportion to degree, or from the same primary subreddit as the true partner). Brackets are bootstrap $95\%$ intervals.}
+\label{tab:fairstructure}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Link prediction (AUC)} & \textbf{Uniform} & \textbf{Degree} & \textbf{Same community} \\
+\midrule
+Common neighbours & 0.786 & 0.756 & 0.606 \\
+Adamic--Adar & 0.787 & 0.758 & 0.606 \\
+Preferential attachment & 0.631 & 0.482 & 0.614 \\
+Persona cosine & \textbf{0.859} & \textbf{0.838} & 0.594 \\
+Learned, topology features & 0.779 & 0.815 & 0.625 \\
+Learned, topology + persona cosine & \textbf{0.887} & \textbf{0.875} & \textbf{0.632} \\
+\quad gain from persona cosine & $+0.107$ & $+0.061$ & $+0.008$ \\
+\midrule
+\textbf{Community detection} & \textbf{NMI} & \textbf{Adj.\ MI} & \textbf{Adj.\ Rand} \\
+\midrule
+Label propagation (reply graph) & \textbf{0.805} & \textbf{0.803} & \textbf{0.769} \\
+Louvain (reply graph) & 0.760 & 0.758 & 0.706 \\
+$K$-means on personas ($k = 62$) & 0.603 & 0.594 & 0.189 \\
+$K$-means on personas ($k = 31$) & 0.616 & 0.611 & 0.329 \\
+\midrule
+\textbf{Churn (AUC)} & \multicolumn{3}{r}{churn rate $6.6\%$} \\
+\midrule
+Recency (days since last comment) & \multicolumn{3}{r}{0.823 $[0.810, 0.836]$} \\
+Low degree (reply ties) & \multicolumn{3}{r}{0.644 $[0.629, 0.659]$} \\
+Low activity (comment count) & \multicolumn{3}{r}{0.624 $[0.610, 0.640]$} \\
+Semantic drift from community & \multicolumn{3}{r}{0.616 $[0.600, 0.632]$} \\
+Learned, activity + recency + degree & \multicolumn{3}{r}{0.835 $[0.821, 0.844]$} \\
+\quad gain from semantic drift & \multicolumn{3}{r}{$+0.001$ $[-0.001, +0.004]$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}[nosep]
+    \item \textbf{Link prediction: personas help, mostly by identifying the shared community.} Against uniform or degree-matched negatives, persona cosine alone beats every topology feature, and adding it to the learned topology model raises AUC by $0.107$ $[0.103, 0.111]$ and $0.061$ $[0.058, 0.064]$. This reverses the earlier ranking, in which preferential attachment (AUC $0.898$) appeared to dominate; that advantage came from negatives drawn among mostly inactive users. When the negative partner is drawn from the same subreddit as the true one, all methods fall to $0.59$--$0.63$ and the gain from personas shrinks to $0.008$ $[0.006, 0.010]$: personas say \emph{which community} two users share far better than \emph{whom} within it they will talk to.
+    \item \textbf{Community detection: the graph wins clearly.} On identical users, label propagation and Louvain recover primary subreddits much better than clustering personas (adjusted MI $0.80$ and $0.76$ against $0.59$--$0.61$). The earlier conclusion stands, now with matched users and chance-adjusted scores.
+    \item \textbf{Churn: semantics adds nothing once recency is known.} Days since the last comment alone reaches AUC $0.823$; semantic drift adds $0.001$ to a model with activity, recency and degree, which is not distinguishable from zero. It adds $0.014$ $[0.005, 0.021]$ to degree alone, which is the comparison the earlier benchmark made.
+\end{itemize}
+
+\paragraph{Comparability with the earlier numbers.}
+The earlier cascade benchmark scored $F_1$ against every participant of a thread (including users without a persona) and size error against the number of comments. Scoring the present predictions with those definitions gives, for calibrated S-NEM with feed exposure, $F_1 = 0.354$ and MAE $= 10.0$, against $0.339$ and $11.1$ reported for S-NEM~v3 in Table~\ref{tab:v3bench}; calibrated IC obtains $0.351$ and $10.5$. Under these definitions the trivial ``seed only'' prediction scores $F_1 = 0.354$ and MAE $= 11.4$, so the earlier $F_1$ carries no information about model quality, and a constant guess of the median comment count has MAE $6.7$. The definitions of Table~\ref{tab:fairbench} are therefore the ones used for conclusions.
+
+\subsection{Discussion: when is the persona model ``better''?}
+
+\begin{itemize}[nosep]
+    \item \textbf{Strong wins (semantic conditioning).} On \textbf{sentiment-conditioned cascade participation}, persona-aware S-NEM (v3) and the earlier hand-tuned S-NEM sentiment block both \textbf{dominate} plain IC by large factors in $F_1$ (e.g.\ $0.34$ vs.\ $0.006$ on the v3 harness; $0.24$ vs.\ $0.015$ on the comprehensive harness). This is the clearest empirical support for the thesis that \emph{content alignment matters} when the task explicitly depends on who engages with \emph{what}.
+
+    \item \textbf{Cascade size and participation (v3).} \emph{Superseded by Section~\ref{sec:fairbench}: the comparison below gave S-NEM a graph built from the true participants and is not like-for-like.} Under the v3 harness, \textbf{S-NEM v3} achieves much lower MAE and higher $F_1$ than LT and IC. The \textbf{earlier} comprehensive run told a different story for \textbf{LT vs.\ complex contagion} (LT better than that persona variant). The discrepancy underscores that \textbf{old ``Persona IC''} was not equivalent to full seven-state S-NEM, and that \textbf{evaluation protocol} (number of cascades, simulations, subgraph construction, and how predicted size is aggregated) must be held fixed when comparing numbers.
+
+    \item \textbf{Structure-dominated tasks.} \textbf{Link prediction} under the comprehensive scorer is dominated by \textbf{preferential attachment} (AUC $\approx 0.90$) versus raw cosine similarity between personas (AUC $\approx 0.70$). Hand-tuned hybrid (Adamic--Adar + cosine) reaches $\approx 0.74$ but does not match PA. The v3 \textbf{learned logistic} over five features yields AUC $\approx 0.68$ on a \textbf{different} labelling of pairs; those AUC values must \textbf{not} be numerically equated with the comprehensive run without harmonising the task.
+
+    \item \textbf{Community structure.} Graph algorithms (Louvain, label propagation) achieve NMI $\approx 0.73$ to subreddit labels; embedding $K$-means stays near $0.60$--$0.61$ unless PCA is applied ($\approx 0.608$ at 64 components). Topology remains stronger for \emph{this} ground truth.
+
+    \item \textbf{Influence maximisation.} Persona-based seeds achieve slightly higher spread under the \textbf{persona-weighted} simulator, while \textbf{PageRank} seeds align better with the proxy ``ground truth'' influencer set (higher Precision@$K$). The task therefore does not admit a single winner without fixing the objective.
+
+    \item \textbf{Churn.} Gains from hybridising semantic drift with degree are \textbf{small} (AUC order $10^{-3}$), consistent with churn being only weakly predictable from static personas.
+
+    \item \textbf{Failure modes.} Cross-community cascades yielded \textbf{no valid instances} under the extractor that requires multiple subreddits inside a single reply tree---a data-definition issue, not a verdict on S-NEM. IC-style models with uniform edge probability exhibit \textbf{exploding MAE} on large graphs unless probabilities are calibrated.
+\end{itemize}
+
+\paragraph{Takeaway.}
+The persona model is \textbf{not} uniformly superior to conventional models. It is \textbf{decisively better} where the evaluation stresses \textbf{semantic resonance, sentiment, and participation sets}. It is \textbf{weaker or comparable} on tasks where \textbf{scale-free topology} (popularity, community structure from replies) already explains most of the signal, unless personas are \textbf{combined} with structural features in a carefully calibrated or learned way.
+
+% ============================================================
+\section{Extensions}
+\label{sec:extensions}
+% ============================================================
+
+The core presentation fixes one meme $\vect{m}$ and static personas $\{\vect{u}_i\}$. The following items are natural next steps that preserve the modelling philosophy while relaxing these assumptions.
+
+The S-NEM framework admits several natural extensions:
+\begin{itemize}[nosep]
+    \item \textbf{Competing Narratives:} Multiple meme vectors $\vect{m}_1, \vect{m}_2, \dots$ with cross-immunity dynamics.
+    \item \textbf{Temporal Decay of Transmission:} Time-dependent $\beta_0(t) = \beta_0 e^{-\lambda_t t}$ modelling content ageing.
+    \item \textbf{Reinfection (SIS variant):} $R \to S$ transitions with memory decay, for recurring trends.
+    \item \textbf{Learned Influence Parameters:} Fitting $\ell_i$ from observed cascade data via maximum likelihood estimation.
+    \item \textbf{Cross-Community Diffusion:} Analysing how content from one semantic community (e.g.\ Marvel fans) permeates into a different community (e.g.\ DC fans) using inter-community transmission rates.
+\end{itemize}
+
+% ============================================================
+\section{Conclusion}
+% ============================================================
+
+Empirical benchmarks on Reddit reply data (Section~\ref{sec:results}) show that semantic modelling yields the largest gains on sentiment-conditioned participation and on the refined seven-state Monte Carlo implementation, while classical topology remains strong for link prediction and community alignment with subreddit labels unless structure and embeddings are combined in a calibrated or learned way.
+
+S-NEM provides a mathematically grounded, interpretable framework for content-aware information diffusion. By unifying network structure (adjacency $A$, edge weights $w_{ij}$), semantic alignment (double resonance gate $\psi_j \cdot \psi_i$, homophily $\phi$), individual influence ($\ell$), persona-dependent behavioral transitions, saturating exposure, and content aging into a single compartmental model, S-NEM captures phenomena invisible to classical topology-only approaches.
+
+The key insight is that \emph{every} aspect of user behavior---from initial exposure ($\beta_{ij}$ with receiver resonance) through click-through ($\epsilon_i$) and engagement escalation ($\eta_i$, $\zeta_i$) to final disengagement ($\gamma_i$, $\gamma^B_i$, $\tau_i$)---depends on the semantic alignment between content and user interests. The double resonance gate in the transmission rate creates a multiplicative bottleneck: content must align with \emph{both} sender and receiver to propagate. Saturating exposure ensures realistic diminishing returns from repeated exposure, and content aging captures the natural decay of novelty. Together, these mechanisms create a rich behavioral landscape where only content that genuinely resonates with its audience achieves sustained virality.
+
+% ============================================================
+\bibliographystyle{plain}
+\begin{thebibliography}{99}
+
+\bibitem{pastor2001}
+Pastor-Satorras, R., \& Vespignani, A. (2001).
+\emph{Epidemic spreading in scale-free networks}.
+Physical Review Letters, 86(14), 3200.
+
+\bibitem{newman2002}
+Newman, M. E. J. (2002).
+\emph{Spread of epidemic disease on networks}.
+Physical Review E, 66(1), 016128.
+
+\bibitem{kiss2017}
+Kiss, I. Z., Miller, J. C., \& Simon, P. L. (2017).
+\emph{Mathematics of epidemics on networks: From exact to approximate models}.
+Springer.
+
+\bibitem{driessche2002}
+van den Driessche, P., \& Watmough, J. (2002).
+\emph{Reproduction numbers and sub-threshold endemic equilibria for compartmental models of disease transmission}.
+Mathematical Biosciences, 180(1--2), 29--48.
+
+\bibitem{centola2007}
+Centola, D., \& Macy, M. (2007).
+\emph{Complex contagions and the weakness of long ties}.
+American Journal of Sociology, 113(3), 702--734.
+
+\bibitem{nemhauser1978}
+Nemhauser, G. L., Wolsey, L. A., \& Fisher, M. L. (1978).
+\emph{An analysis of approximations for maximizing submodular set functions---I}.
+Mathematical Programming, 14(1), 265--294.
+
+\bibitem{kempe2003}
+Kempe, D., Kleinberg, J., \& Tardos, \'E. (2003).
+\emph{Maximizing the spread of influence through a social network}.
+Proceedings of the 9th ACM SIGKDD Conference, 137--146.
+
+\bibitem{chung1997}
+Chung, F. R. K. (1997).
+\emph{Spectral graph theory}.
+American Mathematical Society.
+
+\bibitem{degroot1974}
+DeGroot, M. H. (1974).
+\emph{Reaching a consensus}.
+Journal of the American Statistical Association, 69(345), 118--121.
+
+\end{thebibliography}
+
+\end{document}

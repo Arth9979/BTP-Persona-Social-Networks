@@ -1,0 +1,545 @@
+\documentclass[11pt]{article}
+
+\usepackage{amsmath, amssymb, amsfonts, amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{mathtools}
+\geometry{margin=1in}
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{S\arabic{theorem}}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\vect}[1]{\mathbf{#1}}
+
+\title{S-NEM: Supplementary Theory\\[4pt]
+\large Threshold representation, cascade-size law, ranking, identifiability,\\
+mean-field validity and positioning}
+\author{Optional material, kept apart from \texttt{main.tex}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Status of this document}
+
+Nothing here changes \texttt{main.tex}, the model code or any reported result. The main paper keeps the full model with both exposure channels (network and feed). This supplement adds six blocks that can be included or left out one by one. Section~\ref{sec:map} says where each block would go.
+
+Two of the results hold for the \emph{full} model with the network switched on (Theorem~\ref{thm:threshold} and Corollary~\ref{cor:fixedpoint}); the others are stated for the feed-only case $\beta_0 = 0$, which is the regime that calibration selected on both the main run and three repeated calibrations. The code is in \texttt{core/feed\_theory.py}. The checks are run by \texttt{benchmarks/feed\_theory\_checks.py}, which writes its output to the \texttt{results} folder, and by the tests in \texttt{tests/test\_feed\_theory.py}.
+
+Notation follows \texttt{main.tex}: $T = \widetilde B + \beta_f \vect{\pi}\vect{1}^{\top}$ is the exposure matrix ($T_{ij}$ is the pressure that infectious user $j$ puts on user $i$ per step), $\pi_i = a_i\psi_i / \sum_k a_k\psi_k$ the feed share, $\bar y_j$ the effective infectious time, $K = T\,\mathrm{diag}(\bar{\vect{y}})$ and $R_0 = \rho(K)$.
+
+% ============================================================
+\section{Setting}
+\label{sec:setting}
+
+We consider the stochastic process that the benchmarks simulate (discrete time; a susceptible user $i$ is exposed in a step with probability $1 - \exp(-\hat\Lambda_i)$, $\hat\Lambda_i = \sum_j T_{ij}\, b_j$, where $b_j = 1$ if $j$ is in state $I$, $b_j = \eta_B$ if $j$ is in state $B$ and $b_j = 0$ otherwise), under two conditions:
+\begin{itemize}[nosep]
+    \item[\textbf{(A1)}] no content aging ($\lambda_t = 0$) and no content mutation;
+    \item[\textbf{(A2)}] no return from $R$ to $S$ ($\omega = 0$).
+\end{itemize}
+Both hold in every benchmark run; calibration chose $\lambda_t = 0$.
+
+For a user $j$ who is exposed, let
+\[
+    W_j = \sum_{t} b_j(t) = (\text{steps in } I) + \eta_B\,(\text{steps in } B)
+\]
+be the \emph{realised} infectious time. Its law $G_j$ depends only on the internal rates of user $j$, $\E[W_j] = \bar y_j$, and $W_j$ is independent of everything outside user $j$, because the internal path after exposure is a Markov chain that does not look at other users. In the feed-only case we write $G_\pi = \sum_j \pi_j G_j$ for the infectious-time law of a user drawn from the feed share.
+
+% ============================================================
+\section{Threshold representation and cascade-size law}
+\label{sec:size}
+
+\subsection{An exact representation of the final set (both channels)}
+
+\begin{theorem}[Threshold representation]
+\label{thm:threshold}
+Assume (A1)--(A2) and a seed set $Q$. Let $(Q_i)_{i \notin Q}$ be independent $\mathrm{Exp}(1)$ variables and $(W_j)$ independent with $W_j \sim G_j$, all independent of each other. Define $C_0 = Q$ and
+\[
+    C_{k+1} = C_k \cup \Bigl\{ i \notin C_k : Q_i \leq \sum_{j \in C_k} T_{ij}\, W_j \Bigr\},
+    \qquad C = \bigcup_k C_k .
+\]
+Then the set of users who are ever exposed has the same law as $C$. Equivalently, $C$ is the smallest set containing $Q$ such that $Q_i > \sum_{j \in C} T_{ij} W_j$ for every $i \notin C$.
+\end{theorem}
+
+\begin{proof}
+Run the process with the following rule for exposure: user $i$ is exposed at the end of the first step $t$ in which the accumulated pressure $\sum_{u \leq t} \hat\Lambda_i(u)$ reaches $Q_i$. By the lack of memory of the exponential law, given that $i$ is still susceptible before step $t$ this happens with probability $1 - \exp(-\hat\Lambda_i(t))$, independently over users. This is the simulated process. By (A1)--(A2) and the termination theorem of the main text (Theorem~2(i) there) it ends after finitely many steps, and at the end the accumulated pressure on $i$ is $\sum_{j \in \mathcal{E}} T_{ij} W_j$, where $\mathcal{E}$ is the set of users ever exposed. Hence $i \in \mathcal{E} \setminus Q$ if and only if $Q_i \leq \sum_{j \in \mathcal{E}} T_{ij} W_j$.
+
+$C \subseteq \mathcal{E}$: $C_0 \subseteq \mathcal{E}$, and if $C_k \subseteq \mathcal{E}$ then every $i \in C_{k+1}$ has $Q_i \leq \sum_{j \in C_k} T_{ij}W_j \leq \sum_{j \in \mathcal{E}} T_{ij}W_j$. $\mathcal{E} \subseteq C$: suppose not, and let $i$ be the first user outside $C$ to be exposed. The pressure it had received came from users exposed before it, all in $C$, so $Q_i \leq \sum_{j \in C} T_{ij}W_j$, which contradicts the definition of $C$.
+\end{proof}
+
+The representation is the analogue, for S-NEM, of Sellke's construction for the classical stochastic epidemic~\cite{sellke1983,andersson2000}. It turns a process in time into a static condition on thresholds, which is why delays drop out (Section~\ref{sec:ident}).
+
+\begin{corollary}[Exposure probabilities and a final-size bound for every $R_0$]
+\label{cor:fixedpoint}
+Assume (A1)--(A2) and let $z_i$ be the probability that user $i$ is ever exposed.
+\begin{enumerate}[nosep]
+    \item[(i)] For $i \notin Q$, $z_i = 1 - \E\bigl[\exp\bigl(-\sum_{j} T_{ij}\, W_j\, \mathbf{1}\{j \in C^{(-i)}\}\bigr)\bigr]$, where $C^{(-i)}$ is the final set of the same process with user $i$ removed.
+    \item[(ii)] $z_i \leq 1 - \exp\bigl(-(K\vect{z})_i\bigr)$ for $i \notin Q$. Consequently $\vect{z} \leq \vect{z}^\star$, where $\vect{z}^\star$ is the largest solution in $[0,1]^N$ of
+    \begin{equation}
+    \label{eq:fixedpoint}
+        z_i = 1 - \exp\bigl(-(K\vect{z})_i\bigr) \quad (i \notin Q), \qquad z_i = 1 \quad (i \in Q),
+    \end{equation}
+    and $\E[\text{final size}] \leq \vect{1}^{\top}\vect{z}^\star$. No condition on $R_0$ is needed.
+    \item[(iii)] If $R_0 < 1$, then $\vect{z}^\star \leq (\mathbb{I} - K)^{-1}\vect{1}_Q$: the bound \eqref{eq:fixedpoint} is at least as sharp as the final-size bound of the main text (Theorem~3(ii) there).
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(i) By Theorem~\ref{thm:threshold}, if $Q_i$ exceeds the pressure that $C^{(-i)}$ puts on $i$ then $i$ never joins and the final set is $C^{(-i)}$; otherwise $i$ joins. $Q_i$ is independent of $C^{(-i)}$ and of the $W_j$. (ii) Jensen's inequality for the convex function $e^{-x}$ gives $z_i \leq 1 - \exp(-\sum_j T_{ij}\,\E[W_j \mathbf{1}\{j \in C^{(-i)}\}])$. Whether $j$ joins does not depend on $W_j$, so the expectation equals $\bar y_j\, \P(j \in C^{(-i)}) \leq \bar y_j z_j$; removing a user can only shrink the final set. Write $\Phi$ for the right-hand side of \eqref{eq:fixedpoint}; $\Phi$ is monotone, $\vect{z} \leq \Phi(\vect{z})$ and $\vect{z} \leq \vect{1}$, so $\vect{z} \leq \Phi^k(\vect{1})$ for all $k$, and $\Phi^k(\vect{1})$ decreases to $\vect{z}^\star$. (iii) $1 - e^{-x} \leq x$ gives $\vect{z}^\star - \vect{1}_Q \leq K\vect{z}^\star$ off $Q$; proceed as in the proof of that bound.
+\end{proof}
+
+\subsection{Feed only: the cascade-size law}
+
+From here on $\beta_0 = 0$ and there is one seed $s$. Then $T_{ij} = \beta_f \pi_i$ does not depend on $j$, the pressure on user $i$ is $\pi_i\,\Omega$ with the scalar \emph{total pressure} $\Omega = \beta_f \sum_{j \in C} W_j$, and Theorem~\ref{thm:threshold} reads: order the other users by $Q_i / \pi_i$; they join in this order for as long as the pressure released so far reaches the next threshold.
+
+Let $\mathcal{B}$ be the following branching process. The seed has a $\mathrm{Poisson}(\beta_f W_s)$ number of children, $W_s \sim G_s$. Every other individual is a user drawn from $\vect{\pi}$ (independently, with replacement), draws $W \sim G_J$ for its user $J$, and has $\mathrm{Poisson}(\beta_f W)$ children. Let $N_{\mathcal{B}}$ be the total number of individuals.
+
+\begin{theorem}[Cascade-size law]
+\label{thm:sizelaw}
+Assume (A1)--(A2), $\beta_0 = 0$ and one seed. Let $N$ be the final size of the cascade.
+\begin{enumerate}[nosep]
+    \item[(i)] \textbf{Coupling.} $N$ and $N_{\mathcal{B}}$ can be constructed together so that $N \leq N_{\mathcal{B}}$ always, and
+    \[
+        \P(N \neq N_{\mathcal{B}}) \;\leq\; \pi_{\max}\; \E\Bigl[\tfrac12 N_{\mathcal{B}}(N_{\mathcal{B}} - 1)\Bigr],
+        \qquad \pi_{\max} = \max_i \pi_i .
+    \]
+    \item[(ii)] \textbf{Size law.} With $a = \beta_f W_s$ and $b_m = \beta_f (W_1 + \dots + W_m)$, where $W_1, W_2, \dots$ are i.i.d.\ with law $G_\pi$ and independent of $W_s$,
+    \begin{equation}
+    \label{eq:sizelaw}
+        \P(N_{\mathcal{B}} = n) = \frac{1}{(n-1)!}\; \E\Bigl[\, a\,(a + b_{n-1})^{\,n-2}\; e^{-(a + b_{n-1})} \Bigr], \qquad n \geq 1
+    \end{equation}
+    (for $n = 1$ the right-hand side is $\E[e^{-a}]$).
+    \item[(iii)] \textbf{Moments.} If $R_0 = \beta_f \vect{\pi}^{\top}\bar{\vect{y}} < 1$, then $N_{\mathcal{B}} < \infty$ almost surely and $\E[N_{\mathcal{B}}] = 1 + \beta_f \bar y_s / (1 - R_0)$.
+    \item[(iv)] \textbf{Equal, fixed infectious times.} If $W_j \equiv \bar y$ for all users, then $N_{\mathcal{B}}$ has the Borel distribution with parameter $R_0 = \beta_f \bar y$:
+    \[
+        \P(N_{\mathcal{B}} = n) = \frac{(R_0 n)^{n-1} e^{-R_0 n}}{n!}
+        \;\sim\; \frac{1}{R_0\sqrt{2\pi}}\; n^{-3/2}\, e^{-n/n_c},
+        \qquad n_c = \frac{1}{R_0 - 1 - \ln R_0} \approx \frac{2}{(1 - R_0)^2},
+    \]
+    with variance $R_0 / (1 - R_0)^3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Take a Poisson process of rate one on the pressure axis $[0, \infty)$ and give each point an independent mark drawn from $\vect{\pi}$. The points with mark $i$ form a Poisson process of rate $\pi_i$, so the first of them is at an $\mathrm{Exp}(1)/\pi_i$ distance from the origin: these are the thresholds $Q_i/\pi_i$ of Theorem~\ref{thm:threshold}. Explore the points in order, starting with the pressure $\beta_f W_s$ of the seed; each point reached adds the pressure $\beta_f W$ of its user. If every point counts, including second and later points of the same user and points marked $s$, the number of points reached in $[0, \beta_f W]$ by one individual is $\mathrm{Poisson}(\beta_f W)$ and the exploration is the process $\mathcal{B}$. If repeated points are ignored, it is the true cascade. Ignoring points can only shorten the exploration, so $N \leq N_{\mathcal{B}}$, with equality unless one of the $N_{\mathcal{B}} - 1$ points used by $\mathcal{B}$ repeats an earlier mark or carries the mark $s$. Whether the $k$-th point is used depends only on earlier points, and its mark is independent of them, so it is used and repeats with probability at most $k\,\pi_{\max}\,\P(N_{\mathcal{B}} \geq k + 1)$. Summing over $k$ gives the bound.
+
+(ii) Condition on $W_s$. The seed has $M \sim \mathrm{Poisson}(a)$ children, and each child starts an independent copy of the single-type branching process whose offspring number is $\xi \sim \mathrm{Poisson}(\beta_f W)$, $W \sim G_\pi$. By Dwass's formula~\cite{dwass1969}, the total progeny of $k$ such trees equals $m$ with probability $\frac{k}{m}\P(\xi_1 + \dots + \xi_m = m - k)$. Given $W_1, \dots, W_m$, the sum $\xi_1 + \dots + \xi_m$ is $\mathrm{Poisson}(b_m)$. With $m = n - 1$:
+\[
+    \P(N_{\mathcal{B}} = n \mid W_s, W_1, \dots)
+    = \sum_{k=1}^{n-1} \frac{e^{-a} a^k}{k!}\cdot\frac{k}{n-1}\cdot\frac{e^{-b} b^{\,n-1-k}}{(n-1-k)!}
+    = \frac{a\, e^{-(a+b)}}{n-1}\cdot\frac{(a+b)^{n-2}}{(n-2)!},
+\]
+by the binomial theorem, with $b = b_{n-1}$. Take expectations.
+
+(iii) The mean number of children of a non-seed individual is $\beta_f \sum_j \pi_j \bar y_j = R_0$, and that of the seed is $\beta_f \bar y_s$. (iv) Put $a = R_0$ and $b_{n-1} = (n-1)R_0$ in \eqref{eq:sizelaw}; the asymptotic form is Stirling's formula.
+\end{proof}
+
+\begin{remark}[What the law says]
+\label{rem:reading}
+\begin{itemize}[nosep]
+    \item A sub-critical feed-driven cascade has a power-law body with exponent $3/2$ and an exponential cut-off. The cut-off size grows like $(1 - R_0)^{-2}$, much faster than the mean $(1 - R_0)^{-1}$: at $R_0 = 0.75$ the mean is $4$ and the cut-off is near $27$. For general infectious-time laws the same $n^{-3/2}$ form holds with another cut-off~\cite{otter1949}.
+    \item The number of children is a \emph{mixed} Poisson variable with variance $R_0 + \beta_f^2\,\mathrm{Var}(W)$. A dispersed infectious time therefore gives a heavier tail than the Borel law with the same $R_0$, and a larger probability $\E[e^{-\beta_f W_s}]$ that nobody joins.
+    \item The probability of a cascade of at least $n$ users is $\sum_{m \geq n}$ of \eqref{eq:sizelaw}; \texttt{feed\_theory.size\_pmf} evaluates it.
+\end{itemize}
+\end{remark}
+
+\begin{proposition}[Above the threshold]
+\label{prop:super}
+Assume $\beta_0 = 0$ and $R_0 > 1$. In the branching process $\mathcal{B}$ the cascade grows without bound with probability
+\[
+    p_{\mathrm{take\text{-}off}} = 1 - \E\bigl[e^{-\beta_f W_s (1 - q)}\bigr],
+    \qquad\text{where } q < 1 \text{ solves } q = \E_{W \sim G_\pi}\bigl[e^{-\beta_f W (1 - q)}\bigr].
+\]
+In a finite population the size of a cascade that takes off is bounded in mean by \eqref{eq:fixedpoint}, which for the feed-only model is a scalar equation for the total pressure,
+\begin{equation}
+\label{eq:omega}
+    \omega = \beta_f \Bigl(\bar y_s + \sum_{i \neq s} \bar y_i\,\bigl(1 - e^{-\pi_i \omega}\bigr)\Bigr),
+\end{equation}
+with $z^\star_i = 1 - e^{-\pi_i\omega}$. Without the seed term, \eqref{eq:omega} has a positive solution if and only if $R_0 > 1$.
+\end{proposition}
+
+\begin{proof}
+The first part is the extinction equation of a branching process with mixed-Poisson offspring. For the second, insert $K = \beta_f\vect{\pi}\bar{\vect{y}}^{\top}$ in \eqref{eq:fixedpoint}. The right-hand side of \eqref{eq:omega} without the seed term is concave in $\omega$, vanishes at $0$ and has slope $\beta_f\sum_i \pi_i\bar y_i = R_0$ there.
+\end{proof}
+
+\subsection{Numerical checks}
+
+Table~\ref{tab:s1} compares the simulator with the threshold construction and with \eqref{eq:sizelaw} on a synthetic feed-only population ($400$ users, log-normal audience, $\pi_{\max} = 0.017$, seven states, $4{,}000$ runs each).
+
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{Cascade sizes on a synthetic feed-only population. ``Borel'' is the law for a fixed infectious time with the same $R_0$.}
+\label{tab:s1}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+$R_0$ & Source & Mean & $\P(N{=}1)$ & $\P(N{\geq}5)$ & $\P(N{\geq}10)$ \\
+\midrule
+0.60 & Simulator & 2.02 & 0.707 & 0.079 & 0.028 \\
+     & Threshold construction (Thm.~\ref{thm:threshold}) & 2.02 & 0.695 & 0.077 & 0.027 \\
+     & Size law \eqref{eq:sizelaw} & 2.04 & 0.713 & 0.080 & 0.026 \\
+     & Borel & 2.50 & 0.549 & 0.129 & 0.035 \\
+\midrule
+0.85 & Simulator & 3.77 & 0.643 & 0.153 & 0.088 \\
+     & Threshold construction & 3.59 & 0.634 & 0.148 & 0.080 \\
+     & Size law \eqref{eq:sizelaw} & 5.09 & 0.628 & 0.156 & 0.086 \\
+     & Borel & 6.66 & 0.427 & 0.278 & 0.153 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The threshold construction agrees with the simulator within sampling error (total-variation distance $0.02$ with $4{,}000$ runs). At $R_0 = 0.6$ the size law agrees as well (coupling bound $0.10$). At $R_0 = 0.85$ it still gives the right probabilities for small sizes, but its mean is too high: in a population of $400$ the largest cascades run out of new users, which is what the bound in Theorem~\ref{thm:sizelaw}(i) measures ($2.7$ here, so it says nothing). The Borel law is wrong at both values because the infectious time is far from constant (coefficient of variation about $1$). \texttt{tests/test\_feed\_theory.py} repeats the comparison with the network switched on, and checks Corollary~\ref{cor:fixedpoint}(ii) below and above $R_0 = 1$.
+
+\subsection{A testable prediction: the distribution of cascade sizes on Reddit}
+
+The benchmarks score the \emph{mean} size and the ranking of users. Equation \eqref{eq:sizelaw} gives the whole size distribution, and it can be compared with the data without fitting anything further. For $300$ evaluation cascades we evaluated \eqref{eq:sizelaw} with the calibrated parameters of the main text (per cascade: $R_0$ between $0.46$ and $0.71$, mean $0.58$; median $\pi_{\max} = 0.013$) and averaged the result. The observed distribution is that of the number of participants in the graph over all $9{,}340$ evaluation cascades.
+
+Cascades enter the data set only if the thread has at least five comments. This removes most small threads, so the lower part of the distribution cannot be compared. A thread with at least five participants always has at least five comments, so the distribution \emph{conditional on at least five participants} is free of that selection. Table~\ref{tab:tail} compares it.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{$\P(N \geq n \mid N \geq 5)$ for Reddit evaluation cascades. ``S-NEM'' is \eqref{eq:sizelaw} at the calibrated parameters. The two Borel columns use a fixed infectious time: with the same mean $R_0$ as the model, and with $R_0$ fitted to the observed tail by maximum likelihood ($\hat R_0 = 0.64$).}
+\label{tab:tail}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & Observed & S-NEM, calibrated & Borel, $R_0 = 0.58$ & Borel, fitted \\
+\midrule
+7  & 0.513  & 0.625  & 0.540   & 0.598  \\
+10 & 0.252  & 0.358  & 0.248   & 0.317  \\
+15 & 0.117  & 0.172  & 0.082   & 0.131  \\
+20 & 0.067  & 0.094  & 0.031   & 0.061  \\
+30 & 0.030  & 0.035  & 0.0052  & 0.016  \\
+50 & 0.0088 & 0.0071 & 0.0002  & 0.0015 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The calibrated model was fitted to who joins, not to the size distribution, and still reproduces the observed tail to within a factor of about $1.5$ over the whole range, including cascades of $50$ or more users (observed $0.9\%$ of the cascades with at least five participants, predicted $0.7\%$). A model with Poisson offspring and the same $R_0$ misses the tail by a factor of $40$ at $n = 50$, and by a factor of $6$ even when its $R_0$ is fitted to the tail. The heavy tail of the model comes from two sources that \eqref{eq:sizelaw} makes explicit: the dispersion of the infectious time (coefficient of variation $1.1$ at the calibrated rates) and the variation of $R_0$ between communities and contents.
+
+Two limits of this comparison. First, the model predicts that the seed stays alone with probability $0.64$, while $17\%$ of the evaluation cascades have one participant in the graph; because of the selection this cannot be read as an error of the same size, but it is the reason for the under-prediction of the mean ($2.4$ against $3.9$) reported in the main text. Second, the dispersion of the infectious time is produced by geometric waiting times in $I$ and $B$; a three-state model with a geometric infectious time has almost the same dispersion (Section~\ref{sec:ident}), so the tail does not single out the seven-state structure.
+
+% ============================================================
+\section{Why the simulator and a logistic regression rank users alike}
+\label{sec:ranking}
+
+\begin{proposition}[Ranking in the feed-only regime]
+\label{prop:ranking}
+Assume (A1)--(A2), $\beta_0 = 0$ and one seed.
+\begin{enumerate}[nosep]
+    \item[(i)] \textbf{The benchmark score.} The score that the benchmarks assign to user $i$ is $\hat p_i = \frac{1}{M}\sum_{m=1}^{M}\sum_{t}\bigl(1 - e^{-\beta_f \pi_i X_m(t)}\bigr)$, where $X_m(t)$ is the infectious mass in step $t$ of simulation $m$. The same $X_m(t)$ enter for every user, so $\hat p_i$ is a strictly increasing function of $\pi_i$ (unless no simulation produced any infectious user). The ranking of users by $\hat p_i$ is the ranking by
+    \[
+        \log \pi_i = p_a \log(n_{i,s} + a_0) + \log\sigma\bigl(\alpha(\cos(\vect{u}_i, \vect{m}) - \theta)\bigr) + \text{const},
+    \]
+    for every value of $\beta_f$, of the community factor $\kappa_s$, of the internal rates, of the number of states, of the horizon and of the random seed.
+    \item[(ii)] \textbf{The true probability.} $z_i = 1 - \E[e^{-\pi_i\,\Omega^{(-i)}}]$, hence
+    \[
+        \pi_i\,\E[\Omega^{(-i)}] - \tfrac12 \pi_i^2\,\E\bigl[(\Omega^{(-i)})^2\bigr] \;\leq\; z_i \;\leq\; \pi_i\,\E[\Omega^{(-i)}],
+    \]
+    where $\Omega^{(-i)}$ is the total pressure of the cascade without user $i$. To first order in $\pi_i$ the probability of joining is the feed share times a quantity that is the same for all users of the cascade.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) is read off the implementation: the simulator returns this average when asked for exposure probabilities, and the network term vanishes when $\beta_0 = 0$. Each summand is strictly increasing in $\pi_i$ when $X_m(t) > 0$. (ii) is Corollary~\ref{cor:fixedpoint}(i) with $T_{ij} = \beta_f\pi_i$, and $x - x^2/2 \leq 1 - e^{-x} \leq x$.
+\end{proof}
+
+\paragraph{Consequences.}
+\begin{itemize}[nosep]
+    \item \textbf{The simulator is a log-linear model with fixed coefficients.} For the ranking within a cascade, S-NEM in the calibrated regime is the score $p_a\log(\text{activity in the community}) + \log\psi_i$. For users below the resonance threshold, $\log\psi_i \approx \alpha(\cos(\vect{u}_i,\vect{m}) - \theta)$, which is linear in the cosine. A logistic regression on log activity and cosine similarity fits the same family with free coefficients (for probabilities of a few per cent the logistic and the log-linear link coincide). It can therefore match the simulator and improve on it slightly, and that is what the learned-baseline table of the main text shows (average precision $0.0507$ against $0.0454$). This is a property of the feed-only regime, not a defect of the implementation.
+    \item \textbf{Content off means activity only.} With $\alpha = 0$, $\psi_i$ is constant and the ranking is exactly that of past activity. The rows ``content resonance off'' and ``subreddit activity only'' of the main benchmark agree to three decimals for this reason.
+    \item \textbf{The number of states cannot change the ranking.} By (i), AUC, average precision and recall@$k$ do not depend on the compartments at all. In the state ablation the ranking metrics differ only where the re-tuning changed $\alpha$ or $\theta$.
+    \item \textbf{What the epidemic layer adds} is everything that is not ranking: the scale $\E[\Omega]$ (how many join), the size law of Section~\ref{sec:size}, the threshold $R_0 = 1$, and a model of timing.
+\end{itemize}
+
+\paragraph{Check.} On $20$ Reddit evaluation cascades the benchmark score is a monotone function of the feed share in every case (Spearman correlation $1$ to twelve decimals). On synthetic populations the order of users is identical for $R_0 = 0.6$ and $0.9$ and for seven and three states.
+
+% ============================================================
+\section{Identifiability}
+\label{sec:ident}
+
+\begin{proposition}[What final outcomes can and cannot identify]
+\label{prop:ident}
+Assume (A1)--(A2).
+\begin{enumerate}[nosep]
+    \item[(i)] \textbf{Invariance.} The joint law of the final set (who joins, and hence the size) depends on the parameters only through the exposure matrix $T$ and the laws $G_j$ of the infectious times. Two parameter settings with the same $T$ and the same laws of $T_{ij}W_j$ cannot be told apart by any number of observed final sets. This holds with both channels active.
+    \item[(ii)] \textbf{Delays are invisible.} The time spent in $E$, $V$ and $P$ does not enter $W_j$. The rates $\epsilon_i, \rho_i, \mu_i, \eta_i, \nu_i, \zeta_i, \tau_i$ matter only through the probabilities of the paths they open (reaching $I$, reaching $B$, leaving through $P \to R$). In a model without the branches ($\rho = \mu = \nu = 0$, $\tau = 0$) the rates $\epsilon$ and $\eta$ have no effect on final outcomes at all.
+    \item[(iii)] \textbf{Feed only, means.} In the branching limit the mean size is $1 + \beta_f\bar y_s/(1 - R_0)$ with $R_0 = \beta_f\vect{\pi}^{\top}\bar{\vect{y}}$. When $\bar y_j$ varies little between users this is $1/(1 - R_0)$: the mean size identifies one number, the product of the feed rate and the mean infectious time.
+    \item[(iv)] \textbf{Feed only, distribution.} The size distribution identifies in addition the law of $\beta_f W$ (through \eqref{eq:sizelaw}), in practice its dispersion. It does not identify which compartments produce that dispersion.
+    \item[(v)] \textbf{Ranking parameters.} $\alpha$, $\theta$, $c_w$ and $p_a$ enter the ranking only through $\vect{\pi}$. When most users are below the threshold, $\psi_i \approx e^{\alpha(\cos_i - \theta)}$ and $\theta$ cancels in the normalisation of $\vect{\pi}$, so $\theta$ is identified only by the few users near or above it.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Theorem~\ref{thm:threshold} constructs the final set from $T$, the thresholds and the $W_j$ only. (ii) $W_j$ counts steps in $I$ and $B$. (iii) Theorem~\ref{thm:sizelaw}(iii). (iv) \eqref{eq:sizelaw} depends on the parameters through the laws of $a$ and $b_m$. (v) Proposition~\ref{prop:ranking}(i).
+\end{proof}
+
+\paragraph{Reading of the state ablation.}
+Table~\ref{tab:ablation} repeats the state ablation of the main text with one more column. Each variant was re-tuned, and each landed on a different pair $(\beta_f, \bar y)$; the predicted size is $1/(1 - R_0)$ in every case. The variants differ in $R_0$ because the grid for $\beta_f$ is coarse, not because the states carry information: on this task a variant is a point on the curve $\beta_f\,\bar y = \text{const}$.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{State ablation (from the robustness run of the main text): the simulated mean size against $1/(1 - R_0)$. $R_0$ and $\bar y$ are means over $40$ cascades.}
+\label{tab:ablation}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Variant & $\beta_f$ & $\vect{\pi}^{\top}\bar{\vect{y}}$ & $R_0$ & $1/(1 - R_0)$ & Simulated size \\
+\midrule
+Seven states & 0.04 & 14.47 & 0.566 & 2.30 & 2.40 \\
+Five states S--E--V--I--R & 0.06 & 12.69 & 0.745 & 3.91 & 3.88 \\
+Three states S--I--R, two-step delay & 0.06 & 12.76 & 0.748 & 3.98 & 3.97 \\
+S--I--R, one recovery rate & 0.08 & 10.00 & 0.782 & 4.58 & 4.45 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Synthetic demonstration.}
+(a) Two three-state models with the same $\beta_f$ and delay rates $0.94$ and $0.20$ have the same $R_0$ ($0.700$) and the same size distribution (total-variation distance $0.024$, sampling noise), while the mean time from exposure to recovery is $12.8$ and $18.3$ steps: the delay is visible in timing only. (b) A seven-state and a three-state model set to the same $R_0 = 0.7$ have nearly the same size law ($\P(N \geq 10) = 0.049$ and $0.051$); the small differences come from the seed's own infectious time and from the dispersion of $W$ (coefficient of variation $1.06$ and $0.96$).
+
+\paragraph{The repeated calibrations.}
+Three calibrations with other seeds gave $\beta_0 = 0$ and $p_a = 1$ every time, but $c_w \in \{0, 0, 1\}$ and $\theta \in \{0.4, 0.5, 0.6\}$. By (v) this is expected: $c_w$ and $\theta$ move $\vect{\pi}$ very little, and the calibration loss is flat in them (in the main run the loss at $\theta = 0.7$ is $21.61$ against $21.58$ at the chosen $\theta = 0.4$).
+
+\paragraph{What would identify the remaining parameters.}
+\begin{itemize}[nosep]
+    \item \emph{Arrival times.} The time between a user's exposure and their first comment is the time spent in $E$, $V$ and $P$; the distribution of reply delays within a thread identifies the delay rates and separates a one-step from a multi-step path. The data bundle already holds the arrival time of every participant.
+    \item \emph{Repeated activity.} The number of comments a participant writes in a thread is a proxy for the booster state $B$.
+    \item \emph{Views and votes.} Direct observations of $V$ (seen, not acted) and $P$ (voted, not commented) would identify $\epsilon, \rho, \nu, \tau$. Reddit comment dumps do not contain them.
+    \item \emph{Network exposure.} $\beta_0$ is identified only if some participants are reachable through ties and not through the audience; on Reddit almost all participants are already active in the community, which is why calibration returns $\beta_0 = 0$.
+\end{itemize}
+A fair test of the seven states is therefore a test on timing, not on final sets.
+
+% ============================================================
+\section{Mean-field validity}
+\label{sec:meanfield}
+
+\begin{proposition}[What the ODE computes]
+\label{prop:ode}
+Assume (A1)--(A2) and let $\vect{z}^{\mathrm{ode}} = \vect{1} - S(\infty)$ be the final state of the mean-field system of the main text. Then $\vect{z}^{\mathrm{ode}} \leq \vect{z}^\star$, the solution of \eqref{eq:fixedpoint}, with near equality when the pressure per unit time is small. Both the ODE and the stochastic mean satisfy the same inequality $\vect{z} \leq \vect{1} - \exp(-K\vect{z})$; the ODE (nearly) attains it and the stochastic mean in general does not.
+\end{proposition}
+
+\begin{proof}
+$\dot S_i = -S_i(1 - e^{-\hat\Lambda_i}) \geq -S_i\hat\Lambda_i$ gives $S_i(\infty) \geq S_i(0)\exp(-\int_0^\infty\hat\Lambda_i\,dt)$, and $\int_0^\infty\hat\Lambda_i\,dt = \sum_j T_{ij}\,\bar y_j\, z^{\mathrm{ode}}_j$, since every unit of mass that enters $E_j$ spends $\bar y_j$ weighted time units in $I_j$ and $B_j$. Continue as in Corollary~\ref{cor:fixedpoint}(ii).
+\end{proof}
+
+The gap between the ODE and the stochastic mean is the Jensen step in Corollary~\ref{cor:fixedpoint}(ii): the ODE replaces the random total pressure by its mean. Table~\ref{tab:mf} shows the result on the synthetic feed-only population ($N = 400$, one seed).
+
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{Final size: mean-field ODE, fixed point \eqref{eq:omega}, and the stochastic process. ``Large'' means more than $10\%$ of the population. The last column is $p_{\mathrm{take\text{-}off}}$ of Proposition~\ref{prop:super}.}
+\label{tab:mf}
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Deterministic} & \multicolumn{3}{c}{Stochastic, all runs} & \multicolumn{3}{c}{Large cascades} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(l){7-9}
+$R_0$ & ODE & Eq.~\eqref{eq:omega} & Mean & Median & $\P(N{=}1)$ & Share & Mean size & Predicted share \\
+\midrule
+0.3 & 1.30 & 1.30 & 1.32 & 1 & 0.83 & 0 & -- & -- \\
+0.6 & 2.06 & 2.06 & 2.01 & 1 & 0.71 & 0 & -- & -- \\
+0.9 & 6.54 & 6.54 & 4.26 & 1 & 0.62 & 0.02 & 55 & -- \\
+1.5 & 127.4 & 127.8 & 34.5 & 2 & 0.47 & 0.26 & 126.0 & 0.25 \\
+2.5 & 233.6 & 234.6 & 110.0 & 4 & 0.37 & 0.47 & 232.0 & 0.49 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Plain statement.}
+\begin{itemize}[nosep]
+    \item Well below the threshold ($R_0 \leq 0.6$, the calibrated range) the ODE gives the right \emph{mean} size. It says nothing about a typical cascade: the median is one user, $70\%$ to $80\%$ of the runs never leave the seed, and the standard deviation exceeds the mean.
+    \item Near the threshold the ODE overestimates the mean ($6.5$ against $4.3$ at $R_0 = 0.9$).
+    \item Above the threshold the ODE describes the size of a cascade \emph{given that it takes off} ($127$ against $126$; $234$ against $232$) and is wrong for the mean by a factor of two to four, because most cascades do not take off. The take-off probability is given by the branching process, not by the ODE ($0.25$ and $0.49$ predicted, $0.26$ and $0.47$ observed).
+\end{itemize}
+The density-dependent limit theorem behind mean-field equations~\cite{kurtz1970} requires a number of initially infectious users that grows with the population. A cascade from one seed is outside it. For this reason the final-size results of the main text and of this supplement are derived from the stochastic process, and the ODE system should be presented as a description of the mean and of large outbreaks, not of single threads.
+
+% ============================================================
+\section{Suggested replacements for the heuristic sections}
+\label{sec:demote}
+
+These are proposals for text in \texttt{main.tex}; nothing has been changed there.
+
+\subsection{``Semantic Epidemic Threshold'': from theorem to scaling argument}
+
+The statement $\beta_c^{(\mathrm{semantic})} = \beta_c^{(\mathrm{classical})}/\E[\psi]$ is labelled a theorem but has no proof, and the remark below it already calls it heuristic. Two points:
+\begin{itemize}[nosep]
+    \item It should be called a \emph{scaling argument}, placed after the exact threshold (Theorem~1 of the main text), and read as an approximation to it.
+    \item With the rate of the main text, $\beta_{ij} = \beta_0\,\ell_j\,\phi_{ij}w_{ij}\,\psi_i\psi_j$, resonance enters twice (sender and receiver), and the degree-based approximation gives $\E[\psi^2]$, not $\E[\psi]$. The factor $\E[\psi]$ is what one obtains when only the receiver is gated.
+\end{itemize}
+A version that can be stated with proof:
+
+\begin{proposition}[Threshold comparison]
+\label{prop:threshold}
+Let $\beta_f = 0$, $K = \beta_0\,\Psi A^0 \Psi D_g$ with $A^0_{ij} = \phi_{ij}w_{ij}$, $\Psi = \mathrm{diag}(\psi_i)$, $D_g = \mathrm{diag}(\ell_j\bar y_j)$, and let $\beta_c^0 = 1/\rho(A^0 D_g)$ be the threshold without resonance ($\psi \equiv 1$, same $D_g$).
+\begin{enumerate}[nosep]
+    \item[(i)] \textbf{Exact bounds.} $\beta_c^0 / \psi_{\max}^2 \;\leq\; \beta_c \;\leq\; \beta_c^0 / \psi_{\min}^2$. In particular resonance never lowers the threshold.
+    \item[(ii)] \textbf{Degree-based approximation.} If $A^0_{ij}$ is replaced by $k_ik_j/(N\langle k\rangle)$, then $\beta_c = \langle k\rangle / \langle \psi^2 k^2 g\rangle$. If $\psi$ and $g \equiv \bar y$ are independent of the degree, $\beta_c = \beta_c^{(\mathrm{classical})} / \E[\psi^2]$ with $\beta_c^{(\mathrm{classical})} = \langle k\rangle/(\bar y\langle k^2\rangle)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) $\psi_{\min}^2 A^0 D_g \leq \Psi A^0\Psi D_g \leq \psi_{\max}^2 A^0 D_g$ entrywise, and the spectral radius is monotone on non-negative matrices. (ii) The matrix
+\[
+    K = \frac{\beta_0}{N\langle k\rangle}\,(\psi\circ k)\,(\psi\circ k\circ g)^{\top}
+\]
+has rank one, with eigenvalue $\beta_0\sum_i\psi_i^2k_i^2g_i/(N\langle k\rangle)$.
+\end{proof}
+
+The implementation gates the receiver by $\max(\psi_i^{1/2}, \psi_{\min})$. The factor $\E[\psi^2]$ then becomes
+\[
+    \E\bigl[\psi\,\max(\psi^{1/2}, \psi_{\min})\bigr].
+\]
+The remark ``bad content cannot go viral on structure alone'' stays true and now follows from (i).
+
+\subsection{``Semantic Herd Immunity''}
+
+$p_c = 1 - 1/R_0$ is the textbook relation for a homogeneous population and uniform immunisation; the section restates it. For the feed channel an exact statement is available and is more specific:
+
+\begin{proposition}[Herd immunity in the feed-only model]
+\label{prop:herd}
+Let $\beta_0 = 0$ and let a set $U$ of users be immune (they cannot be exposed, and stay in the audience). Then $R_0(U) = \beta_f\sum_{i \notin U}\pi_i\bar y_i$, and the content is sub-critical if and only if
+\[
+    \frac{\sum_{i \in U}\pi_i\bar y_i}{\sum_i\pi_i\bar y_i} \;\geq\; 1 - \frac{1}{R_0}.
+\]
+The threshold $1 - 1/R_0$ applies to the share of resonance-weighted audience that is removed, not to the share of users. The smallest immune set consists of the users with the largest $\pi_i\bar y_i$.
+\end{proposition}
+
+\begin{proof}
+Immune users receive no exposures, so the next-generation matrix is $K$ with the rows of $U$ set to zero; it has rank one with eigenvalue $\beta_f\sum_{i\notin U}\pi_i\bar y_i$.
+\end{proof}
+
+The proposition of the main text (``users with $\cos < \theta$ have $\psi_i < 0.5$ and act as effectively immune'') is a reading of the definition of $\psi$ and should be a remark.
+
+\subsection{Complex contagion, echo chambers}
+
+Both sections define quantities and prove nothing. They are not used by the calibrated benchmark. A short section ``Model variants and descriptive measures (not evaluated)'' can keep the definitions with this status stated in the first sentence:
+\begin{itemize}[nosep]
+    \item \emph{Complex contagion.} An alternative exposure rule. Submodularity (the greedy-seeding theorem of the main text) and the threshold representation of this supplement do not hold for it, because exposure is no longer driven by accumulated pressure with independent thresholds.
+    \item \emph{Echo-chamber measures.} Descriptive statistics of the persona embeddings on the reply graph. The claim that the correlation between clustering and semantic homogeneity ``is empirically weak'' needs a number and a reference to the run that produced it, or should be removed.
+\end{itemize}
+
+% ============================================================
+\section{Positioning (related-work paragraph)}
+\label{sec:positioning}
+
+Suggested text. The bibliographic details below were written from memory and must be checked against the publications before submission.
+
+\medskip
+\noindent\emph{Exposure outside the network.} Myers, Zhu and Leskovec~\cite{myers2012} showed that a large share of adoptions on Twitter cannot be attributed to network neighbours and modelled the remainder as an external source whose intensity varies in time and is the same for all users. The feed channel of S-NEM is an external source of this kind with two differences: its intensity is endogenous (proportional to the infectious mass of the cascade, so it has a reproduction number and a threshold), and it is distributed over users by a resonance-weighted audience share. \emph{Topic-aware diffusion.} Topic-aware independent cascade models~\cite{barbieri2012} make edge probabilities depend on the topic of the item through learned user--topic vectors. S-NEM uses a pretrained text embedding for the same purpose, which requires no diffusion logs for training, and applies it to a non-network channel. \emph{Self-exciting models.} Hawkes-process models of popularity~\cite{crane2008,zhao2015seismic}, of discussion threads~\cite{medvedev2019}, and their finite-population epidemic form~\cite{rizoiu2018} are, in the terms of this paper, feed-only models: every event raises the rate of further events and the network does not enter. The feed-only S-NEM is a member of this family whose branching ratio is $R_0$ and whose kernel is the law of the internal path; unlike these models it predicts \emph{who} joins and not only how many. \emph{Structure of threads.} Generative models of comment trees~\cite{gomez2013} describe the shape of a thread and not its participants. \emph{Limits of prediction.} That the size of a cascade is hard to predict from its start~\cite{cheng2014,martin2016}, and that most cascades are small~\cite{goel2016}, agrees with our finding that no model predicts which cascades grow large.
+
+\medskip
+\noindent\emph{What is new here} is, first, the combined threshold for network and feed exposure (Theorem~1(iii) of the main text) with a feed share built from personas; second, the exact threshold representation and the cascade-size law of Section~\ref{sec:size}; and third, the empirical finding that on a community platform the calibrated network rate is zero, with the identifiability analysis that explains what such data can and cannot reveal. The mathematical tools (next-generation matrix, Sellke's construction, total progeny of branching processes) are classical~\cite{sellke1983,ball1986,dwass1969,andersson2000}; their application to this model is the contribution.
+
+% ============================================================
+\section{Where each block would go}
+\label{sec:map}
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}p{0.30\linewidth}p{0.36\linewidth}p{0.26\linewidth}@{}}
+\toprule
+Block & Possible place in \texttt{main.tex} & Depends on \\
+\midrule
+Theorem~\ref{thm:threshold}, Corollary~\ref{cor:fixedpoint} (both channels) & after ``Expected Final Size''; strengthens Theorem~3 & nothing new \\
+Theorem~\ref{thm:sizelaw}, Proposition~\ref{prop:super}, Tables~\ref{tab:s1}--\ref{tab:tail} & new subsection ``Feed-only regime'' & Theorem~\ref{thm:threshold} \\
+Proposition~\ref{prop:ranking} & discussion of the learned baselines & Corollary~\ref{cor:fixedpoint} \\
+Proposition~\ref{prop:ident}, Table~\ref{tab:ablation} & discussion of the state ablation & Theorems~\ref{thm:threshold}, \ref{thm:sizelaw} \\
+Proposition~\ref{prop:ode}, Table~\ref{tab:mf} & after the ODE system or in the discussion & Corollary~\ref{cor:fixedpoint} \\
+Propositions~\ref{prop:threshold}, \ref{prop:herd} & replace ``Epidemic Threshold'' and ``Semantic Herd Immunity'' & main text only \\
+Section~\ref{sec:positioning} & introduction or related work & -- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}
+
+\bibitem{sellke1983}
+T.~Sellke.
+On the asymptotic distribution of the size of a stochastic epidemic.
+\emph{Journal of Applied Probability}, 20(2):390--394, 1983.
+
+\bibitem{ball1986}
+F.~Ball.
+A unified approach to the distribution of total size and total area under the trajectory of infectives in epidemic models.
+\emph{Advances in Applied Probability}, 18(2):289--310, 1986.
+
+\bibitem{andersson2000}
+H.~Andersson and T.~Britton.
+\emph{Stochastic Epidemic Models and Their Statistical Analysis}.
+Lecture Notes in Statistics 151, Springer, 2000.
+
+\bibitem{dwass1969}
+M.~Dwass.
+The total progeny in a branching process and a related random walk.
+\emph{Journal of Applied Probability}, 6(3):682--686, 1969.
+
+\bibitem{otter1949}
+R.~Otter.
+The multiplicative process.
+\emph{Annals of Mathematical Statistics}, 20(2):206--224, 1949.
+
+\bibitem{kurtz1970}
+T.~G. Kurtz.
+Solutions of ordinary differential equations as limits of pure jump Markov processes.
+\emph{Journal of Applied Probability}, 7(1):49--58, 1970.
+
+\bibitem{myers2012}
+S.~A. Myers, C.~Zhu, and J.~Leskovec.
+Information diffusion and external influence in networks.
+In \emph{Proc.\ KDD}, 2012.
+
+\bibitem{barbieri2012}
+N.~Barbieri, F.~Bonchi, and G.~Manco.
+Topic-aware social influence propagation models.
+In \emph{Proc.\ ICDM}, 2012.
+
+\bibitem{crane2008}
+R.~Crane and D.~Sornette.
+Robust dynamic classes revealed by measuring the response function of a social system.
+\emph{PNAS}, 105(41):15649--15653, 2008.
+
+\bibitem{zhao2015seismic}
+Q.~Zhao, M.~A. Erdogdu, H.~Y. He, A.~Rajaraman, and J.~Leskovec.
+SEISMIC: A self-exciting point process model for predicting tweet popularity.
+In \emph{Proc.\ KDD}, 2015.
+
+\bibitem{rizoiu2018}
+M.-A. Rizoiu, S.~Mishra, Q.~Kong, M.~Carman, and L.~Xie.
+SIR-Hawkes: Linking epidemic models and Hawkes processes to model diffusions in finite populations.
+In \emph{Proc.\ WWW}, 2018.
+
+\bibitem{medvedev2019}
+A.~N. Medvedev, J.-C. Delvenne, and R.~Lambiotte.
+Modelling structure and predicting dynamics of discussion threads in online boards.
+\emph{Journal of Complex Networks}, 7(1):67--82, 2019.
+
+\bibitem{gomez2013}
+V.~G\'omez, H.~J. Kappen, N.~Litvak, and A.~Kaltenbrunner.
+A likelihood-based framework for the analysis of discussion threads.
+\emph{World Wide Web}, 16(5--6):645--675, 2013.
+
+\bibitem{cheng2014}
+J.~Cheng, L.~Adamic, P.~A. Dow, J.~Kleinberg, and J.~Leskovec.
+Can cascades be predicted?
+In \emph{Proc.\ WWW}, 2014.
+
+\bibitem{martin2016}
+T.~Martin, J.~M. Hofman, A.~Sharma, A.~Anderson, and D.~J. Watts.
+Exploring limits to prediction in complex social systems.
+In \emph{Proc.\ WWW}, 2016.
+
+\bibitem{goel2016}
+S.~Goel, A.~Anderson, J.~Hofman, and D.~J. Watts.
+The structural virality of online diffusion.
+\emph{Management Science}, 62(1):180--196, 2016.
+
+\end{thebibliography}
+
+\end{document}

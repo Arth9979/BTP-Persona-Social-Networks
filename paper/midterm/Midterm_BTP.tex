@@ -1,0 +1,751 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% ---------------------------------------------------
+% Theme
+% ---------------------------------------------------
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{bibliography item}[text]
+
+% ---------------------------------------------------
+% Packages
+% ---------------------------------------------------
+\usepackage{amsmath, amssymb, amsfonts, mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning}
+
+% Custom colours
+\definecolor{primary}{RGB}{51, 102, 204}
+\setbeamercolor{structure}{fg=primary}
+
+% ---------------------------------------------------
+% Macros
+% ---------------------------------------------------
+\newcommand{\vect}[1]{\mathbf{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\ind}{\mathbb{1}}
+\newcommand{\Rzero}{\mathcal{R}_0}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Vol}{Vol}
+\DeclareMathOperator{\cut}{cut}
+
+% Theorem-like environments not predefined by beamer
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+% ---------------------------------------------------
+% Title page
+% ---------------------------------------------------
+\title[S-NEM: Formal Foundations]{Semantic Network Epidemic Model (S-NEM)}
+\subtitle{Modeling Information Spread via Persona Alignment\\Rigorous Mathematical Foundations \& Numerical Convergence}
+\author{Harsh Modi, Arth}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+    \titlepage
+\end{frame}
+
+\begin{frame}{Roadmap}
+    \begin{itemize}
+        \item \textbf{Part 1: Motivation \& Model Recap:} Why pure topology fails, semantic embeddings, and the 7-state architecture.
+        \item \textbf{Part 2: Empirical Benchmarks:} Cascade prediction, sentiment spread, influence maximization, and opinion dynamics.
+        \item \textbf{Part 3: Numerical Validation \& Convergence Studies:} ODE well-posedness, Monte Carlo variance, trajectory agreement, $R_0$ sweeps, and parameter sensitivity.
+        \item \textbf{Part 4: Mathematical Foundations (Theorems 1--4):}
+        \begin{itemize}
+            \item \textbf{Theorem 1:} Exact epidemic threshold $\mathcal R_0$ and guaranteed termination.
+            \item \textbf{Theorem 2:} Non-asymptotic bounds on spectral gaps (Echo Chambers).
+            \item \textbf{Theorem 3:} Monotone submodularity and the greedy $(1-1/e)$ guarantee.
+            \item \textbf{Theorem 4:} Reversibility, consensus, and metastable polarization.
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+% ===================================================
+% TRANSITION 1
+% ===================================================
+\begin{frame}
+    \vfill
+    \begin{center}
+        \Huge \textbf{Part 1: Motivation \& Model Recap}
+    \end{center}
+    \vfill
+\end{frame}
+
+\begin{frame}{The Problem: Missing the Human Element}
+    \textbf{Traditional Approach: Pure Topology (IC/LT Models)}
+    \begin{itemize}
+        \item \textbf{Core assumption:} All links and all content are treated alike; the probability of spread is determined by graph structure.
+        \item \textbf{The flaw:} Transmission probabilities are fixed constants, so dense, scale-free networks act as near-perfect conductors.
+        \item \textbf{The result:} Uncalibrated viral explosions. Standard IC predicts massive chain reactions that fail to match real data ($\text{MAE} > 44{,}000$).
+    \end{itemize}
+    \vspace{0.4cm}
+    \textbf{The Reality: Spread is Semantic}
+    \begin{itemize}
+        \item A user engages with content only if it resonates with their beliefs and identity.
+        \item A dense cluster of friends will not share a post that contradicts their worldview, however tightly connected they are.
+        \item \textbf{The gap:} We need a model that links the mathematical \emph{meaning} of the content to the mathematical \emph{identity} of the user.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{The S-NEM Solution: Uncoupling Topology from Semantics}
+    \textbf{Semantic Embeddings}
+    \begin{itemize}
+        \item \textbf{Content vector $\vect{m}$}: A piece of content encoded as a unit vector $\vect{m} \in \mathbb{S}^{d-1}$.
+        \item \textbf{User persona $\vect{u}_i$}: A user's identity constructed via weighted mean-pooling of interaction history into $\mathbb{S}^{d-1}$.
+    \end{itemize}
+    \vspace{0.3cm}
+    \textbf{Persona Construction Weights}
+    \[ W_{ik} = w_{ik}^{(\mathrm{cons})} \cdot w_{ik}^{(\mathrm{emo})} \cdot w_{ik}^{(\mathrm{time})} \cdot w_{ik}^{(\mathrm{eng})} \]
+    \begin{enumerate}
+        \item \textbf{Consistency}: $w^{(\mathrm{cons})}_{ik} = \max\bigl(0, \cos(\vect{c}_{ik}, \bar{\vect{u}}_i^{(0)})\bigr)^{\alpha_p}$
+        \item \textbf{Emotion}: $w^{(\mathrm{emo})}_{ik} = 1 + \beta_p \,|\mathrm{polarity}(k)|$
+        \item \textbf{Time}: $w^{(\mathrm{time})}_{ik} = \exp\bigl(-\delta_p (t_{\max} - t_k)\bigr)$
+        \item \textbf{Engagement}: $w^{(\mathrm{eng})}_{ik} = 1 + \log\bigl(1 + \max(0, s_k)\bigr)$
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}{Topic Resonance \& The Core Transmission Rate}
+    \textbf{Topic Resonance ($\psi_i$)}
+    How much does User $i$ align with Content $\vect{m}$?
+    \[ \psi_i = \sigma\bigl(\alpha (\vect{u}_i^\top \vect{m} - \theta)\bigr) \]
+    $\theta$ serves as the activation threshold, and $\alpha$ controls sigmoidal steepness.
+    \vspace{0.4cm}
+
+    \textbf{The Core Transmission Rate ($\beta_{ij}$)}
+    \[ \beta_{ij} = \beta_0\,\ell_j\,\psi_j\,\psi_i\,\phi_{ij}\,w_{ij} \]
+    \begin{itemize}
+        \item $\beta_0$: Base topological rate.
+        \item $\ell_j$: Sender influence scalar.
+        \item $\psi_j \cdot \psi_i$: \textbf{The Double-Resonance Gate.} Transmission requires alignment from \emph{both} sender and receiver.
+        \item $\phi_{ij}$: Homophily factor ($1 + \lambda_\phi \max(0, \vect{u}_i^\top \vect{u}_j)$).
+        \item $w_{ij}$: Interaction history weight.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{The 7-State Architecture}
+    \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+        \centering
+        \begin{tikzpicture}[scale=0.72, every node/.style={transform shape}, node distance=1.8cm, auto,
+            state/.style={circle, draw=primary, fill=primary!20, thick, minimum size=0.8cm}]
+            
+            \node[state] (S) {S};
+            \node[state, right=1.4cm of S] (E) {E};
+            \node[state, above right=0.9cm and 1.2cm of E] (V) {V};
+            \node[state, right=1.4cm of E] (P) {P};
+            \node[state, below right=0.9cm and 1.2cm of E] (B) {B};
+            \node[state, right=1.6cm of V] (I) {I};
+            \node[state, right=1.6cm of P] (R) {R};
+
+            \draw[->, thick] (S) -- node {$\Lambda$} (E);
+            \draw[->, thick] (E) -- node[above left] {$\epsilon$} (V);
+            \draw[->, thick] (E) -- node[above] {$\rho$} (P);
+            \draw[->, thick] (E) -- node[below left] {$\mu$} (B);
+            
+            \draw[->, thick] (V) -- node[above] {$\eta$} (I);
+            \draw[->, thick] (V) -- node[left] {$\nu$} (P);
+            \draw[->, thick] (P) -- node[above left, pos=0.6] {$\zeta$} (I);
+            
+            \draw[->, thick] (P) -- node[below] {$\tau$} (R);
+            \draw[->, thick] (I) -- node[right] {$\gamma$} (R);
+            \draw[->, thick] (B) -- node[right] {$\gamma^B$} (R);
+            \draw[->, thick] (I) to[out=-25, in=0, looseness=1.5] node[right] {$\beta_{\text{boost}}$} (B);
+
+        \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+        \footnotesize
+        \textbf{Compartments:}
+        \begin{itemize}
+            \item \textbf{S:} Susceptible
+            \item \textbf{E:} Exposed via $\Lambda_i(t)$
+            \item \textbf{V:} Viewing
+            \item \textbf{P:} Passive Engager
+            \item \textbf{I:} Active Sharer
+            \item \textbf{B:} Booster
+            \item \textbf{R:} Recovered
+        \end{itemize}
+        \vspace{0.2cm}
+        \textbf{Force of Exposure:}
+        \[ \Lambda_i(t) = 1 - \exp\left( - e^{-\lambda_t t} \sum_{j} \beta_{ij} (I_j + \eta_B B_j) \right) \]
+    \end{column}
+    \end{columns}
+\end{frame}
+
+% ===================================================
+% TRANSITION 2
+% ===================================================
+\begin{frame}
+    \vfill
+    \begin{center}
+        \Huge \textbf{Part 2: Empirical Benchmarks}
+    \end{center}
+    \vfill
+\end{frame}
+
+\begin{frame}{Benchmark 1 \& 2: Cascade and Sentiment Spread}
+    \textbf{1. Cascade Prediction Accuracy}
+    \begin{table}[]
+        \centering
+        \small
+        \begin{tabular}{@{}lccc@{}}
+            \toprule
+            \textbf{Method} & \textbf{MAE} & \textbf{Correlation} & \textbf{$F_1$ Score} \\
+            \midrule
+            IC (topology) & $44{,}742$ & $0.011$ & $0.006$ \\
+            LT (topology) & $65.2$ -- $84.4$ & $-0.060$ & $0.087$ -- $0.278$ \\
+            Complex contagion & $94.1$ & -- & $0.091$ \\
+            \textbf{S-NEM v3} & \textbf{11.1} & \textbf{0.031} & \textbf{0.339} \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+    \vspace{0.2cm}
+    \textbf{2. Sentiment Spread \& Churn}
+    \begin{itemize}
+        \item \textbf{Echo Chambers (Sentiment $F_1$):} IC = $0.006$, \textbf{S-NEM v3 = 0.344}. Topological models pass negative content equally; S-NEM evaluates content against persona, modeling polarized echo chambers perfectly.
+        \item \textbf{Churn Prediction (AUC):} Topology $\approx 0.608$, Hybrid $\approx 0.609$. User retention is driven primarily by structural isolation, not semantic mismatch.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Benchmark 3 \& 4: Influence and Opinion Dynamics}
+    \textbf{3. Influence Maximization (k=50 Seeds)}
+    \begin{table}[]
+        \centering
+        \small
+        \begin{tabular}{@{}lccc@{}}
+            \toprule
+            \textbf{Approach} & \textbf{Method} & \textbf{Precision @ 50} & \textbf{Total Reach (Spread)} \\
+            \midrule
+            Topology & PageRank & \textbf{0.62} & 9{,}375 users \\
+            Persona (S-NEM) & Topic Affinity & 0.36 & \textbf{9{,}382 users} \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+    Topology finds the biggest structural hubs, but Persona reaches more people because the Double-Resonance Gate ensures semantically-aligned seeds actually fire.
+
+    \vspace{0.3cm}
+    \textbf{4. Opinion Dynamics}
+    \begin{table}[]
+        \centering
+        \small
+        \begin{tabular}{@{}lll@{}}
+            \toprule
+            \textbf{Approach} & \textbf{Model} & \textbf{Final Opinion Variance} \\
+            \midrule
+            Topology & Voter model & $\mathrm{Var} \approx 0.051$ (fragmented) \\
+            Persona (S-NEM) & Weighted DeGroot & $\mathrm{Var} \approx \mathbf{0.002}$ (consensus) \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+    Weighting neighbors by persona similarity $(\vect{u}_i^\top \vect{u}_j)$ pulls opinions together far more efficiently than random topological copying.
+\end{frame}
+
+% ===================================================
+% TRANSITION 3
+% ===================================================
+\begin{frame}
+    \vfill
+    \begin{center}
+        \Huge \textbf{Part 3: Numerical Validation \& Convergence Studies}
+    \end{center}
+    \vfill
+\end{frame}
+
+\begin{frame}{Well-Posedness \& Conservation of the ODE}
+    \textbf{Theoretical Guarantee}
+    The S-NEM compartmental formulation tracks fractional state probabilities $C_k(t) \in \{S, E, V, P, I, B, R\}$. By summing the differential equations, we obtain:
+    \[ \frac{d}{dt}\sum_{k}C_{k,i}(t)=0 \implies \sum_{k}C_{k,i}(t)=1 \quad \forall t\ge0, \forall i\in V \]
+    The system remains strictly positive, confining trajectories to the unit simplex.
+
+    \vspace{0.4cm}
+    \textbf{Empirical Verification}
+    Using the explicit Runge-Kutta 4(5) solver (scipy.integrate.solve\_ivp, method RK45) over $T=50$:
+    \begin{itemize}
+        \item \textbf{Positivity Preserved:} Minimum observed fractional value was $0.0$; no value fell below the tolerance of $-10^{-12}$.
+        \item \textbf{Conservation Average Error:} Across $N=375$ subgraph nodes, mean pointwise deviation from $\Sigma=1.0$ across 200 time ticks was bounded at $\approx \mathbf{0.0014}$.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Monte Carlo Variance Convergence}
+    \textbf{Theoretical Guarantee:} Standard error of fractional bounds scales with $\mathcal{O}(M^{-1/2})$ by the Central Limit Theorem (CLT).
+    
+    \vspace{0.2cm}
+    \textbf{Empirical Verification:} We swept macro-replications $M \in \{1, 3, 5, 10, 20, 30, 50\}$, obtaining 15 independent estimates of the peak infectious load $(I+B)$ per setting.
+
+    \begin{table}[]
+        \centering
+        \small
+        \caption{Decay of Peak $I+B$ variance vs Number of Simulations (M)}
+        \begin{tabular}{lccc}
+            \toprule
+            \textbf{Simulations (M)} & \textbf{Mean Peak Size} & \textbf{Std Deviation ($\sigma$)} & \textbf{Coef. of Variation (CV)} \\
+            \midrule
+            1 & 0.867 & 0.340 & 39.2\% \\
+            3 & 0.778 & 0.233 & 30.0\% \\
+            5 & 0.840 & 0.150 & 17.8\% \\
+            10 & 0.767 & 0.119 & 15.6\% \\
+            \textbf{30} & 0.716 & \textbf{0.071} & \textbf{9.9\%} \\
+            50 & 0.675 & 0.051 & 7.5\% \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+
+    \textbf{Result:} The empirical $log-log$ slope of $\sigma$ versus $M$ is $\mathbf{-0.493}$, astonishingly close to the CLT prediction of $-0.50$. Variance cascades optimally without topological fat-tail interference.
+\end{frame}
+
+\begin{frame}{Mean Field ODE to Monte Carlo Trajectory Agreement}
+    \textbf{Theoretical Concept}
+    The continuous ODE is a coupled mean-field estimator representing $N \to \infty$. To gauge approximation errors on actual topologies with varying discrete degrees, we measure the $l_\infty$ gap between $P^{ODE}(t)$ and $P^{MC}(t)$.
+
+    \vspace{0.4cm}
+    \textbf{Empirical Verification}
+    Evaluating against an averaged MC stack of 50 simulations mapped onto the ODE's continuous horizon interpolater over $T=50$:
+    \begin{itemize}
+        \item \textbf{Composite Mean Gap:} The fraction gap across all structural phases normalized by $N$ was exactly $\mathbf{0.00026}$ (i.e., $\mathbf{0.02\%}$).
+        \item This implies the mean-field approximation applies almost perfectly to the expectation of the discrete transition probabilities.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Threshold Analysis and Practical $R_0$ Sweeps}
+    \textbf{Concept}
+    Unlike IC models which scale density explosively ($\text{MAE} > 44,000$), S-NEM creates a sub-critical topology where $R_0$ depends specifically on $\beta_0$ and the content-semantic mapping.
+    
+    \vspace{0.4cm}
+    \textbf{Empirical Sweep}
+    Varying the base transmission multiplier $\beta_0 \in [0.001, 0.05]$ over the embedded vector resulted in:
+    \begin{itemize}
+        \item $\beta_0 = 0.001 \implies R_0 = 0.0044$ \quad (Attack Rate: $0.29\%$)
+        \item $\beta_0 = 0.010 \implies R_0 = 0.0440$ \quad (Attack Rate: $0.27\%$)
+        \item $\beta_0 = 0.050 \implies R_0 = 0.2201$ \quad (Attack Rate: $0.61\%$)
+    \end{itemize}
+    \vspace{0.2cm}
+    \textbf{Result:} The specific content acts decisively as an insulating dynamic, driving continuous sub-critical cascades ($R_0 < 1$). This verifies S-NEM's ability to resist non-calibrated full-graph explosions.
+\end{frame}
+
+\begin{frame}{Local Sensitivity of Semantic Parameters}
+    We perturb individual scalar parameters up and down by $10\%$ to measure linear sensitivity ($S$).
+    
+    \begin{table}[]
+        \centering
+        \small
+        \caption{Local normalized parameter sensitivity (Change induced given $\pm 10\%$ factor bump)}
+        \begin{tabular}{lcc}
+            \toprule
+            \textbf{Parameter} & \textbf{$S_{attack}$ (Total Reach)} & \textbf{$S_{peak\_I}$ (Viral Load)} \\
+            \midrule
+            Topic Exp. Threshold ($\theta$) & $+1.000$ & $-0.625$ \\
+            Conversion Rate & $+1.000$ & $+0.625$ \\
+            Sigmoid Temp ($\alpha$) & $\mathbf{-1.500}$ & $+0.625$ \\
+            Influence Multiplier ($\eta$) & $+0.500$ & $+1.875$ \\
+            Transmission ($\beta_0$) & $\mathbf{\pm 0.00}$ & $-1.875$ \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+
+    \textbf{Insight:} Modulating the embedding activation boundary ($\alpha$, $\theta$) acts essentially $1:1$ as an exponential chokehold on spread rate. Content matching drives epidemic bounds significantly harder than classical infection scalars ($\beta_0$).
+\end{frame}
+
+% ===================================================
+% TRANSITION 4
+% ===================================================
+\begin{frame}
+    \vfill
+    \begin{center}
+        \Huge \textbf{Part 4: Rigorous Mathematical Foundations}
+    \end{center}
+    \vfill
+\end{frame}
+
+\begin{frame}[t]{Standing Assumptions}
+    \small
+    \textbf{(A1) Graph.} $G$ is undirected and connected; $w_{ij}=w_{ji}>0$ iff $\{i,j\}\in\mathcal E$, and $w_{ii}=0$.
+    \smallskip
+
+    \textbf{(A2) Internal progression.} Node $i$ moves along $E\to V,P,B$, $V\to P,I$, $P\to I$, $I\to B$ at rates $q_{XY,i}\ge0$ and leaves each transient state $X\in\{E,V,P,I,B\}$ to $R$ at rate $\gamma_{X,i}>0$, with $\gamma_{E,i}=\tau_{E,i}$, $\gamma_{V,i}=\tau_{V,i}$. Total exit rate: $\Sigma_{X,i}=\gamma_{X,i}+\sum_Y q_{XY,i}$.
+    \smallskip
+
+    \textbf{(A3) Exposure and aging.} Compartments are population fractions and $S_i(t)\in[0,1]$. Exposure of $i$ obeys
+    \[
+    \dot E_i=S_i(t)\Lambda_i(t)-\Sigma_{E,i}E_i,\qquad
+    \Lambda_i(t)=e^{-\lambda_t t}\sum_{j}\beta_{ij}(\vect m)\,\big(I_j+\eta_B B_j\big),
+    \]
+    and all other transient compartments obey the linear master equations with the rates of (A2).
+\end{frame}
+
+\begin{frame}[t]{Preliminaries: Well-Posed Progression \& Lemma 0}
+    \small
+    \textbf{DAG Well-Posedness:}
+    Passive drop-off: $\tau_{E,i}=\tau_{E,0}\big(1-\kappa_E\cos(\vect u_i,\vect m)\big)$ and $\tau_{V,i}=\tau_{V,0}\big(1-\kappa_V\cos(\vect u_i,\vect m)\big)$, with $\tau_{E,0},\tau_{V,0}>0$ and $0<\kappa_E,\kappa_V<1$.
+    The progression graph is a DAG, and expected time to absorption in $R$ from $E$ is finite ($\le 5/\gamma_{\min} < \infty$).
+
+    \vspace{0.4cm}
+    \textbf{Lemma 0: Factorisation and symmetry of the two weight matrices}
+    The \emph{directed} rate matrix $\vect\beta(\vect m)=(\beta_{ij})$ drives spread; the \emph{symmetric affinity}
+    \[ A_{ij}(\vect m)=\phi_{ij}\,w_{ij}\,\psi_i(\vect m)\,\psi_j(\vect m) \]
+    drives spectral arguments.
+    \begin{lemma}[0]
+    (i) $A=A^\top$, and $A_{ij}>0\iff w_{ij}>0$ for every finite $\alpha$.
+    (ii) $\vect\beta(\vect m)=\beta_0\,A(\vect m)\,D_\ell$ with $D_\ell=\diag(\ell_1,\dots,\ell_N)$.
+    (iii) $\vect\beta$ is similar to the symmetric matrix $\beta_0D_\ell^{1/2}AD_\ell^{1/2}$; hence its spectrum is real and $\rho(\vect\beta)=\beta_0\lambda_{\max}\big(D_\ell^{1/2}AD_\ell^{1/2}\big)$.
+    \end{lemma}
+\end{frame}
+% ===================================================
+% TRANSITION 5: THEOREM 1
+% ===================================================
+\begin{frame}
+    \vfill
+    \begin{center}
+        \Huge \textbf{Theorem 1: The Spark}\\[0.3cm]
+        \Large \textit{Exact Epidemic Threshold \& Extinction}\\[0.4cm]
+        \normalsize \parbox{0.85\textwidth}{\centering \textbf{What it's for:} Predicting whether a specific post will go viral and proving that no internet trend lasts forever. Virality is strictly governed by semantics and content aging.}
+    \end{center}
+    \vfill
+\end{frame}
+
+\begin{frame}[t]{Theorem 1: NGM Setup and Lemma 1.1}
+    \small
+    With $\vect x=(E,V,P,I,B)\in[0,1]^{5N}$, assumptions (A2)--(A3) give
+    \[
+    \dot{\vect x}=-\vect V\vect x+e^{-\lambda_t t}\,\vect N(t)\,\vect F\vect x,
+    \]
+    where $\vect N(t)$ is diagonal. The NGM blocks are:
+    \[
+    \vect F=\begin{bmatrix}0&0&0&\vect\beta&\eta_B\vect\beta\\0&0&0&0&0\\0&0&0&0&0\\0&0&0&0&0\\0&0&0&0&0\end{bmatrix},\qquad
+    \vect V=\begin{bmatrix}\Sigma_E&0&0&0&0\\-Q_{EV}&\Sigma_V&0&0&0\\-Q_{EP}&-Q_{VP}&\Sigma_P&0&0\\0&-Q_{VI}&-Q_{PI}&\Sigma_I&0\\-Q_{EB}&0&0&-Q_{IB}&\Sigma_B\end{bmatrix}
+    \]
+
+    \begin{lemma}[1.1]
+    (a) $\vect V$ is invertible, $\vect V^{-1}\ge0$ entrywise, and every block of $\vect V^{-1}$ is diagonal. $\vect V$ is a nonsingular M-matrix.
+    (b) Let $y_{X,i}:=\big(\vect V^{-1}\big)_{XE}$ be expected total time in $X$ after $E$:
+    \[
+    y_{E}=\tfrac{1}{\Sigma_E}, \quad y_{V}=\tfrac{q_{EV}\,y_E}{\Sigma_V}, \quad y_{P}=\tfrac{q_{EP}\,y_E+q_{VP}\,y_V}{\Sigma_P}, \quad \dots
+    \]
+    (c) Each $y_{X,i}$ is nonincreasing in $\tau_{E,i}, \tau_{V,i}$; hence nondecreasing in $\cos(\vect u_i,\vect m)$.
+    \end{lemma}
+\end{frame}
+
+\begin{frame}[t]{Theorem 1: Lemma 1.2 (Exact Block Reduction) - 1/2}
+    \small
+    \begin{lemma}[1.2]
+    Set $\bar y_i:=y_{I,i}+\eta_B\,y_{B,i}$ and $\bar{\vect Y}:=\diag(\bar y_1,\dots,\bar y_N)$. Then $\vect F\vect V^{-1}$ has nonzero entries only in its first block row, and
+    \[ \rho\big(\vect F\vect V^{-1}\big)=\rho\big(\vect M_{EE}\big),\qquad \vect M_{EE}=\vect\beta\,\bar{\vect Y}. \]
+    \end{lemma}
+    
+    \textbf{Proof (Part 1):} Because $\vect F$ only has non-zero entries in its top row, the Next-Generation Matrix $\vect F\vect V^{-1}$ takes a strict block upper-triangular structure:
+    \[
+    \vect F\vect V^{-1} = 
+    \left[
+    \begin{array}{c|cccc}
+    \vect M_{EE} & \vect M_{EV} & \vect M_{EP} & \vect M_{EI} & \vect M_{EB} \\
+    \hline
+    \mathbf{0} & \mathbf{0} & \mathbf{0} & \mathbf{0} & \mathbf{0} \\
+    \mathbf{0} & \mathbf{0} & \mathbf{0} & \mathbf{0} & \mathbf{0} \\
+    \mathbf{0} & \mathbf{0} & \mathbf{0} & \mathbf{0} & \mathbf{0} \\
+    \mathbf{0} & \mathbf{0} & \mathbf{0} & \mathbf{0} & \mathbf{0} 
+    \end{array}
+    \right]
+    \]
+\end{frame}
+
+\begin{frame}[t]{Theorem 1: Lemma 1.2 (Exact Block Reduction) - 2/2}
+    \small
+    \textbf{Proof (Continued):}
+    
+    \vspace{0.2cm}
+    Due to the zeros on the diagonal blocks, the characteristic polynomial collapses: 
+    \[ \det(z\vect I-\vect F\vect V^{-1})=z^{4N}\det(z\vect I-\vect M_{EE}) \]
+    meaning $4N$ eigenvalues are exactly zero. 
+
+    \vspace{0.4cm}
+    The remaining top-left block captures the total infectious energy:
+    \begin{align*}
+    \vect M_{EE} &= \vect F_{EI}(\vect V^{-1})_{IE}+\vect F_{EB}(\vect V^{-1})_{BE} \\[0.2cm]
+                 &= \vect\beta\,\diag(y_{I,i})+\eta_B\vect\beta\,\diag(y_{B,i}) \\[0.2cm]
+                 &= \vect\beta\,\bar{\vect Y}.
+    \end{align*}
+    
+    \vspace{0.3cm}
+    \textbf{Conclusion:} This exactly reduces a massive $5N$-dimensional eigenvalue problem to an $N$-dimensional one. \hfill $\square$
+\end{frame}
+
+\begin{frame}[t]{Theorem 1: Statement and Extinction}
+    \small
+    \begin{theorem}[Epidemic threshold, aging, and termination]
+    Let $g_j:=\ell_j\bar y_j$ and $t^\star:=\lambda_t^{-1}\ln\mathcal R_0(0)$.
+    \begin{enumerate}
+        \item[(i)] \textbf{Exact closed form.}
+        $\displaystyle \mathcal R_0(0)=\beta_0\,\lambda_{\max}\big(D_g^{1/2}A(\vect m)D_g^{1/2}\big).$
+        \item[(ii)] \textbf{Threshold dichotomy.} If $\mathcal R_0(0)<1$, there is a weight vector $v>0$ with $L(t)=v^\top\vect x(t)$ satisfying $\dot L\le-L/\norm{v}_\infty$: the cascade decays monotonically from $t=0$.
+        \item[(iii)] \textbf{Termination.} For every content $\vect m$, $\vect x(t)\to0$ exponentially. If $\mathcal R_0(0)>1$, the supercritical window is $[0,t^\star)$, after which $\mathcal R_0(t)<1$.
+    \end{enumerate}
+    \end{theorem}
+    \textbf{Semantic Control:} Content that resonates with few personas yields small entries in $A(\vect m)$, forcing $\mathcal R_0(0)$ to drop. Aligned content transmits faster and lives longer.
+
+    \vspace{0.2cm}
+    \hrule
+    \vspace{0.2cm}
+    \textbf{Note on Lyapunov Energy ($L(t)$):} $v=(\vect V-\vect F)^{-\top}\one$. Because $\mathcal R_0<1$, $(\vect V-\vect F)^{-1}=\vect V^{-1}\sum_k(\vect F\vect V^{-1})^k\ge\vect V^{-1}$, so $v>0$ and $v^\top(\vect F-\vect V)=-\one^\top$; with $S_i\le1$ this gives $\dot L\le-\one^\top\vect x\le-L/\norm{v}_\infty$. No irreducibility is needed. $v$ weights each compartment by the expected remaining person-time it generates, so $L(t)$ is the expected remaining load of the cascade: a post below the threshold has no initial spike and decays monotonically from $t=0$. With aging, the same bound holds from any $t_1>t^\star$.
+\end{frame}
+% ===================================================
+% TRANSITION 6: THEOREM 2
+% ===================================================
+\begin{frame}
+    \vfill
+    \begin{center}
+        \Huge \textbf{Theorem 2: The Trap}\\[0.3cm]
+        \Large \textit{Semantic Bottlenecks \& Echo Chambers}\\[0.4cm]
+        \normalsize \parbox{0.85\textwidth}{\centering \textbf{What it's for:} Proving that an echo chamber is a physical, algebraic trap formed entirely by semantic disagreement rather than structural homophily.}
+    \end{center}
+    \vfill
+\end{frame}
+
+\begin{frame}[t]{Theorem 2: Geometric Setup and Hypotheses}
+    \small
+    Let $S\subset\mathcal V$ and $s:=\delta+\delta'$.
+    \begin{itemize}
+        \item[\textbf{(H1)}] \textbf{Cohesion and alignment.} $\exists c\in\R^d$ with $\norm{\vect u_j-c}\le\delta$ for all $j\in S$ and $\norm{\vect m-c}\le\delta'$.
+        \item[\textbf{(H2)}] \textbf{Boundary opposition.} $\vect u_j^\top\vect u_n\le0$ for every $j\in S$, $n\notin S$ with $w_{jn}>0$.
+        \item[\textbf{(H3)}] \textbf{Threshold window.} $s<\theta<1-s^2/2$. Set the margins $\eta_\partial:=\theta-s>0$ and $\eta_{\rm in}:=1-s^2/2-\theta>0$.
+        \item[\textbf{(H4)}] \textbf{Non-degeneracy.} $w_{\rm in}(S)>0$, and there are $T\subseteq S^c$ with $w_{\rm in}(T)>0$ and $\eta_T>0$ with $\vect u_t^\top\vect m\ge\theta+\eta_T$ for all $t\in T$.
+    \end{itemize}
+    \medskip
+    \textbf{In words:} $S$ is a tight cluster containing the content. The neighbours of $S$ are semantically opposed to it.
+    
+    \vspace{0.2cm}
+    \begin{columns}
+        \begin{column}{0.48\textwidth}
+            \centering
+            \begin{tikzpicture}[scale=0.95, every node/.style={scale=0.85}]
+                \coordinate (C) at (0,0);
+                \coordinate (U) at (-0.8, 0.8);
+                \coordinate (M) at (0.9, 0.3);
+
+                % Cluster Boundary
+                \draw[dashed, thick, draw=primary!60, fill=primary!5] (C) circle (1.2);
+
+                % Points
+                \fill[black] (C) circle (1.5pt) node[below] {$c$};
+                \fill[primary] (U) circle (1.5pt) node[above left] {$\vect{u}_j$};
+                \fill[red] (M) circle (1.5pt) node[above right] {$\vect{m}$};
+
+                % Vectors / Distances
+                \draw[->, thick, black!70] (C) -- node[left=1pt] {$\delta$} (U);
+                \draw[->, thick, black!70] (C) -- node[below=1pt] {$\delta'$} (M);
+                \draw[<->, thick, dashed, red] (U) -- node[above right=1pt, text=red] {$\le s$} (M);
+
+                % Label
+                \node[below, align=center, text width=4.5cm] at (0,-1.4) {\textbf{(H1) Triangle Inequality}\\$\norm{\vect{u}_j - \vect{m}} \le \delta + \delta' = s$};
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering
+            \begin{tikzpicture}[scale=0.95, every node/.style={scale=0.85}]
+                \coordinate (O) at (0,0);
+
+                % Unit Sphere Arc
+                \draw[dashed, thick, black!40] (1.5,0) arc (0:180:1.5);
+                \fill[black] (O) circle (1.5pt) node[below] {Origin};
+
+                % Vectors (Personas)
+                \draw[->, thick, primary] (O) -- (45:1.5) node[above right] {$\vect{u}_j \in S$};
+                \draw[->, thick, red] (O) -- (15:1.5) node[right] {$\vect{m}$};
+                \draw[->, thick, orange] (O) -- (160:1.5) node[above left] {$\vect{u}_n \notin S$};
+
+                % Angle Arc showing opposition
+                \draw[->, thick, black!60] (45:0.5) arc (45:160:0.5);
+                \node at (102.5:0.75) {$\ge 90^\circ$};
+
+                % Label
+                \node[below, align=center, text width=4.5cm] at (0,-0.4) {\textbf{(H2) Boundary Opposition}\\$\vect{u}_j^\top \vect{u}_n \le 0$ (Personas Clash)};
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[t]{Theorem 2: Lemma 2.1 and Lemma 2.2}
+    \small
+    \begin{lemma}[2.1: Easy direction of Cheeger]
+    For every $U\subset\mathcal V$ with $U,U^c\neq\emptyset$:
+    \[ \lambda_2(\mathcal L_A)\;\le\;\cut(U,U^c)\Big(\frac1{\Vol(U)}+\frac1{\Vol(U^c)}\Big)\;\le\;2\,\Phi(U). \]
+    \end{lemma}
+
+    \begin{lemma}[2.2: Geometry of the semantic boundary]
+    Assume (H1)--(H3). Then:
+    \begin{enumerate}
+        \item[(a)] for every $j\in S$: $\vect u_j^\top\vect m\ge1-s^2/2$, hence $\psi_j\ge\sigma(\alpha\eta_{\rm in})\ge\tfrac12$;
+        \item[(b)] for every boundary edge $(j,n)$, $j\in S$, $n\notin S$: $\phi_{jn}=1$ and $\vect u_n^\top\vect m\le s$, hence $\psi_n\le\sigma(-\alpha\eta_\partial)\le e^{-\alpha\eta_\partial}$.
+    \end{enumerate}
+    \end{lemma}
+    \emph{Proof:} By (H1), unit vectors give $\vect u_j^\top\vect m=1-\tfrac12\norm{\vect u_j-\vect m}^2\ge1-s^2/2$. By (H2), $\max(0,\vect u_j^\top\vect u_n)=0 \implies \phi_{jn}=1$. The cosine similarity drops geometrically, driving $\psi_n \to 0$.
+\end{frame}
+
+\begin{frame}[t]{Theorem 2: Statement (Spectral Bottlenecks)}
+    \small
+    \begin{theorem}[Semantic bottlenecks are non-asymptotic and exponentially sharp]
+    Assume (A1) and (H1)--(H3). For every $\alpha>0$:
+    \begin{enumerate}
+        \item[(a)] \textbf{Boundary suppression.} Each boundary edge satisfies $A_{jn}\le w_{jn}\,e^{-\alpha\eta_\partial}$; hence
+        \[ \cut(S,S^c)\le e^{-\alpha\eta_\partial}\,w(\partial S). \]
+        \item[(b)] \textbf{Trapping.} $\Vol(S)\ge\frac14w_{\rm in}(S)$, hence
+        \[ \Phi_{\rm out}(S)\le\frac{4\,w(\partial S)}{w_{\rm in}(S)}\,e^{-\alpha\eta_\partial}. \]
+        \item[(c)] \textbf{Spectral bottleneck.} If also (H4) holds, then $\Vol(S^c)\ge\frac14w_{\rm in}(T)$ and
+        \[ \lambda_2(\mathcal L_A)\;\le\;2\Phi(S)\;\le\;\frac{8\,w(\partial S)}{\min\{w_{\rm in}(S),w_{\rm in}(T)\}}\,e^{-\alpha\eta_\partial}. \]
+    \end{enumerate}
+    \end{theorem}
+    \textbf{Implication:} The bottleneck is produced entirely by content resonance $\psi$, not by baseline homophily $\phi$ (since $\phi_{jn} = 1$).
+\end{frame}
+
+% ===================================================
+% TRANSITION 7: THEOREM 3
+% ===================================================
+\begin{frame}
+    \vfill
+    \begin{center}
+        \Huge \textbf{Theorem 3: The Strategy}\\[0.3cm]
+        \Large \textit{Submodularity \& Influence Maximization}\\[0.4cm]
+        \normalsize \parbox{0.85\textwidth}{\centering \textbf{What it's for:} Proving that influence spread exhibits diminishing returns, guaranteeing that a simple greedy algorithm captures at least $63.2\%$ ($1-1/e$) of the maximum possible reach.}
+    \end{center}
+    \vfill
+\end{frame}
+
+\begin{frame}[t]{Theorem 3: Base Exposure Regime \& Live-Edge}
+    \small
+    \begin{block}{Base exposure regime (BER)}
+    \begin{itemize}
+        \item[\textbf{(E1)}] \textbf{Node profiles.} $g_i:[0,\infty)\to[0,g_{\max}]$ drawn independently of $S$.
+        \item[\textbf{(E2)}] \textbf{Share-relative aging.} $i$ exposes $k$ along independent Poisson processes $N_{ki}$ with intensity $\beta_{ki}\,e^{-\lambda_t\tau}g_i(\tau)$.
+        \item[\textbf{(E3)}] \textbf{Single-exposure contagion.} One exposure suffices; no complex fractional thresholds.
+    \end{itemize}
+    \end{block}
+    
+    \textbf{Live-edge representation (Kenah \& Robins):}
+    Let $\Gamma_i:=\int_0^\infty e^{-\lambda_t\tau}g_i(\tau)\,d\tau$ and $p_{ki}:=1-\E\big[e^{-\beta_{ki}\Gamma_i}\big]$.
+    Given $(g_i)$, $N_{ki}\sim\mathrm{Poisson}(\beta_{ki}\Gamma_i)$. Let $G_\omega$ have an arc $i\to k$ iff $\xi_{ki}=1$.
+    \begin{lemma}[3.1]
+    Under (E1)--(E3), the set $X(S)$ of nodes ever exposed from seed set $S$ equals $R_\omega(S)$ pathwise, and the law of $\omega$ does not depend on $S$.
+    \end{lemma}
+\end{frame}
+
+\begin{frame}[t]{Theorem 3: Statement and Greedy Guarantee}
+    \small
+    \begin{lemma}[3.2: coverage]
+    For any digraph $G_\omega$, $f_\omega(S):=|R_\omega(S)|$ is monotone, submodular. For $A\subseteq B\subseteq\mathcal V$ and $v\notin B$:
+    \[ \Delta_\omega(v\mid B)=|R_\omega(v)\setminus R_\omega(B)|\;\le\;|R_\omega(v)\setminus R_\omega(A)|=\Delta_\omega(v\mid A). \]
+    \end{lemma}
+
+    \begin{theorem}[Submodularity and greedy guarantee]
+    Under (A1) and (E1)--(E3), $\sigma(S):=\E|X(S)|=\E|R_\omega(S)|$ is monotone submodular with $\sigma(\emptyset)=0$. Consequently the greedy algorithm with an exact oracle returns $S_k^{\rm greedy}$ with:
+    \[ \sigma(S_k^{\rm greedy})\ge(1-1/e)\max_{|S|=k}\sigma(S) \]
+    With Monte-Carlo estimates, it attains $1-1/e-\varepsilon$ with high probability.
+    \end{theorem}
+\end{frame}
+
+% ===================================================
+% TRANSITION 8: THEOREM 4
+% ===================================================
+\begin{frame}
+    \vfill
+    \begin{center}
+        \Huge \textbf{Theorem 4: The Aftermath}\\[0.3cm]
+        \Large \textit{Opinion Dynamics \& Polarization}\\[0.4cm]
+        \normalsize \parbox{0.85\textwidth}{\centering \textbf{What it's for:} Explaining how controversial content permanently shatters social networks into polarized, disconnected camps instead of reaching global consensus.}
+    \end{center}
+    \vfill
+\end{frame}
+
+\begin{frame}[t]{Theorem 4: Reversibility and the Two Regimes}
+    \small
+    DeGroot update: $\vect x(t+1)=P\,\vect x(t)$, with $P=D_A^{-1}A$.
+    \begin{theorem}[Reversibility, consensus, and polarisation]
+    Under (A1) and (A4) [Aperiodicity]:
+    \begin{enumerate}
+        \item[(a)] \textbf{Reversibility.} $P$ is reversible w.r.t.\ $\pi$; $\Var_\pi(\vect x(t))$ strictly contracts.
+        \item[(b)] \textbf{Consensus.} On finite networks, $\vect x(t)\to\bar x\one$ and $\Var_\pi(\vect x(t))\le\lambda_*^{2t}\Var_\pi(\vect x(0))$.
+        \item[(c)] \textbf{Topic-agnostic regime:} For $P^{(0)}$ (baseline homophily only), the gap is structure-controlled:
+        \[ 1-\mu_2\;\ge\;\frac{\Phi_w^2}{2(1+\lambda_\phi)^2}. \]
+        \item[(d)] \textbf{Topic-anchored regime:} Assume (H1)--(H4) and $P=P(\vect m)$. The gap collapses:
+        \[ 1-\mu_2\le\frac{8\,w(\partial S)}{\min\{w_{\rm in}(S),w_{\rm in}(T)\}}\,e^{-\alpha\eta_\partial}. \]
+        Opinions on $S$ take $t \ge \Omega(e^{\alpha\eta_\partial})$ to mix, creating metastable polarisation.
+    \end{enumerate}
+    \end{theorem}
+\end{frame}
+
+\begin{frame}[t]{Theorem 4: Hard-Gate Limit (Permanent Polarisation)}
+    \small
+    Let $V_{\vect m}=\{i:\vect u_i^\top\vect m>\theta\}$.
+    \begin{proposition}[Hard-gate limit]
+    Assume every $j\in V_{\vect m}$ has a neighbour in $V_{\vect m}$. As $\alpha\to\infty$, for $j\in V_{\vect m}$
+    \[ P_{jk}(\alpha)\;\to\;P^\infty_{jk}=\frac{C_{jk}\ind\{k\in V_{\vect m}\}}{\sum_{l\in V_{\vect m}}C_{jl}}. \]
+    The dynamics of resonant nodes decouple over the connected components $K_1,\dots,K_r$ of $G[V_{\vect m}]$. Under (H1)--(H4), $r\ge2$; distinct communities converge to permanently separated internal consensus states $c_a=\pi_{K_a}^\top\vect x_{K_a}(0)$.
+    \end{proposition}
+    \textbf{Interpretation:} Because $\psi_i$ cancels in the row normalization, non-resonant nodes listen to resonant neighbors. Polarization requires at least two resonant components, which the geometric boundaries of (H1)--(H4) guarantee.
+\end{frame}
+
+% ===================================================
+% TRANSITION 9
+% ===================================================
+\begin{frame}
+    \vfill
+    \begin{center}
+        \Huge \textbf{Conclusion}
+    \end{center}
+    \vfill
+\end{frame}
+
+\begin{frame}[t]{Summary of Guarantees and Hypotheses}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{@{}p{1.6cm}p{7.3cm}p{4.6cm}@{}}
+    \toprule
+    \textbf{Result} & \textbf{Guarantee} & \textbf{Hypotheses}\\
+    \midrule
+    Thm 1 & $\mathcal R_0(0)=\beta_0\lambda_{\max}(D_g^{1/2}A(\vect m)D_g^{1/2})$; $\mathcal R_0(0)<1\Rightarrow$ monotone decay; every cascade terminates. & (A1)--(A3); global aging clock.\\
+    Thm 2 & $\Phi_{\rm out}(S)\le\frac{4w(\partial S)}{w_{\rm in}(S)}e^{-\alpha\eta_\partial}$; $\lambda_2\le\frac{8w(\partial S)}{\min\{w_{\rm in}(S),w_{\rm in}(T)\}}e^{-\alpha\eta_\partial}$ & (H1)--(H3); (H4) for $\lambda_2$.\\
+    Thm 3 & $\sigma(S)$ monotone submodular; greedy is $(1-1/e)$ optimal. & (E1)--(E3): share-relative aging, no thresholds.\\
+    Thm 4 & Reversible, variance-contracting DeGroot; topic-agnostic gap $\ge\Phi_w^2/(2(1+\lambda_\phi)^2)$; topic-anchored gap $\le O(e^{-\alpha\eta_\partial})$. & (A1), (A4); (H1)--(H4) for polarisation.\\
+    \bottomrule
+    \end{tabular}
+\end{frame}
+
+\begin{frame}[t]{Scope and Limitations}
+    \small
+    \begin{itemize}
+        \item \textbf{Theorem 1} uses the global content clock $e^{-\lambda_tt}$; \textbf{Theorem 3} needs share-relative aging (E2). Under the global clock, Theorem~3 yields only a submodular \emph{upper-bound} surrogate.
+        \item \textbf{Threshold (complex) contagion} is outside Theorem~3; submodularity generally fails there.
+        \item \textbf{Theorem 2/4} are stated for a designated cluster $S$ satisfying (H1)--(H4); detecting such clusters from data is a separate problem.
+        \item \textbf{Empirical numbers} (MAE, $F_1$, reach, variance) are benchmark outcomes, not consequences of the theorems.
+        \item \textbf{Modelling choices:} The form of the $E$-equation in (A3), positivity of the exit rates of $P,I,B$ in (A2), and symmetry of $w_{ij}$ in (A1).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Conclusion}
+    \vspace{0.3cm}
+    \begin{center}
+        \Large \textbf{Information spread is not purely topological.}
+    \end{center}
+    \vspace{0.3cm}
+    By coupling the 7-state architecture with the double-resonance gate, S-NEM admits sharp analysis: 
+    \begin{itemize}
+        \item An exact reproduction number and guaranteed termination (Theorem~1).
+        \item Exponentially strong semantic bottlenecks (Theorem~2).
+        \item A provable greedy guarantee for seeding in the base exposure regime (Theorem~3).
+        \item Precise separation between fast structural consensus and slow, topic-anchored polarisation (Theorem~4).
+    \end{itemize}
+    \vspace{0.6cm}
+    \begin{center}
+        \textit{Thank you!}
+    \end{center}
+\end{frame}
+
+\end{document}

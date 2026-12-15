@@ -1,0 +1,11 @@
+{
+  "extract": {
+    "train": 2505024,
+    "test": 701606
+  },
+  "network": {
+    "active_users": 77905,
+    "reply_edges": 1243738,
+    "chain_edges": 370207
+  }
+}

@@ -1,0 +1,18 @@
+# Core simulator, calibration, theory checks and tests need only the first four.
+numpy
+scipy
+pandas
+scikit-learn
+
+# Benchmarks (structure tasks, community detection)
+networkx
+
+# Persona embeddings (pipeline/, kaggle/ kernels), GPU recommended
+sentence-transformers
+torch
+transformers
+
+# Data download, sentiment weights, plots
+kagglehub
+vaderSentiment
+matplotlib

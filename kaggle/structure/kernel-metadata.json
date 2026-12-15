@@ -1,0 +1,15 @@
+{
+  "id": "arth99/snem-structure",
+  "title": "snem-structure",
+  "code_file": "snem_structure.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "arth99/snem-pipeline"
+  ]
+}

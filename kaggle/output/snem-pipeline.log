@@ -1,0 +1,256 @@
+[{"stream_name":"stdout","time":37.13406063,"data":"Building datasets from /kaggle/input/datasets/kaggle/reddit-comments-may-2015/database.sqlite\n"}
+,{"stream_name":"stdout","time":37.384333844,"data":"  Encoder device: cuda\n"}
+,{"stream_name":"stderr","time":37.899861021,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":43.104518895,"data":"\rLoading weights:   0%|          | 0/103 [00:00\u003c?, ?it/s]\rLoading weights: 100%|██████████| 103/103 [00:00\u003c00:00, 2826.20it/s]\n"}
+,{"stream_name":"stdout","time":46.818606699,"data":"[1/3] Extracting fandom comments and splitting by time...\n"}
+,{"stream_name":"stdout","time":6254.155585603,"data":"    extracted 250000 comments\n"}
+,{"stream_name":"stdout","time":8776.985227367,"data":"    extracted 500000 comments\n"}
+,{"stream_name":"stdout","time":13262.142679278,"data":"    extracted 750000 comments\n"}
+,{"stream_name":"stdout","time":15071.612222334,"data":"    extracted 1000000 comments\n"}
+,{"stream_name":"stdout","time":15791.863337023,"data":"    extracted 1250000 comments\n"}
+,{"stream_name":"stdout","time":17637.342705377,"data":"    extracted 1500000 comments\n"}
+,{"stream_name":"stdout","time":18188.80519537,"data":"    extracted 1750000 comments\n"}
+,{"stream_name":"stdout","time":18369.209779049,"data":"    extracted 2000000 comments\n"}
+,{"stream_name":"stdout","time":18631.446852108,"data":"    extracted 2250000 comments\n"}
+,{"stream_name":"stdout","time":18902.946101237,"data":"    extracted 2500000 comments\n"}
+,{"stream_name":"stdout","time":19145.001044143,"data":"    extracted 2750000 comments\n"}
+,{"stream_name":"stdout","time":20793.675537147,"data":"    extracted 3000000 comments\n"}
+,{"stream_name":"stdout","time":21849.546688472,"data":"    extracted 3250000 comments\n"}
+,{"stream_name":"stdout","time":22895.367881705,"data":"    extracted 3500000 comments\n"}
+,{"stream_name":"stdout","time":23428.226590566,"data":"    extracted 3750000 comments\n"}
+,{"stream_name":"stdout","time":23798.93314064,"data":"    extracted 4000000 comments\n"}
+,{"stream_name":"stdout","time":24859.254399648,"data":"    extracted 4250000 comments\n"}
+,{"stream_name":"stdout","time":25904.766265596,"data":"    extracted 4500000 comments\n"}
+,{"stream_name":"stdout","time":27003.64742538,"data":"    extracted 4750000 comments\n"}
+,{"stream_name":"stdout","time":27522.656684202,"data":"    extracted 5000000 comments\n"}
+,{"stream_name":"stdout","time":28130.104259919,"data":"    extracted 5181724 comments\n"}
+,{"stream_name":"stdout","time":28130.122889312,"data":"  Train: 3954662 comments, test: 1227062\n"}
+,{"stream_name":"stdout","time":28130.163744874,"data":"[2/3] Building reply and chain networks (train only)...\n"}
+,{"stream_name":"stdout","time":28140.534125798,"data":"  Active users (\u003e= 5 comments): 143422\n"}
+,{"stream_name":"stdout","time":28150.075447227,"data":"  Reply edges: 1688555 (137238 users); chain edges: 530577\n"}
+,{"stream_name":"stdout","time":28150.462107463,"data":"[3/3] Building Persona v2 embeddings (train only)...\n"}
+,{"stream_name":"stdout","time":28165.151147884,"data":"  Persona users: 20000; comments to encode: 1687119\n"}
+,{"stream_name":"stdout","time":28438.334130199,"data":"  Sentiment scored in 272s\n"}
+,{"stream_name":"stdout","time":28523.862290342,"data":"    encoded 100000/1687119 (86s)\n"}
+,{"stream_name":"stdout","time":28611.334438773,"data":"    encoded 200000/1687119 (173s)\n"}
+,{"stream_name":"stdout","time":28696.522666778,"data":"    encoded 300000/1687119 (258s)\n"}
+,{"stream_name":"stdout","time":28769.72314133,"data":"    encoded 400000/1687119 (331s)\n"}
+,{"stream_name":"stdout","time":28843.969237084,"data":"    encoded 500000/1687119 (406s)\n"}
+,{"stream_name":"stdout","time":28913.585285085,"data":"    encoded 600000/1687119 (475s)\n"}
+,{"stream_name":"stdout","time":28983.665363391,"data":"    encoded 700000/1687119 (545s)\n"}
+,{"stream_name":"stdout","time":29058.495548331,"data":"    encoded 800000/1687119 (620s)\n"}
+,{"stream_name":"stdout","time":29129.860160166,"data":"    encoded 900000/1687119 (692s)\n"}
+,{"stream_name":"stdout","time":29214.477471588,"data":"    encoded 1000000/1687119 (776s)\n"}
+,{"stream_name":"stdout","time":29291.410862498,"data":"    encoded 1100000/1687119 (853s)\n"}
+,{"stream_name":"stdout","time":29368.738805152,"data":"    encoded 1200000/1687119 (930s)\n"}
+,{"stream_name":"stdout","time":29438.795925141,"data":"    encoded 1300000/1687119 (1000s)\n"}
+,{"stream_name":"stdout","time":29512.882524694,"data":"    encoded 1400000/1687119 (1075s)\n"}
+,{"stream_name":"stdout","time":29586.934940075,"data":"    encoded 1500000/1687119 (1149s)\n"}
+,{"stream_name":"stdout","time":29665.095502057,"data":"    encoded 1600000/1687119 (1227s)\n"}
+,{"stream_name":"stdout","time":29740.694417914,"data":"    encoded 1687119/1687119 (1302s)\n"}
+,{"stream_name":"stdout","time":29753.630589362,"data":"  Saved personas for 20000 users\n"}
+,{"stream_name":"stdout","time":29753.669436061,"data":"{\n"}
+,{"stream_name":"stdout","time":29753.669464996,"data":"  \"extract\": {\n"}
+,{"stream_name":"stdout","time":29753.669471115,"data":"    \"train\": 3954662,\n"}
+,{"stream_name":"stdout","time":29753.669475487,"data":"    \"test\": 1227062\n"}
+,{"stream_name":"stdout","time":29753.66947974,"data":"  },\n"}
+,{"stream_name":"stdout","time":29753.669487964,"data":"  \"network\": {\n"}
+,{"stream_name":"stdout","time":29753.669502501,"data":"    \"active_users\": 143422,\n"}
+,{"stream_name":"stdout","time":29753.669507523,"data":"    \"reply_edges\": 1688555,\n"}
+,{"stream_name":"stdout","time":29753.669512434,"data":"    \"chain_edges\": 530577\n"}
+,{"stream_name":"stdout","time":29753.669517228,"data":"  },\n"}
+,{"stream_name":"stdout","time":29753.669521901,"data":"  \"embeddings\": {\n"}
+,{"stream_name":"stdout","time":29753.669526715,"data":"    \"users\": 20000,\n"}
+,{"stream_name":"stdout","time":29753.669530844,"data":"    \"comments_encoded\": 1687119\n"}
+,{"stream_name":"stdout","time":29753.669534953,"data":"  },\n"}
+,{"stream_name":"stdout","time":29753.669538835,"data":"  \"emotion_weight_used\": true,\n"}
+,{"stream_name":"stdout","time":29753.669543033,"data":"  \"seconds\": 29706.850069999695\n"}
+,{"stream_name":"stdout","time":29753.669547206,"data":"}\n"}
+,{"stream_name":"stdout","time":29753.669558377,"data":"\n"}
+,{"stream_name":"stdout","time":29753.669561624,"data":"$ /usr/bin/python3 /kaggle/working/repo/tests/test_snem_v3_core.py\n"}
+,{"stream_name":"stdout","time":29754.372116711,"data":"PASS  test_default_B_matches_reference_loop\n"}
+,{"stream_name":"stdout","time":29754.372150812,"data":"PASS  test_monte_carlo_reproducible_with_rng\n"}
+,{"stream_name":"stdout","time":29754.372156474,"data":"PASS  test_ode_conserves_mass_per_user\n"}
+,{"stream_name":"stdout","time":29754.372168255,"data":"PASS  test_set_meme_matches_fresh_model\n"}
+,{"stream_name":"stdout","time":29754.372171424,"data":"PASS  test_sources_orientation_exposes_the_replier\n"}
+,{"stream_name":"stdout","time":29754.372174284,"data":"PASS  test_sources_orientation_is_transpose\n"}
+,{"stream_name":"stdout","time":29754.372177154,"data":"6 passed\n"}
+,{"stream_name":"stdout","time":29754.431304736,"data":"[exit 0, 1s]\n"}
+,{"stream_name":"stdout","time":29754.431450561,"data":"\n"}
+,{"stream_name":"stdout","time":29754.431468177,"data":"$ /usr/bin/python3 /kaggle/working/repo/benchmarks/run_fair_cascade_benchmark.py --data-dir /kaggle/working/datasets --model-path sentence-transformers/all-MiniLM-L6-v2 --direction reply --output /kaggle/working/results/fair_cascade_results_reply.json\n"}
+,{"stream_name":"stdout","time":29824.968475683,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":29826.988034061,"data":"======================================================================\n"}
+,{"stream_name":"stdout","time":29826.988063817,"data":"FAIR CASCADE BENCHMARK\n"}
+,{"stream_name":"stdout","time":29826.988069431,"data":"======================================================================\n"}
+,{"stream_name":"stdout","time":29826.988073985,"data":"  Network: 137238 users; embeddings: 20000\n"}
+,{"stream_name":"stdout","time":29826.98807807,"data":"Extracted 43350 cascades with size \u003e= 5\n"}
+,{"stream_name":"stdout","time":29826.988351198,"data":"\n"}
+,{"stream_name":"stdout","time":29827.024761065,"data":"Loading weights:   0%|          | 0/103 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":29827.024777997,"data":"Loading weights: 100%|██████████| 103/103 [00:00\u003c00:00, 2858.46it/s]\n"}
+,{"stream_name":"stdout","time":30261.02742101,"data":"  Common graph (reply): 19996 users, 430460 edges\n"}
+,{"stream_name":"stdout","time":30261.027640125,"data":"  Usable cascades: 18546  -\u003e  150 evaluation, 100 calibration\n"}
+,{"stream_name":"stdout","time":30261.027651031,"data":"  Calibrating IC edge probability...\n"}
+,{"stream_name":"stdout","time":30261.027655973,"data":"    p=0.0005  calibration MAE=2.91\n"}
+,{"stream_name":"stdout","time":30261.027660384,"data":"    p=0.001   calibration MAE=2.88\n"}
+,{"stream_name":"stdout","time":30261.027665353,"data":"    p=0.002   calibration MAE=2.85\n"}
+,{"stream_name":"stdout","time":30261.027669756,"data":"    p=0.005   calibration MAE=2.81\n"}
+,{"stream_name":"stdout","time":30261.027674133,"data":"    p=0.01    calibration MAE=7.39\n"}
+,{"stream_name":"stdout","time":30261.027678405,"data":"    p=0.02    calibration MAE=120.59\n"}
+,{"stream_name":"stdout","time":30261.0276827,"data":"    p=0.05    calibration MAE=4236.49\n"}
+,{"stream_name":"stdout","time":30261.027687382,"data":"    p=0.1     calibration MAE=13533.54\n"}
+,{"stream_name":"stdout","time":30261.027691856,"data":"    p=0.2     calibration MAE=18037.96\n"}
+,{"stream_name":"stdout","time":30261.028433764,"data":"    -\u003e tuned p = 0.005\n"}
+,{"stream_name":"stdout","time":30261.028461259,"data":"  Encoding content vectors...\n"}
+,{"stream_name":"stdout","time":30261.028467322,"data":"  Seed only: MAE=2.49  F1=0.5792  (0.0s)\n"}
+,{"stream_name":"stdout","time":30261.028471864,"data":"  Seed + 1 hop: MAE=45.87  F1=0.0876  (0.0s)\n"}
+,{"stream_name":"stdout","time":30261.028476716,"data":"  IC (p=0.1, untuned): MAE=12340.72  F1=0.0530  (30.7s)\n"}
+,{"stream_name":"stdout","time":30261.028481664,"data":"  IC (p=0.005, tuned): MAE=2.33  F1=0.5792  (0.7s)\n"}
+,{"stream_name":"stdout","time":30261.0284858,"data":"  LT (threshold=0.15): MAE=14.21  F1=0.3821  (0.3s)\n"}
+,{"stream_name":"stdout","time":30261.028489921,"data":"  S-NEM v3 (fixed topic vector): MAE=2.46  F1=0.5792  (180.8s)\n"}
+,{"stream_name":"stdout","time":30261.028494005,"data":"  S-NEM v3 (root-comment vector): MAE=2.45  F1=0.5792  (191.4s)\n"}
+,{"stream_name":"stdout","time":30261.028498234,"data":"\n"}
+,{"stream_name":"stdout","time":30261.02850221,"data":"Results: /kaggle/working/results/fair_cascade_results_reply.json\n"}
+,{"stream_name":"stdout","time":30261.028521971,"data":"Report:  /kaggle/working/results/fair_cascade_results_reply.md\n"}
+,{"stream_name":"stdout","time":30261.028524725,"data":"Runtime: 7.2 min\n"}
+,{"stream_name":"stdout","time":30264.396313997,"data":"[exit 0, 510s]\n"}
+,{"stream_name":"stdout","time":30264.396366869,"data":"# Fair Cascade Benchmark\n"}
+,{"stream_name":"stdout","time":30264.396373674,"data":"\n"}
+,{"stream_name":"stdout","time":30264.396377951,"data":"**Generated:** 2026-11-13T15:45:11.896857  \n"}
+,{"stream_name":"stdout","time":30264.396381789,"data":"**Direction:** reply  \n"}
+,{"stream_name":"stdout","time":30264.396385366,"data":"**Graph (shared by all models):** 19996 users, 430460 edges  \n"}
+,{"stream_name":"stdout","time":30264.396389238,"data":"**Cascades:** 150 evaluation, 100 calibration (disjoint), out of 18546 usable  \n"}
+,{"stream_name":"stdout","time":30264.396393464,"data":"**Actual size (participants in graph):** mean 3.49, median 3.0; on average 56.3% of a cascade's participants are in the graph  \n"}
+,{"stream_name":"stdout","time":30264.396398162,"data":"**Simulations per cascade:** 30; seed 42; intervals are bootstrap 95% over cascades (2000 resamples)\n"}
+,{"stream_name":"stdout","time":30264.396402242,"data":"\n"}
+,{"stream_name":"stdout","time":30264.396406086,"data":"| Method | MAE | F1 | Precision | Recall | Mean pred. size | Size corr. |\n"}
+,{"stream_name":"stdout","time":30264.396424682,"data":"|---|---|---|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":30264.396429269,"data":"| Seed only | 2.49 [2.05, 2.98] | 0.579 [0.540, 0.621] | 1.000 [1.000, 1.000] | 0.462 [0.418, 0.512] | 1.00 | n/a |\n"}
+,{"stream_name":"stdout","time":30264.396433656,"data":"| Seed + 1 hop | 45.87 [36.89, 57.36] | 0.088 [0.077, 0.099] | 0.059 [0.047, 0.075] | 0.523 [0.475, 0.575] | 49.23 | 0.004 |\n"}
+,{"stream_name":"stdout","time":30264.396437859,"data":"| IC (p=0.1, untuned) | 12340.72 [11783.51, 12882.69] | 0.053 [0.026, 0.087] | 0.087 [0.047, 0.134] | 0.912 [0.878, 0.943] | 12344.19 | 0.012 |\n"}
+,{"stream_name":"stdout","time":30264.396441998,"data":"| IC (p=0.005, tuned) | 2.33 [1.88, 2.80] | 0.579 [0.540, 0.621] | 1.000 [1.000, 1.000] | 0.462 [0.418, 0.512] | 1.68 | -0.014 |\n"}
+,{"stream_name":"stdout","time":30264.396446132,"data":"| LT (threshold=0.15) | 14.21 [5.01, 29.90] | 0.382 [0.344, 0.423] | 0.549 [0.488, 0.611] | 0.471 [0.424, 0.522] | 14.57 | -0.039 |\n"}
+,{"stream_name":"stdout","time":30264.396450376,"data":"| S-NEM v3 (fixed topic vector) | 2.46 [2.02, 2.95] | 0.579 [0.540, 0.621] | 1.000 [1.000, 1.000] | 0.462 [0.418, 0.512] | 1.05 | -0.024 |\n"}
+,{"stream_name":"stdout","time":30264.396454642,"data":"| S-NEM v3 (root-comment vector) | 2.45 [2.01, 2.94] | 0.579 [0.540, 0.621] | 1.000 [1.000, 1.000] | 0.462 [0.418, 0.512] | 1.10 | 0.003 |\n"}
+,{"stream_name":"stdout","time":30264.396459245,"data":"\n"}
+,{"stream_name":"stdout","time":30264.396462931,"data":"## Difference to \"Seed only\" (paired bootstrap)\n"}
+,{"stream_name":"stdout","time":30264.396467197,"data":"\n"}
+,{"stream_name":"stdout","time":30264.396470861,"data":"A method beats the trivial baseline only if the F1 interval is entirely above 0 (or the MAE interval entirely below 0).\n"}
+,{"stream_name":"stdout","time":30264.396474984,"data":"\n"}
+,{"stream_name":"stdout","time":30264.396478686,"data":"| Method | F1 difference | MAE difference |\n"}
+,{"stream_name":"stdout","time":30264.396483029,"data":"|---|---|---|\n"}
+,{"stream_name":"stdout","time":30264.396487992,"data":"| Seed + 1 hop | -0.492 [-0.535, -0.452] | 43.38 [34.47, 54.82] |\n"}
+,{"stream_name":"stdout","time":30264.396492219,"data":"| IC (p=0.1, untuned) | -0.526 [-0.575, -0.478] | 12338.23 [11780.68, 12880.10] |\n"}
+,{"stream_name":"stdout","time":30264.396507267,"data":"| IC (p=0.005, tuned) | 0.000 [0.000, 0.000] | -0.16 [-0.33, 0.04] |\n"}
+,{"stream_name":"stdout","time":30264.396511717,"data":"| LT (threshold=0.15) | -0.197 [-0.239, -0.160] | 11.72 [2.55, 27.58] |\n"}
+,{"stream_name":"stdout","time":30264.396517068,"data":"| S-NEM v3 (fixed topic vector) | 0.000 [0.000, 0.000] | -0.03 [-0.06, 0.00] |\n"}
+,{"stream_name":"stdout","time":30264.396521061,"data":"| S-NEM v3 (root-comment vector) | 0.000 [0.000, 0.000] | -0.04 [-0.09, 0.01] |\n"}
+,{"stream_name":"stdout","time":30264.396526822,"data":"\n"}
+,{"stream_name":"stdout","time":30264.396531163,"data":"## IC calibration (calibration cascades only)\n"}
+,{"stream_name":"stdout","time":30264.396535083,"data":"\n"}
+,{"stream_name":"stdout","time":30264.396538683,"data":"| p | MAE |\n"}
+,{"stream_name":"stdout","time":30264.396542661,"data":"|---|---|\n"}
+,{"stream_name":"stdout","time":30264.396546295,"data":"| 0.0005 | 2.91 |\n"}
+,{"stream_name":"stdout","time":30264.396550316,"data":"| 0.001 | 2.88 |\n"}
+,{"stream_name":"stdout","time":30264.396554452,"data":"| 0.002 | 2.85 |\n"}
+,{"stream_name":"stdout","time":30264.396558477,"data":"| 0.005 | 2.81 |\n"}
+,{"stream_name":"stdout","time":30264.396562809,"data":"| 0.01 | 7.39 |\n"}
+,{"stream_name":"stdout","time":30264.39656626,"data":"| 0.02 | 120.59 |\n"}
+,{"stream_name":"stdout","time":30264.396569284,"data":"| 0.05 | 4236.49 |\n"}
+,{"stream_name":"stdout","time":30264.3965729,"data":"| 0.1 | 13533.54 |\n"}
+,{"stream_name":"stdout","time":30264.396576226,"data":"| 0.2 | 18037.96 |\n"}
+,{"stream_name":"stdout","time":30264.39657982,"data":"\n"}
+,{"stream_name":"stdout","time":30264.396583359,"data":"Tuned p = 0.005\n"}
+,{"stream_name":"stdout","time":30264.396586868,"data":"\n"}
+,{"stream_name":"stdout","time":30264.396590653,"data":"\n"}
+,{"stream_name":"stdout","time":30264.396594411,"data":"$ /usr/bin/python3 /kaggle/working/repo/benchmarks/run_fair_cascade_benchmark.py --data-dir /kaggle/working/datasets --model-path sentence-transformers/all-MiniLM-L6-v2 --direction legacy --output /kaggle/working/results/fair_cascade_results_legacy.json\n"}
+,{"stream_name":"stdout","time":30332.705682361,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":30334.72257552,"data":"======================================================================\n"}
+,{"stream_name":"stdout","time":30334.722708807,"data":"FAIR CASCADE BENCHMARK\n"}
+,{"stream_name":"stdout","time":30334.72272365,"data":"======================================================================\n"}
+,{"stream_name":"stdout","time":30334.722728858,"data":"  Network: 137238 users; embeddings: 20000\n"}
+,{"stream_name":"stdout","time":30334.722733626,"data":"Extracted 43350 cascades with size \u003e= 5\n"}
+,{"stream_name":"stdout","time":30334.722738787,"data":"\n"}
+,{"stream_name":"stdout","time":30334.760751547,"data":"Loading weights:   0%|          | 0/103 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":30334.760791872,"data":"Loading weights: 100%|██████████| 103/103 [00:00\u003c00:00, 2724.40it/s]\n"}
+,{"stream_name":"stdout","time":30764.936808044,"data":"  Common graph (legacy): 19996 users, 430460 edges\n"}
+,{"stream_name":"stdout","time":30764.936868435,"data":"  Usable cascades: 18546  -\u003e  150 evaluation, 100 calibration\n"}
+,{"stream_name":"stdout","time":30764.936892828,"data":"  Calibrating IC edge probability...\n"}
+,{"stream_name":"stdout","time":30764.936897772,"data":"    p=0.0005  calibration MAE=2.91\n"}
+,{"stream_name":"stdout","time":30764.936913243,"data":"    p=0.001   calibration MAE=2.90\n"}
+,{"stream_name":"stdout","time":30764.937133189,"data":"    p=0.002   calibration MAE=2.88\n"}
+,{"stream_name":"stdout","time":30764.937152644,"data":"    p=0.005   calibration MAE=2.94\n"}
+,{"stream_name":"stdout","time":30764.937156988,"data":"    p=0.01    calibration MAE=7.19\n"}
+,{"stream_name":"stdout","time":30764.937561106,"data":"    p=0.02    calibration MAE=101.68\n"}
+,{"stream_name":"stdout","time":30764.937576157,"data":"    p=0.05    calibration MAE=3772.58\n"}
+,{"stream_name":"stdout","time":30764.93757971,"data":"    p=0.1     calibration MAE=12734.32\n"}
+,{"stream_name":"stdout","time":30764.937582887,"data":"    p=0.2     calibration MAE=17845.10\n"}
+,{"stream_name":"stdout","time":30764.937586264,"data":"    -\u003e tuned p = 0.002\n"}
+,{"stream_name":"stdout","time":30764.937589549,"data":"  Encoding content vectors...\n"}
+,{"stream_name":"stdout","time":30764.937592964,"data":"  Seed only: MAE=2.49  F1=0.5792  (0.0s)\n"}
+,{"stream_name":"stdout","time":30764.937596077,"data":"  Seed + 1 hop: MAE=35.91  F1=0.0993  (0.0s)\n"}
+,{"stream_name":"stdout","time":30764.937599098,"data":"  IC (p=0.1, untuned): MAE=11641.85  F1=0.0779  (29.2s)\n"}
+,{"stream_name":"stdout","time":30764.937602234,"data":"  IC (p=0.002, tuned): MAE=2.42  F1=0.5792  (0.6s)\n"}
+,{"stream_name":"stdout","time":30764.937605219,"data":"  LT (threshold=0.15): MAE=10.99  F1=0.4031  (0.3s)\n"}
+,{"stream_name":"stdout","time":30764.937608505,"data":"  S-NEM v3 (fixed topic vector): MAE=2.49  F1=0.5792  (180.3s)\n"}
+,{"stream_name":"stdout","time":30764.93761152,"data":"  S-NEM v3 (root-comment vector): MAE=2.47  F1=0.5792  (190.5s)\n"}
+,{"stream_name":"stdout","time":30764.93761481,"data":"\n"}
+,{"stream_name":"stdout","time":30764.937617799,"data":"Results: /kaggle/working/results/fair_cascade_results_legacy.json\n"}
+,{"stream_name":"stdout","time":30764.93762101,"data":"Report:  /kaggle/working/results/fair_cascade_results_legacy.md\n"}
+,{"stream_name":"stdout","time":30764.937624051,"data":"Runtime: 7.1 min\n"}
+,{"stream_name":"stdout","time":30766.290181663,"data":"[exit 0, 502s]\n"}
+,{"stream_name":"stdout","time":30766.290645987,"data":"# Fair Cascade Benchmark\n"}
+,{"stream_name":"stdout","time":30766.290667077,"data":"\n"}
+,{"stream_name":"stdout","time":30766.290671549,"data":"**Generated:** 2026-11-13T15:53:35.795133  \n"}
+,{"stream_name":"stdout","time":30766.290675724,"data":"**Direction:** legacy  \n"}
+,{"stream_name":"stdout","time":30766.290679742,"data":"**Graph (shared by all models):** 19996 users, 430460 edges  \n"}
+,{"stream_name":"stdout","time":30766.290683799,"data":"**Cascades:** 150 evaluation, 100 calibration (disjoint), out of 18546 usable  \n"}
+,{"stream_name":"stdout","time":30766.29068739,"data":"**Actual size (participants in graph):** mean 3.49, median 3.0; on average 56.3% of a cascade's participants are in the graph  \n"}
+,{"stream_name":"stdout","time":30766.290691,"data":"**Simulations per cascade:** 30; seed 42; intervals are bootstrap 95% over cascades (2000 resamples)\n"}
+,{"stream_name":"stdout","time":30766.290694496,"data":"\n"}
+,{"stream_name":"stdout","time":30766.290697577,"data":"| Method | MAE | F1 | Precision | Recall | Mean pred. size | Size corr. |\n"}
+,{"stream_name":"stdout","time":30766.290701479,"data":"|---|---|---|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":30766.29070515,"data":"| Seed only | 2.49 [2.05, 2.98] | 0.579 [0.540, 0.621] | 1.000 [1.000, 1.000] | 0.462 [0.418, 0.512] | 1.00 | n/a |\n"}
+,{"stream_name":"stdout","time":30766.290709058,"data":"| Seed + 1 hop | 35.91 [29.69, 42.87] | 0.099 [0.086, 0.113] | 0.072 [0.058, 0.088] | 0.497 [0.453, 0.548] | 39.05 | -0.037 |\n"}
+,{"stream_name":"stdout","time":30766.290723777,"data":"| IC (p=0.1, untuned) | 11641.85 [11060.23, 12204.99] | 0.078 [0.045, 0.115] | 0.130 [0.080, 0.187] | 0.874 [0.833, 0.912] | 11645.26 | -0.078 |\n"}
+,{"stream_name":"stdout","time":30766.29072804,"data":"| IC (p=0.002, tuned) | 2.42 [1.98, 2.91] | 0.579 [0.540, 0.621] | 1.000 [1.000, 1.000] | 0.462 [0.418, 0.512] | 1.13 | -0.054 |\n"}
+,{"stream_name":"stdout","time":30766.290731354,"data":"| LT (threshold=0.15) | 10.99 [4.30, 20.81] | 0.403 [0.363, 0.444] | 0.618 [0.554, 0.680] | 0.467 [0.421, 0.518] | 10.93 | -0.019 |\n"}
+,{"stream_name":"stdout","time":30766.290741242,"data":"| S-NEM v3 (fixed topic vector) | 2.49 [2.05, 2.98] | 0.579 [0.540, 0.621] | 1.000 [1.000, 1.000] | 0.462 [0.418, 0.512] | 1.02 | -0.036 |\n"}
+,{"stream_name":"stdout","time":30766.290744721,"data":"| S-NEM v3 (root-comment vector) | 2.47 [2.03, 2.94] | 0.579 [0.540, 0.621] | 1.000 [1.000, 1.000] | 0.462 [0.418, 0.512] | 1.04 | 0.006 |\n"}
+,{"stream_name":"stdout","time":30766.290748464,"data":"\n"}
+,{"stream_name":"stdout","time":30766.290752334,"data":"## Difference to \"Seed only\" (paired bootstrap)\n"}
+,{"stream_name":"stdout","time":30766.290756036,"data":"\n"}
+,{"stream_name":"stdout","time":30766.290759076,"data":"A method beats the trivial baseline only if the F1 interval is entirely above 0 (or the MAE interval entirely below 0).\n"}
+,{"stream_name":"stdout","time":30766.290762603,"data":"\n"}
+,{"stream_name":"stdout","time":30766.29076617,"data":"| Method | F1 difference | MAE difference |\n"}
+,{"stream_name":"stdout","time":30766.290769554,"data":"|---|---|---|\n"}
+,{"stream_name":"stdout","time":30766.290772696,"data":"| Seed + 1 hop | -0.480 [-0.525, -0.439] | 33.42 [27.21, 40.49] |\n"}
+,{"stream_name":"stdout","time":30766.290776391,"data":"| IC (p=0.1, untuned) | -0.501 [-0.552, -0.451] | 11639.36 [11057.44, 12202.53] |\n"}
+,{"stream_name":"stdout","time":30766.290779875,"data":"| IC (p=0.002, tuned) | 0.000 [0.000, 0.000] | -0.07 [-0.11, -0.03] |\n"}
+,{"stream_name":"stdout","time":30766.290783726,"data":"| LT (threshold=0.15) | -0.176 [-0.218, -0.140] | 8.50 [1.80, 18.27] |\n"}
+,{"stream_name":"stdout","time":30766.290788151,"data":"| S-NEM v3 (fixed topic vector) | 0.000 [0.000, 0.000] | -0.00 [-0.01, 0.01] |\n"}
+,{"stream_name":"stdout","time":30766.290791939,"data":"| S-NEM v3 (root-comment vector) | 0.000 [0.000, 0.000] | -0.03 [-0.06, -0.01] |\n"}
+,{"stream_name":"stdout","time":30766.290795364,"data":"\n"}
+,{"stream_name":"stdout","time":30766.290798634,"data":"## IC calibration (calibration cascades only)\n"}
+,{"stream_name":"stdout","time":30766.290802186,"data":"\n"}
+,{"stream_name":"stdout","time":30766.290805687,"data":"| p | MAE |\n"}
+,{"stream_name":"stdout","time":30766.29080912,"data":"|---|---|\n"}
+,{"stream_name":"stdout","time":30766.290812381,"data":"| 0.0005 | 2.91 |\n"}
+,{"stream_name":"stdout","time":30766.290815754,"data":"| 0.001 | 2.90 |\n"}
+,{"stream_name":"stdout","time":30766.290818979,"data":"| 0.002 | 2.88 |\n"}
+,{"stream_name":"stdout","time":30766.290822269,"data":"| 0.005 | 2.94 |\n"}
+,{"stream_name":"stdout","time":30766.290827919,"data":"| 0.01 | 7.19 |\n"}
+,{"stream_name":"stdout","time":30766.29083141,"data":"| 0.02 | 101.68 |\n"}
+,{"stream_name":"stdout","time":30766.290834559,"data":"| 0.05 | 3772.58 |\n"}
+,{"stream_name":"stdout","time":30766.29083787,"data":"| 0.1 | 12734.32 |\n"}
+,{"stream_name":"stdout","time":30766.290841106,"data":"| 0.2 | 17845.10 |\n"}
+,{"stream_name":"stdout","time":30766.290844426,"data":"\n"}
+,{"stream_name":"stdout","time":30766.290847389,"data":"Tuned p = 0.002\n"}
+,{"stream_name":"stdout","time":30766.290850856,"data":"\n"}
+,{"stream_name":"stdout","time":30766.291225922,"data":"STEP EXIT CODES: {'core_tests': 0, 'fair_reply': 0, 'fair_legacy': 0}\n"}
+,{"stream_name":"stderr","time":30770.064558443,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":30770.064588106,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":30770.280552352,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":30770.280589801,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":30771.010859542,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":30771.867086575,"data":"[NbConvertApp] Writing 325108 bytes to __results__.html\n"}
+]

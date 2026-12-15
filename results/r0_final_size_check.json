@@ -1,0 +1,27 @@
+{
+  "config": {
+    "beta_0": 0.0,
+    "beta_feed": 0.04,
+    "alpha": 5.0,
+    "theta": 0.4,
+    "community_weight": 0.3,
+    "audience_power": 1.0,
+    "influence_power": 0.0,
+    "community_rate_power": 1.0,
+    "sub_persona": 0,
+    "lambda_t": 0.0
+  },
+  "cascades": 200,
+  "n_sims": 400,
+  "horizon_steps": 150,
+  "R0_mean": 0.585977628991873,
+  "R0_min": 0.45406543057109494,
+  "R0_max": 0.6997170938202243,
+  "share_supercritical_at_t0": 0.0,
+  "size_at_horizon_mean": 2.4468625000000004,
+  "size_at_4x_horizon_mean": 2.4646500000000002,
+  "difference_mean": 0.01778749999999999,
+  "difference_standard_error": 0.018476016358207465,
+  "size_closed_form_mean": 2.5124270797069994,
+  "closed_form_minus_simulated_mean": 0.04777707970699944
+}

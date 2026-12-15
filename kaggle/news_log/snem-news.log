@@ -1,0 +1,36 @@
+[{"stream_name":"stdout","time":58.83216855,"data":"[    58s]     extracted 250000 comments\n"}
+,{"stream_name":"stdout","time":119.478553044,"data":"[   118s]     extracted 500000 comments\n"}
+,{"stream_name":"stdout","time":187.762736186,"data":"[   187s]     extracted 750000 comments\n"}
+,{"stream_name":"stdout","time":247.315705588,"data":"[   246s]     extracted 1000000 comments\n"}
+,{"stream_name":"stdout","time":304.372109613,"data":"[   303s]     extracted 1250000 comments\n"}
+,{"stream_name":"stdout","time":374.814643169,"data":"[   374s]     extracted 1500000 comments\n"}
+,{"stream_name":"stdout","time":444.105032372,"data":"[   443s]     extracted 1750000 comments\n"}
+,{"stream_name":"stdout","time":513.023105822,"data":"[   512s]     extracted 2000000 comments\n"}
+,{"stream_name":"stdout","time":585.643079032,"data":"[   585s]     extracted 2250000 comments\n"}
+,{"stream_name":"stdout","time":652.812652201,"data":"[   652s]     extracted 2500000 comments\n"}
+,{"stream_name":"stdout","time":723.90469528,"data":"[   723s]     extracted 2750000 comments\n"}
+,{"stream_name":"stdout","time":791.16699997,"data":"[   790s]     extracted 3000000 comments\n"}
+,{"stream_name":"stdout","time":857.228634501,"data":"[   856s]     extracted 3206630 comments\n"}
+,{"stream_name":"stdout","time":857.262197878,"data":"[   856s]   Train: 2505024 comments, test: 701606\n"}
+,{"stream_name":"stdout","time":868.516492444,"data":"[   868s]   Active users (\u003e= 5 comments): 77905\n"}
+,{"stream_name":"stdout","time":878.580650241,"data":"[   878s]   Reply edges: 1243738 (76434 users); chain edges: 370207\n"}
+,{"stream_name":"stdout","time":878.943357042,"data":"[   878s] {\n"}
+,{"stream_name":"stdout","time":878.943391614,"data":"  \"extract\": {\n"}
+,{"stream_name":"stdout","time":878.94339917,"data":"    \"train\": 2505024,\n"}
+,{"stream_name":"stdout","time":878.943435666,"data":"    \"test\": 701606\n"}
+,{"stream_name":"stdout","time":878.943441822,"data":"  },\n"}
+,{"stream_name":"stdout","time":878.943446642,"data":"  \"network\": {\n"}
+,{"stream_name":"stdout","time":878.943451453,"data":"    \"active_users\": 77905,\n"}
+,{"stream_name":"stdout","time":878.94345632,"data":"    \"reply_edges\": 1243738,\n"}
+,{"stream_name":"stdout","time":878.943461314,"data":"    \"chain_edges\": 370207\n"}
+,{"stream_name":"stdout","time":878.94346657,"data":"  }\n"}
+,{"stream_name":"stdout","time":878.943471248,"data":"}\n"}
+,{"stream_name":"stdout","time":878.943541763,"data":"[   878s] stage extract ok\n"}
+,{"stream_name":"stdout","time":878.944360704,"data":"STATUS {'extract': 'ok'}\n"}
+,{"stream_name":"stderr","time":882.921141131,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":882.921181526,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":883.44363444,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":883.443669725,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":885.946412167,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":887.428940799,"data":"[NbConvertApp] Writing 372475 bytes to __results__.html\n"}
+]

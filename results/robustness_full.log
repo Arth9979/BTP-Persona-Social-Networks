@@ -1,0 +1,12 @@
+Graph 19996 users; calibration pool 9206 (using 400), evaluation pool 9340 (using 2000)
+Part D: every evaluation cascade
+    fitted Logistic: + prior replies (all features): 801138 rows, ridge=0.001 (2s)
+  Seed only: pred_size=1.0000  abs_err=2.8939  log_loss=46.6461  auc=0.5000  ap=0.0006  recall_at_k=0.0053  (13s)
+  Constant size (calibration median): pred_size=3.0000  abs_err=2.1172  (13s)
+  IC (p=0.008, calibrated): pred_size=3.3787  abs_err=3.4203  log_loss=33.6631  auc=0.7520  ap=0.0300  recall_at_k=0.2056  (42s)
+  S-NEM v3 + feed exposure, calibrated: pred_size=2.4145  abs_err=2.1659  log_loss=21.9001  auc=0.9602  ap=0.0454  recall_at_k=0.3228  (677s)
+  S-NEM v3 + feed exposure, content resonance off (alpha=0): pred_size=2.3619  abs_err=2.1709  log_loss=22.0530  auc=0.9563  ap=0.0419  recall_at_k=0.3099  (722s)
+  Logistic: + prior replies (all features): pred_size=4.0057  abs_err=2.8136  log_loss=21.5483  auc=0.9617  ap=0.0507  recall_at_k=0.3349  (337s)
+  Content similarity only (ranking): auc=0.9027  ap=0.0243  recall_at_k=0.1946  (66s)
+  Subreddit activity only (ranking): auc=0.9563  ap=0.0419  recall_at_k=0.3098  (14s)
+Done in 31.8 min -> /kaggle/working/repo/results/robustness_full.json

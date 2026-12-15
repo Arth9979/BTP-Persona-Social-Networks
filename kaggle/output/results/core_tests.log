@@ -1,0 +1,7 @@
+PASS  test_default_B_matches_reference_loop
+PASS  test_monte_carlo_reproducible_with_rng
+PASS  test_ode_conserves_mass_per_user
+PASS  test_set_meme_matches_fresh_model
+PASS  test_sources_orientation_exposes_the_replier
+PASS  test_sources_orientation_is_transpose
+6 passed

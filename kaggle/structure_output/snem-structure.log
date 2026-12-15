@@ -1,0 +1,79 @@
+[{"stream_name":"stdout","time":36.688825926,"data":"  users with persona: 20000; train ties 330123, test ties 77981; subreddits 69\n"}
+,{"stream_name":"stdout","time":37.256987779,"data":"\n"}
+,{"stream_name":"stdout","time":37.257027214,"data":"== link_prediction ==\n"}
+,{"stream_name":"stdout","time":69.722059281,"data":"  [uniform] Common neighbours=0.786, Jaccard=0.787, Adamic-Adar=0.787, Preferential attachment=0.631, Persona cosine=0.859, Learned: topology features=0.779, Learned: topology + persona cosine=0.887; gain=+0.1074\n"}
+,{"stream_name":"stdout","time":99.236826818,"data":"  [degree] Common neighbours=0.756, Jaccard=0.767, Adamic-Adar=0.758, Preferential attachment=0.482, Persona cosine=0.838, Learned: topology features=0.815, Learned: topology + persona cosine=0.875; gain=+0.0606\n"}
+,{"stream_name":"stdout","time":129.269469115,"data":"  [community] Common neighbours=0.606, Jaccard=0.589, Adamic-Adar=0.606, Preferential attachment=0.614, Persona cosine=0.594, Learned: topology features=0.625, Learned: topology + persona cosine=0.632; gain=+0.0079\n"}
+,{"stream_name":"stdout","time":129.290792337,"data":"\n"}
+,{"stream_name":"stdout","time":129.290840413,"data":"== community_detection ==\n"}
+,{"stream_name":"stdout","time":178.39554043,"data":"  Louvain (reply graph): NMI=0.760, AMI=0.758, ARI=0.706, clusters=31\n"}
+,{"stream_name":"stdout","time":178.429067236,"data":"  Label propagation (reply graph): NMI=0.805, AMI=0.803, ARI=0.769, clusters=46\n"}
+,{"stream_name":"stdout","time":178.493152129,"data":"  K-means on personas (k=62): NMI=0.603, AMI=0.594, ARI=0.189, clusters=62\n"}
+,{"stream_name":"stdout","time":178.548461932,"data":"  K-means on PCA-64 personas (k=62): NMI=0.603, AMI=0.594, ARI=0.192, clusters=62\n"}
+,{"stream_name":"stdout","time":178.591076936,"data":"  K-means on personas (k=31, as Louvain): NMI=0.616, AMI=0.611, ARI=0.329, clusters=31\n"}
+,{"stream_name":"stdout","time":178.666060353,"data":"\n"}
+,{"stream_name":"stdout","time":178.666089881,"data":"== churn ==\n"}
+,{"stream_name":"stdout","time":194.977780259,"data":"  Low activity (comment count): AUC=0.624\n"}
+,{"stream_name":"stdout","time":194.977833351,"data":"  Recency (days since last comment): AUC=0.823\n"}
+,{"stream_name":"stdout","time":194.977838266,"data":"  Low degree (reply ties): AUC=0.644\n"}
+,{"stream_name":"stdout","time":194.977841577,"data":"  Semantic drift from community: AUC=0.616\n"}
+,{"stream_name":"stdout","time":194.977844678,"data":"  Learned: activity + recency + degree: AUC=0.835\n"}
+,{"stream_name":"stdout","time":194.977848282,"data":"  Learned: + semantic drift: AUC=0.836\n"}
+,{"stream_name":"stdout","time":194.977851499,"data":"  Gain from adding semantic drift: +0.0014 [-0.0006681148830223443, 0.0038627970649519863]\n"}
+,{"stream_name":"stdout","time":194.977854963,"data":"  Gain from adding semantic drift to degree only: +0.0141 [0.005380278149438822, 0.021439637058787903]\n"}
+,{"stream_name":"stdout","time":194.979087549,"data":"# Like-for-like structure tasks\n"}
+,{"stream_name":"stdout","time":194.979125834,"data":"\n"}
+,{"stream_name":"stdout","time":194.979132794,"data":"**Generated:** 2026-11-15T10:08:31.087876  \n"}
+,{"stream_name":"stdout","time":194.979137944,"data":"All methods are scored on the same users (those with a persona); features from 1-24 May, labels from 25-31 May 2015. Brackets are bootstrap 95% intervals.\n"}
+,{"stream_name":"stdout","time":194.97914336,"data":"\n"}
+,{"stream_name":"stdout","time":194.979148298,"data":"## Link prediction (AUC)\n"}
+,{"stream_name":"stdout","time":194.979152938,"data":"\n"}
+,{"stream_name":"stdout","time":194.979157558,"data":"20000 new ties; 65% of them have a common neighbour in training.\n"}
+,{"stream_name":"stdout","time":194.979172924,"data":"\n"}
+,{"stream_name":"stdout","time":194.979175565,"data":"| Method | uniform negatives | degree negatives | community negatives |\n"}
+,{"stream_name":"stdout","time":194.979178258,"data":"|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":194.979180652,"data":"| Common neighbours | 0.786 [0.782, 0.790] | 0.756 [0.752, 0.760] | 0.606 [0.601, 0.611] |\n"}
+,{"stream_name":"stdout","time":194.979183175,"data":"| Jaccard | 0.787 [0.784, 0.791] | 0.767 [0.763, 0.771] | 0.589 [0.584, 0.594] |\n"}
+,{"stream_name":"stdout","time":194.9791857,"data":"| Adamic-Adar | 0.787 [0.783, 0.790] | 0.758 [0.754, 0.763] | 0.606 [0.601, 0.612] |\n"}
+,{"stream_name":"stdout","time":194.97918824,"data":"| Preferential attachment | 0.631 [0.626, 0.636] | 0.482 [0.476, 0.487] | 0.614 [0.609, 0.619] |\n"}
+,{"stream_name":"stdout","time":194.979190671,"data":"| Persona cosine | 0.859 [0.855, 0.862] | 0.838 [0.835, 0.842] | 0.594 [0.588, 0.600] |\n"}
+,{"stream_name":"stdout","time":194.979193182,"data":"| Learned: topology features | 0.779 [0.775, 0.784] | 0.815 [0.810, 0.818] | 0.625 [0.619, 0.630] |\n"}
+,{"stream_name":"stdout","time":194.979195628,"data":"| Learned: topology + persona cosine | 0.887 [0.883, 0.890] | 0.875 [0.872, 0.879] | 0.632 [0.627, 0.638] |\n"}
+,{"stream_name":"stdout","time":194.979198257,"data":"| Gain from adding persona cosine | +0.1074 [+0.1033, +0.1111] | +0.0606 [+0.0577, +0.0642] | +0.0079 [+0.0060, +0.0100] |\n"}
+,{"stream_name":"stdout","time":194.9792008,"data":"\n"}
+,{"stream_name":"stdout","time":194.979203131,"data":"## Community detection\n"}
+,{"stream_name":"stdout","time":194.979205482,"data":"\n"}
+,{"stream_name":"stdout","time":194.97920767,"data":"20000 users, 62 primary subreddits; 17 users have no reply tie to another persona user and form their own graph community.\n"}
+,{"stream_name":"stdout","time":194.979210167,"data":"\n"}
+,{"stream_name":"stdout","time":194.979212403,"data":"| Method | NMI | Adjusted MI | Adjusted Rand | Clusters |\n"}
+,{"stream_name":"stdout","time":194.979214812,"data":"|---|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":194.979217308,"data":"| Louvain (reply graph) | 0.760 | 0.758 | 0.706 | 31 |\n"}
+,{"stream_name":"stdout","time":194.979219739,"data":"| Label propagation (reply graph) | 0.805 | 0.803 | 0.769 | 46 |\n"}
+,{"stream_name":"stdout","time":194.979222278,"data":"| K-means on personas (k=62) | 0.603 | 0.594 | 0.189 | 62 |\n"}
+,{"stream_name":"stdout","time":194.979224707,"data":"| K-means on PCA-64 personas (k=62) | 0.603 | 0.594 | 0.192 | 62 |\n"}
+,{"stream_name":"stdout","time":194.979227137,"data":"| K-means on personas (k=31, as Louvain) | 0.616 | 0.611 | 0.329 | 31 |\n"}
+,{"stream_name":"stdout","time":194.97922952,"data":"\n"}
+,{"stream_name":"stdout","time":194.979231743,"data":"## Churn (AUC)\n"}
+,{"stream_name":"stdout","time":194.979234032,"data":"\n"}
+,{"stream_name":"stdout","time":194.979236449,"data":"20000 users, churn rate 6.6%.\n"}
+,{"stream_name":"stdout","time":194.979238805,"data":"\n"}
+,{"stream_name":"stdout","time":194.97924119,"data":"| Method | AUC |\n"}
+,{"stream_name":"stdout","time":194.979243526,"data":"|---|---|\n"}
+,{"stream_name":"stdout","time":194.979245807,"data":"| Low activity (comment count) | 0.624 [0.610, 0.640] |\n"}
+,{"stream_name":"stdout","time":194.979248178,"data":"| Recency (days since last comment) | 0.823 [0.810, 0.836] |\n"}
+,{"stream_name":"stdout","time":194.979250572,"data":"| Low degree (reply ties) | 0.644 [0.629, 0.659] |\n"}
+,{"stream_name":"stdout","time":194.979252942,"data":"| Semantic drift from community | 0.616 [0.600, 0.632] |\n"}
+,{"stream_name":"stdout","time":194.979260375,"data":"| Learned: activity + recency + degree | 0.835 [0.821, 0.844] |\n"}
+,{"stream_name":"stdout","time":194.979262987,"data":"| Learned: + semantic drift | 0.836 [0.824, 0.848] |\n"}
+,{"stream_name":"stdout","time":194.979265436,"data":"| Gain from adding semantic drift | +0.0014 [-0.0007, +0.0039] |\n"}
+,{"stream_name":"stdout","time":194.979267876,"data":"| Gain from adding semantic drift to degree only | +0.0141 [+0.0054, +0.0214] |\n"}
+,{"stream_name":"stdout","time":194.979270324,"data":"\n"}
+,{"stream_name":"stdout","time":194.979272617,"data":"Runtime: 3.2 min\n"}
+,{"stream_name":"stdout","time":195.422717753,"data":"exit 0\n"}
+,{"stream_name":"stderr","time":198.231669039,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":198.231707037,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":198.655746863,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":198.655778243,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":199.651356773,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":201.114024368,"data":"[NbConvertApp] Writing 283298 bytes to __results__.html\n"}
+]

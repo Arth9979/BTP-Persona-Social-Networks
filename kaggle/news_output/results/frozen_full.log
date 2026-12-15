@@ -1,0 +1,12 @@
+Graph 19992 users; calibration pool 6718 (using 400), evaluation pool 6802 (using 2000)
+Part D: every evaluation cascade
+    fitted Logistic: + prior replies (all features): 801418 rows, ridge=0.001 (3s)
+  Seed only: pred_size=1.0000  abs_err=3.8234  log_loss=61.6285  auc=0.5000  ap=0.0007  recall_at_k=0.0046  (9s)
+  Constant size (calibration median): pred_size=3.0000  abs_err=2.6059  (9s)
+  IC (p=0.008, calibrated): pred_size=5.6125  abs_err=5.2149  log_loss=43.8041  auc=0.7748  ap=0.0327  recall_at_k=0.2238  (45s)
+  S-NEM v3 + feed exposure, calibrated: pred_size=2.3373  abs_err=2.8722  log_loss=28.8393  auc=0.9505  ap=0.0536  recall_at_k=0.3673  (773s)
+  S-NEM v3 + feed exposure, content resonance off (alpha=0): pred_size=2.2966  abs_err=2.8865  log_loss=29.0471  auc=0.9417  ap=0.0520  recall_at_k=0.3546  (636s)
+  Logistic: + prior replies (all features): pred_size=4.6401  abs_err=3.2134  log_loss=27.3965  auc=0.9516  ap=0.0581  recall_at_k=0.3843  (255s)
+  Content similarity only (ranking): auc=0.8607  ap=0.0239  recall_at_k=0.1838  (67s)
+  Subreddit activity only (ranking): auc=0.9417  ap=0.0520  recall_at_k=0.3548  (14s)
+Done in 30.6 min -> /kaggle/working/results/news_frozen_full.json

@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+venv_embeddings/
+env/
+ENV/
+
+# Data (large, rebuilt or downloaded; see datasets/README.md)
+datasets/*
+!datasets/README.md
+PushshiftDumps/
+*.sqlite
+*.db
+*.npz
+*.npy
+*.pt
+*.bin
+*.zip
+all-MiniLM-L6-v2/
+
+# Kaggle downloads and credentials: never commit
+kaggle.json
+*.kaggle*.json
+.kaggle/
+kaggle/*_output/repo/
+kaggle/**/bundle_*/
+
+# LaTeX build files (the sources and final PDFs are tracked)
+*.aux
+*.nav
+*.out
+*.snm
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+texput.log
+presentations/*.log
+paper/**/*.log
+presentations/*.bak*.tex
+
+# Process ids and scratch
+*.pid
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

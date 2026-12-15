@@ -1,0 +1,34 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+======================================================================
+FAIR CASCADE BENCHMARK
+======================================================================
+  Network: 137238 users; embeddings: 20000
+Extracted 43350 cascades with size >= 5
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 103/103 [00:00<00:00, 2858.46it/s]
+  Common graph (reply): 19996 users, 430460 edges
+  Usable cascades: 18546  ->  150 evaluation, 100 calibration
+  Calibrating IC edge probability...
+    p=0.0005  calibration MAE=2.91
+    p=0.001   calibration MAE=2.88
+    p=0.002   calibration MAE=2.85
+    p=0.005   calibration MAE=2.81
+    p=0.01    calibration MAE=7.39
+    p=0.02    calibration MAE=120.59
+    p=0.05    calibration MAE=4236.49
+    p=0.1     calibration MAE=13533.54
+    p=0.2     calibration MAE=18037.96
+    -> tuned p = 0.005
+  Encoding content vectors...
+  Seed only: MAE=2.49  F1=0.5792  (0.0s)
+  Seed + 1 hop: MAE=45.87  F1=0.0876  (0.0s)
+  IC (p=0.1, untuned): MAE=12340.72  F1=0.0530  (30.7s)
+  IC (p=0.005, tuned): MAE=2.33  F1=0.5792  (0.7s)
+  LT (threshold=0.15): MAE=14.21  F1=0.3821  (0.3s)
+  S-NEM v3 (fixed topic vector): MAE=2.46  F1=0.5792  (180.8s)
+  S-NEM v3 (root-comment vector): MAE=2.45  F1=0.5792  (191.4s)
+
+Results: /kaggle/working/results/fair_cascade_results_reply.json
+Report:  /kaggle/working/results/fair_cascade_results_reply.md
+Runtime: 7.2 min

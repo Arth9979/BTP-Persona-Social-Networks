@@ -1,0 +1,13 @@
+{
+  "id": "arth99/snem-personas",
+  "title": "snem-personas",
+  "code_file": "snem_personas.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": ["arth99/snem-pipeline"]
+}

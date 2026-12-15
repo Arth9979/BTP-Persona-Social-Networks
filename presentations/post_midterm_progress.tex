@@ -1,0 +1,654 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% ---------------------------------------------------
+% Theme (same as Midterm BTP.tex)
+% ---------------------------------------------------
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{bibliography item}[text]
+
+% ---------------------------------------------------
+% Packages
+% ---------------------------------------------------
+\usepackage{amsmath, amssymb, amsfonts, mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+
+% Custom colours
+\definecolor{primary}{RGB}{51, 102, 204}
+\setbeamercolor{structure}{fg=primary}
+
+% ---------------------------------------------------
+% Macros
+% ---------------------------------------------------
+\newcommand{\vect}[1]{\mathbf{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Rzero}{\mathcal{R}_0}
+\DeclareMathOperator{\diag}{diag}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+% ---------------------------------------------------
+% Title page
+% ---------------------------------------------------
+\title[S-NEM: Work Since the Midterm]{Semantic Network Epidemic Model (S-NEM)}
+\subtitle{Work Since the Midterm: Feed Exposure, Calibration,\\Evaluation, Replication and Theory}
+\author{Harsh Modi, Arth}
+\date{\today}
+
+\begin{document}
+
+% 1
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% 2
+\begin{frame}{Roadmap}
+    \begin{enumerate}
+        \item \textbf{Recap}: the idea and where the midterm stood.
+        \item \textbf{Data and evaluation protocol}: a larger, time-split benchmark with calibrated baselines.
+        \item \textbf{Model extension}: a community feed channel alongside the network channel.
+        \item \textbf{Hyperparameter calibration.}
+        \item \textbf{Experiments}: cascade benchmark, robustness, structure tasks, replication on a second topic set.
+        \item \textbf{Theory}: extensions of the midterm theorems and new results on cascade sizes.
+        \item \textbf{Conclusions and outlook.}
+    \end{enumerate}
+\end{frame}
+
+% ===================================================
+% RECAP
+% ===================================================
+\section{Recap}
+
+% 3
+\begin{frame}{Recap 1/2: The Idea}
+    \begin{itemize}
+        \item \textbf{Problem.} Classical diffusion models (independent cascade, linear threshold) treat every link and every piece of content alike.
+        \item \textbf{Idea.} People pass on content they care about. Users and content share one meaning space:
+        \begin{itemize}
+            \item each \textbf{user} has a \emph{persona}, an average of their past comments encoded by a sentence encoder;
+            \item each \textbf{piece of content} is encoded the same way;
+            \item their closeness, the \emph{resonance}, controls how easily content reaches and moves through that user.
+        \end{itemize}
+        \item \textbf{Model.} A compartmental epidemic model on the Reddit reply network, from susceptible through exposure, viewing, engagement and boosting to recovery, with resonance-dependent rates.
+    \end{itemize}
+\end{frame}
+
+% 4
+\begin{frame}{Recap 2/2: Where the Midterm Stood}
+    \begin{itemize}
+        \item \textbf{Theory}: an epidemic threshold, guaranteed termination, submodular seeding with a greedy guarantee, semantic bottlenecks and opinion dynamics.
+        \item \textbf{Numerics}: Monte Carlo convergence, close ODE--simulation agreement on sub-critical real subgraphs, parameter sensitivities.
+        \item \textbf{Benchmarks}: an eight-task suite showing a persona signal on cascades and sentiment, with graph methods stronger on link prediction and communities.
+    \end{itemize}
+    \vspace{0.3cm}
+    \begin{block}{Since the midterm}
+        We fitted the model to data, extended it with a second exposure channel, evaluated it under a stricter protocol, replicated it on a new topic set, and extended the theory to the model as implemented.
+    \end{block}
+\end{frame}
+
+% ===================================================
+% DATA AND PROTOCOL
+% ===================================================
+\section{Data and Protocol}
+
+% 5
+\begin{frame}{Data Pipeline}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \textbf{Pipeline} (Kaggle, Reddit comments of May 2015)
+            \begin{enumerate}
+                \item Extract the comments of the chosen subreddits.
+                \item Time split: \textbf{train} 1--24 May, \textbf{test} 25--31 May.
+                \item Reply network from training threads.
+                \item Personas: weighted MiniLM embeddings (384 dims) for the 20{,}000 most active users.
+                \item Bundle graph, personas, activity and test cascades.
+            \end{enumerate}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \textbf{Fandom benchmark}
+            \begin{itemize}
+                \item 19{,}996 users, 430{,}460 directed edges
+                \item 18{,}546 test cascades (threads $\geq 5$ comments)
+                \item Calibration: 25--27 May
+                \item Evaluation: 28--31 May (9{,}340 cascades; 2{,}000 in the main table)
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% 6
+\begin{frame}{Evaluation Protocol}
+    Building on the midterm suite, every comparison now uses the same inputs for every model.
+    \begin{itemize}
+        \item \textbf{Shared setting}: one training reply network and the same 20{,}000 persona users for all models.
+        \item \textbf{Task}: from the root author, root comment and subreddit, give every user a probability of joining the thread.
+        \item \textbf{Fitting}: all tunable models, baselines included, are calibrated on 400 cascades by per-user log-loss.
+        \item \textbf{Metrics}: MAE of size; AUC, average precision (AP) and recall@100 for \emph{who} joins; bootstrap 95\% intervals, paired over cascades.
+        \item \textbf{Baselines}: calibrated independent cascade (IC), constant size, activity-only and content-only rankings, S-NEM at its midterm settings.
+    \end{itemize}
+\end{frame}
+
+% ===================================================
+% MODEL EXTENSION
+% ===================================================
+\section{Feed Exposure}
+
+% 7
+\begin{frame}{Observation: Reddit Content Also Travels Through the Community Feed}
+    \begin{itemize}
+        \item About \textbf{10\%} of thread participants had replied to the root author before; about \textbf{99\%} were already active in the subreddit.
+        \item Reddit users meet most content in the subreddit feed, \emph{in addition to} through people they have interacted with.
+        \item So we keep the network channel and add a \textbf{feed channel}:
+    \end{itemize}
+    \[
+        \hat\Lambda_i(t) = e^{-\lambda_t t}\Bigl[\underbrace{\sum_j A_{ij}\beta_{ij}\bigl(I_j + \eta_B B_j\bigr)}_{\text{network (midterm)}}
+        + \underbrace{\beta_f\,\pi_i \sum_j \bigl(I_j + \eta_B B_j\bigr)}_{\text{feed (new)}}\Bigr],
+        \qquad
+        \pi_i = \frac{a_i\,\psi_i}{\sum_k a_k\,\psi_k}.
+    \]
+    \begin{itemize}
+        \item The feed share $\pi_i$ combines \textbf{resonance} $\psi_i$ (the core idea) with \textbf{audience} $a_i$ (activity in the subreddit).
+        \item $\beta_f = 0$ gives back the midterm model exactly. The transmission operator gains a rank-one term $\beta_f\,\vect\pi\,\one^\top$.
+    \end{itemize}
+\end{frame}
+
+% 8
+\begin{frame}{Community-Dependent Form}
+    For a thread in subreddit $s$ with root comment embedding $\vect r$:
+    \[
+        \vect m \propto (1 - c_w)\,\vect r + c_w\,\vect\mu_s,
+        \qquad
+        a_i = (n_{i,s} + 0.05)^{p_a},
+        \qquad
+        \beta_f^{(s)} = \beta_f\,\kappa_s^{\,q}.
+    \]
+    \begin{itemize}
+        \item \textbf{Content}: the root comment blended with the subreddit centroid $\vect\mu_s$.
+        \item \textbf{Audience}: a power of the user's past activity in $s$.
+        \item \textbf{Community rate} $\kappa_s$: from the mean thread size of $s$, using mean size $= 1/(1 - \Rzero)$ for a sub-critical cascade.
+        \item Everything uses only data from before the evaluation period.
+    \end{itemize}
+\end{frame}
+
+% ===================================================
+% CALIBRATION
+% ===================================================
+\section{Calibration}
+
+% 9
+\begin{frame}{Hyperparameter Calibration}
+    \begin{columns}[T]
+        \begin{column}{0.4\textwidth}
+            \begin{itemize}
+                \item \textbf{Objective}: per-user log-loss on 400 calibration cascades.
+                \item \textbf{Search}: coordinate descent over a grid, two passes; 30 Monte Carlo runs per cascade (60 for the final evaluation).
+                \item \textbf{IC} calibrated the same way: best $p = 0.008$.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.57\textwidth}
+            \footnotesize
+            \begin{tabular}{@{}lll@{}}
+                \toprule
+                \textbf{Parameter} & \textbf{Grid} & \textbf{Final} \\
+                \midrule
+                network rate $\beta_0$ & 0 -- 0.03 (6 values) & $\approx 0$ \\
+                feed rate $\beta_f$ & 0.02 -- 0.2 (8 values) & 0.04 \\
+                resonance steepness $\alpha$ & 2, 5, 10, 20, 40 & 5 \\
+                resonance threshold $\theta$ & 0.1 -- 0.7 & 0.4 \\
+                centroid weight $c_w$ & 0, 0.3, 0.6, 1 & 0.3 \\
+                audience power $p_a$ & 0 -- 1.5 (5 values) & 1 \\
+                influence power & 0, 0.5, 1 & 0 \\
+                community exponent $q$ & 0, 0.5, 1 & 1 \\
+                sub-personas & off, on & off \\
+                content aging $\lambda_t$ & 0 -- 0.2 (5 values) & 0 \\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% 10
+\begin{frame}{Calibration Runs and Sensitivity}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \footnotesize
+            \begin{tabular}{@{}lclcc@{}}
+                \toprule
+                \textbf{Run} & \textbf{Steps} & \textbf{Added} & \textbf{$\beta_f$} & \textbf{AUC} \\
+                \midrule
+                1 & 30 & core grid & 0.10 & 0.960 \\
+                2 & 30 & influence & 0.08 & 0.959 \\
+                3 & 30 & $q$, sub-personas & 0.08 & 0.959 \\
+                4 & 150 & aging $\lambda_t$ & 0.04 & 0.959 \\
+                \bottomrule
+            \end{tabular}
+            \vspace{0.2cm}
+            \begin{itemize}
+                \item Ranking quality is stable across runs.
+                \item Run 4 lets every cascade end naturally (150 steps), which gives the final $\beta_f = 0.04$. All cascades are sub-critical ($\Rzero$ 0.45--0.70).
+                \item \textbf{Most influential}: audience power and feed rate. $\theta$ and $c_w$ are nearly flat.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{tikzpicture}
+            \begin{axis}[
+                width=\textwidth, height=5.2cm,
+                xlabel={feed rate $\beta_f$}, ylabel={calibration log-loss},
+                ymin=20.5, ymax=27.5, xmin=0.01, xmax=0.21,
+                legend style={font=\scriptsize, at={(0.5,0.97)}, anchor=north},
+                tick label style={font=\scriptsize}, label style={font=\scriptsize}]
+                \addplot[mark=*, color=primary] coordinates {
+                    (0.02,24.70) (0.04,22.66) (0.06,21.54) (0.08,21.05)
+                    (0.10,21.24) (0.13,22.67) (0.16,26.48)};
+                \addlegendentry{30 steps}
+                \addplot[mark=square*, color=orange] coordinates {
+                    (0.02,24.23) (0.04,21.58) (0.06,21.72)};
+                \addlegendentry{150 steps (final)}
+            \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% 11
+\begin{frame}{What the Calibrated Model Uses on Reddit}
+    \begin{itemize}
+        \item \textbf{Active}: feed exposure, persona resonance ($\alpha = 5$, $\theta = 0.4$), audience weight, community rate, and the full compartmental dynamics.
+        \item \textbf{Near zero on this data}: the network rate $\beta_0$ (and degree-based influence and content aging) stay at or near zero, consistently across repeats and on the second topic set.
+        \item \textbf{Interpretation}: Reddit threads are feed-driven. The network channel stays in the model for platforms where content moves along follower ties, such as Twitter or Facebook shares.
+    \end{itemize}
+    \vspace{0.3cm}
+    \begin{block}{Final calibrated parameters}
+        $\beta_f = 0.04$, $p_a = 1$, $q = 1$, $c_w = 0.3$, $\alpha = 5$, $\theta = 0.4$; other rates at their midterm defaults.
+    \end{block}
+\end{frame}
+
+% ===================================================
+% EXPERIMENTS
+% ===================================================
+\section{Experiments}
+
+% 12
+\begin{frame}{Cascade Benchmark (2{,}000 Evaluation Cascades)}
+    \begin{center}
+    \footnotesize
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        \textbf{Method} & \textbf{MAE} & \textbf{AUC} & \textbf{Avg.\ prec.} & \textbf{Recall@100} \\
+        \midrule
+        Constant size (calibration median) & 2.10 & -- & -- & -- \\
+        IC, calibrated ($p = 0.008$) & 3.43 & 0.747 & 0.025 & 0.192 \\
+        S-NEM, midterm settings & 2.93 & 0.582 & 0.021 & 0.120 \\
+        S-NEM, calibrated, network only & 2.80 & 0.717 & 0.026 & 0.197 \\
+        \textbf{S-NEM + feed, calibrated} & \textbf{2.15} & \textbf{0.959} & \textbf{0.043} & \textbf{0.321} \\
+        \quad same, resonance off ($\alpha = 0$) & 2.13 & 0.955 & 0.038 & 0.307 \\
+        \midrule
+        Content similarity only & -- & 0.904 & 0.026 & 0.202 \\
+        Subreddit activity only & -- & 0.955 & 0.038 & 0.305 \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+    \vspace{0.1cm}
+    \footnotesize Mean actual size 3.84 participants, median 3.
+\end{frame}
+
+% 13
+\begin{frame}{Cascade Benchmark: Key Findings}
+    \begin{itemize}
+        \item \textbf{S-NEM clearly beats calibrated IC}, extending the midterm finding to a stricter protocol: AUC $+0.212$ $[0.201, 0.221]$, MAE $-1.28$ $[-1.49, -1.07]$, recall@100 $+0.129$.
+        \item \textbf{Resonance matters}: turning it off lowers AP by $0.0044$ $[0.0031, 0.0059]$ and recall@100 by $0.014$. Content alone already reaches AUC 0.904.
+        \item \textbf{Even network-only}, calibrated S-NEM has lower size error than IC (2.80 vs.\ 3.43).
+        \item \textbf{Calibration pays off}: AUC from 0.582 at the midterm settings to 0.959.
+        \item \textbf{Theory agrees with simulation}: the simulated size matches the branching-process value $1 + \beta_f\bar y_{\rm seed}/(1 - \Rzero)$ to within 2\%.
+    \end{itemize}
+\end{frame}
+
+% 14
+\begin{frame}{Robustness}
+    \textbf{All 9{,}340 evaluation cascades}
+    \begin{center}
+    \footnotesize
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        & \textbf{MAE} & \textbf{AUC} & \textbf{Avg.\ prec.} & \textbf{Recall@100} \\
+        \midrule
+        IC, calibrated & 3.42 & 0.752 & 0.030 & 0.206 \\
+        S-NEM + feed, calibrated & 2.17 & 0.960 & 0.045 & 0.323 \\
+        \quad resonance off & 2.17 & 0.956 & 0.042 & 0.310 \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item The full set confirms the sample: AUC $+0.208$ over IC, resonance gain AP $+0.0035$ $[0.0029, 0.0041]$.
+        \item \textbf{Three repeated calibrations} (new random cascade splits):
+        \begin{itemize}
+            \item the same structure every time: feed on, network rate near 0, no aging, audience and community exponents 1;
+            \item gain over IC stable (AUC $+0.186$ to $+0.204$);
+            \item resonance gain positive in every repeat (AP $+0.0019$ to $+0.0093$).
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+% 15
+\begin{frame}{Comparison With a Learned Baseline}
+    \begin{itemize}
+        \item \textbf{Baseline}: logistic regression on S-NEM's own inputs (activity, community rate, persona--content cosines, past replies).
+        \item \textbf{Comparable ranking}: AUC 0.962 vs.\ 0.960; AP 0.051 vs.\ 0.045. The regression has a larger size error (MAE 2.81 vs.\ 2.17).
+        \item \textbf{Why they agree} (Prop.\ S6): in the feed regime the ranking of S-NEM is that of the score $p_a \log(\text{activity}_i) + \log\psi_i$. The two models use the same signal, and the regression confirms that the inputs S-NEM selects are the right ones.
+        \item \textbf{Room for richer resonance}: a learned resonance (one weight per embedding dimension) raises AP by $0.013$ over no content, about three times the gain of the fixed cosine. This is a natural next step for personas.
+    \end{itemize}
+    \vspace{0.2cm}
+    \begin{block}{What the simulator adds}
+        A generative model with a threshold, a final-size law, a size distribution and seeding guarantees, none of which a regression provides.
+    \end{block}
+\end{frame}
+
+% 16
+\begin{frame}{Structure Tasks on the Same 20{,}000 Users}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \footnotesize
+            \begin{tabular}{@{}lrr@{}}
+                \toprule
+                \textbf{Link prediction (AUC)} & \textbf{Uniform} & \textbf{By degree} \\
+                \midrule
+                Adamic--Adar & 0.787 & 0.758 \\
+                Preferential attachment & 0.631 & 0.482 \\
+                Persona cosine & \textbf{0.859} & \textbf{0.838} \\
+                Learned, topology & 0.779 & 0.815 \\
+                Learned, topology + persona & \textbf{0.887} & \textbf{0.875} \\
+                \bottomrule
+            \end{tabular}
+            \vspace{0.2cm}
+
+            \begin{tabular}{@{}lr@{}}
+                \toprule
+                \textbf{Communities} & \textbf{Adj.\ MI} \\
+                \midrule
+                Label propagation (graph) & 0.803 \\
+                $K$-means on personas & 0.594--0.611 \\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+        \begin{column}{0.43\textwidth}
+            \begin{itemize}
+                \item \textbf{Link prediction}: with all methods on the same users, \textbf{personas are now the strongest single predictor} and add $+0.107$ AUC to topology.
+                \item \textbf{Communities}: the graph recovers subreddits best, as at the midterm. Personas still recover them well above chance.
+                \item \textbf{Churn}: recency is the dominant signal (AUC 0.823). Semantic drift adds a small gain over degree ($+0.014$), as at the midterm.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% 17
+\begin{frame}{Replication on News and Politics}
+    50 news and politics subreddits, same month, pipeline and protocol: 3.2M comments, 19{,}992 users, 13{,}520 cascades.
+    \begin{center}
+    \footnotesize
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        & \textbf{Fandom} & \textbf{News, frozen params} & \textbf{News, recalibrated} \\
+        \midrule
+        S-NEM + feed, AUC & 0.959 & 0.950 & 0.950 \\
+        IC, AUC & 0.747 & 0.768 & 0.768 \\
+        S-NEM + feed, avg.\ precision & 0.043 & 0.054 & 0.056 \\
+        S-NEM + feed, recall@100 & 0.321 & 0.371 & 0.375 \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item \textbf{Same picture on a different topic}: S-NEM beats IC by AUC $+0.182$ $[0.173, 0.191]$.
+        \item \textbf{Parameters transfer}: fandom parameters, applied unchanged, rank as well as a full recalibration.
+        \item \textbf{Resonance gain replicates}: AP $+0.0025$ $[0.0016, 0.0035]$ on all 6{,}802 cascades.
+    \end{itemize}
+\end{frame}
+
+% 17b
+\begin{frame}{Follower-Based Networks: Twitter (FakeNewsNet)}
+    Twitter users, their follow graph, and who shared each news article (PolitiFact: 3{,}428 users, 18k edges; BuzzFeed: 7{,}290 users, 211k edges). Same code and protocol; grids widened for larger cascades.
+    \begin{center}
+    \footnotesize
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        & \textbf{Reddit} & \textbf{PolitiFact} & \textbf{BuzzFeed} \\
+        \midrule
+        log-loss, no network term $\to$ with it & -- & 144.9 $\to$ \textbf{134.8} & 260.9 $\to$ \textbf{253.8} \\
+        S-NEM + feed, AUC & 0.959 & 0.701 & 0.82 \\
+        IC, AUC & 0.747 & 0.492 & -- \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item \textbf{On follower graphs a small network term improves the fit}: calibration log-loss falls by 7\% (PolitiFact) and 3\% (BuzzFeed) against the model without it.
+        \item A large network term makes predicted cascades explode, so the useful term is small and sits next to the feed.
+        \item The feed channel still gives the ranking: S-NEM + feed beats calibrated IC by AUC $+0.21$ on PolitiFact.
+        \item \textbf{Caveat}: no timestamps (random seed sharers) and 77 evaluation cascades on PolitiFact; the gain from $\beta_0$ is in log-loss, not in AUC.
+    \end{itemize}
+\end{frame}
+
+% ===================================================
+% THEORY
+% ===================================================
+\section{Theory}
+
+% 18
+\begin{frame}{Exact $\Rzero$ With Feed Exposure}
+    Extends the midterm's Theorem 1 to directed edges, the receiver gate and the feed channel. With $\bar y_i$ the expected infectious time of user $i$:
+    \begin{theorem}[Exact basic reproduction number]
+        \[
+            \Rzero = \rho(K), \qquad K = \widetilde B\,\bar Y + \beta_f\,\vect\pi\,\bar{\vect y}^\top .
+        \]
+        \begin{itemize}
+            \item[(i)] Feed only ($\beta_0 = 0$): $\Rzero = \beta_f\,\vect\pi^\top\bar{\vect y}$.
+            \item[(ii)] $\Rzero \geq \max\{\rho(\widetilde B\bar Y),\ \beta_f\,\vect\pi^\top\bar{\vect y}\}$: each channel alone gives a lower bound.
+            \item[(iii)] $\Rzero < 1$ iff $\rho(\widetilde B\bar Y) < 1$ and $\beta_f\,\bar{\vect y}^\top(I - \widetilde B\bar Y)^{-1}\vect\pi < 1$.
+        \end{itemize}
+    \end{theorem}
+    Verified numerically against the full next-generation matrix.
+\end{frame}
+
+% 19
+\begin{frame}{Termination and Expected Final Size}
+    \begin{theorem}[Termination]
+        Every cascade terminates. If $\Rzero < 1$, a weighted load decays exponentially from the start; with aging, growth is possible only before $t^\star = \lambda_t^{-1}\ln\Rzero$.
+    \end{theorem}
+    \begin{theorem}[Final size, sub-critical]
+        \[
+            \E[\text{final size}] \leq \one^\top(I - K)^{-1}\one_Q,
+            \qquad\text{feed only, one seed: }\
+            \E[\text{final size}] \leq 1 + \frac{\beta_f\,\bar y_s}{1 - \Rzero}.
+        \]
+    \end{theorem}
+    \textbf{Check} on 200 real cascades: mean $\Rzero = 0.59$; simulated size 2.45, bound 2.51 (within 2\%).
+\end{frame}
+
+% 20
+\begin{frame}{Seeding With Feed Exposure}
+    \begin{theorem}[Submodularity and greedy guarantee]
+        Without aging, with simple contagion and the same content for all seeds, the expected spread $\sigma(Q)$ remains monotone and submodular \textbf{with feed exposure}, so greedy seeding is $(1 - 1/e)$-optimal.
+    \end{theorem}
+    \begin{itemize}
+        \item Extends the midterm's live-edge proof: each user's feed pressure becomes one more arc.
+        \item \textbf{Feed-only case}: $\sigma(Q) \leq |Q| + \frac{\beta_f}{1 - \Rzero}\sum_{j \in Q}\bar y_j$, so the best seeds are the users with the largest resonance-weighted infectious time.
+        \item The midterm's bottleneck and opinion-dynamics results describe the network channel and carry over unchanged. Testing them needs data where content moves along ties.
+    \end{itemize}
+\end{frame}
+
+% 21
+\begin{frame}{New: Threshold Representation and Cascade-Size Law}
+    \begin{theorem}[S1: threshold representation]
+        With independent thresholds $Q_i \sim \mathrm{Exp}(1)$ and realised infectious times $W_j$, the final set is the smallest $C \supseteq$ seeds with $Q_i > \sum_{j \in C} T_{ij}W_j$ for all $i \notin C$, where $T = \widetilde B + \beta_f\,\vect\pi\,\one^\top$.
+    \end{theorem}
+    \begin{theorem}[S3: cascade-size law, feed only]
+        \[
+            \Prob(N = n) = \frac{1}{(n-1)!}\,\E\Bigl[a\,(a + b_{n-1})^{n-2}\,e^{-(a + b_{n-1})}\Bigr],
+            \qquad \E[N] = 1 + \frac{\beta_f\,\bar y_s}{1 - \Rzero},
+        \]
+        with $a = \beta_f W_s$ and $b_m = \beta_f\sum_{k \leq m} W_k$. With fixed infectious times it reduces to the Borel law.
+    \end{theorem}
+    \begin{itemize}
+        \item Also: exposure bounds for every $\Rzero$ (S2) and the take-off probability above threshold (S5).
+    \end{itemize}
+\end{frame}
+
+% 22
+\begin{frame}{The Predicted Size Distribution Matches Reddit}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{tikzpicture}
+            \begin{semilogyaxis}[
+                width=\textwidth, height=5.4cm,
+                xlabel={$n$ participants}, ylabel={$\Prob(N \geq n \mid N \geq 5)$},
+                legend style={font=\scriptsize, at={(0.97,0.97)}, anchor=north east},
+                tick label style={font=\scriptsize}, label style={font=\scriptsize}]
+                \addplot[mark=*, color=black] coordinates {
+                    (7,0.513) (10,0.252) (15,0.117) (20,0.067) (30,0.030) (50,0.0088)};
+                \addlegendentry{Observed}
+                \addplot[mark=square*, color=primary] coordinates {
+                    (7,0.625) (10,0.358) (15,0.172) (20,0.094) (30,0.035) (50,0.0071)};
+                \addlegendentry{S-NEM size law}
+            \end{semilogyaxis}
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{itemize}
+                \item 9{,}340 evaluation cascades. The model is at the calibrated parameters and was \textbf{never fitted to sizes}.
+                \item Within a factor of about 1.5 over a 60-fold range of probabilities.
+                \item The heavy tail comes from \textbf{persona-dependent infectious times}. A homogeneous (Borel) model at the same $\Rzero$ is 40 times too light at $n = 50$.
+                \item Evidence that heterogeneous, persona-dependent infectious times matter.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% 23
+\begin{frame}{Refinements of the Midterm Theory}
+    \begin{itemize}
+        \item \textbf{Epidemic threshold, sharper form.} With resonance gating both sender and receiver, the scaling factor is $\E[\psi^2]$, and an exact sandwich holds:
+        \[
+            \beta_c^{0}/\psi_{\max}^2 \;\leq\; \beta_c \;\leq\; \beta_c^{0}/\psi_{\min}^2 .
+        \]
+        \item \textbf{Herd immunity, exact in the feed regime}: spread stops once removed users carry a share $1 - 1/\Rzero$ of the feed mass.
+        \item \textbf{Mean-field ODE}: the midterm's close ODE--simulation agreement is confirmed in the sub-critical regime (2.06 vs.\ 2.01 at $\Rzero = 0.6$). Near and above the threshold, stochastic take-off matters, and Prop.\ S5 gives the take-off probability (0.25 predicted, 0.26 observed at $\Rzero = 1.5$).
+    \end{itemize}
+\end{frame}
+
+% ===================================================
+% CONCLUSIONS
+% ===================================================
+\section{Conclusions}
+
+% 25
+\begin{frame}{Conclusions: One Model, Meaning at the Centre}
+    \begin{center}
+    \begin{tikzpicture}[
+        box/.style={draw=primary, rounded corners, fill=primary!8, minimum height=1.2cm,
+                    text width=2.3cm, align=center, font=\scriptsize},
+        outbox/.style={draw=primary, rounded corners, fill=primary!20, minimum height=2.3cm,
+                    text width=2.3cm, align=center, font=\scriptsize},
+        arr/.style={->, thick, primary}]
+        \node[box] (p) at (0,0.9)  {\textbf{Persona}\\what a user cares about};
+        \node[box] (c) at (0,-0.9) {\textbf{Content}\\what a post says};
+        \node[box] (r) at (2.9,0)  {\textbf{Resonance $\psi$}\\how well they match};
+        \node[box] (f) at (5.8,0.9)  {\textbf{Feed channel}\\the community sees it};
+        \node[box] (n) at (5.8,-0.9) {\textbf{Network channel}\\contacts pass it on};
+        \node[box] (s) at (8.7,0)  {\textbf{Seven-state funnel}\\exposed $\to$ viewing $\to$ engaged $\to$ sharing};
+        \node[outbox] (o) at (11.6,0) {\textbf{What we get}\\who joins\\how big\\when it takes off\\whom to seed};
+        \draw[arr] (p) -- (r); \draw[arr] (c) -- (r);
+        \draw[arr] (r) -- (f); \draw[arr] (r) -- (n);
+        \draw[arr] (f) -- (s); \draw[arr] (n) -- (s);
+        \draw[arr] (s) -- (o);
+    \end{tikzpicture}
+    \end{center}
+    \vspace{0.2cm}
+    \begin{itemize}
+        \item \textbf{Meaning enters once}, through resonance, and then shapes who is reached, how long they stay active and how far content travels.
+        \item The midterm model is the special case with the feed switched off, so the new work \textbf{extends} it.
+        \item Fitted on a strict time split, with the same protocol for every model.
+    \end{itemize}
+\end{frame}
+
+% 26
+\begin{frame}{Semantics at Work: Where Persona Resonance Adds Signal}
+    \begin{center}
+    \small
+    \begin{tabular}{@{}p{3.3cm}p{8.8cm}@{}}
+        \toprule
+        \textbf{Task} & \textbf{What meaning contributes} \\
+        \midrule
+        Who joins a thread & A consistent gain in every repeated calibration; replicated on news and politics; a learned resonance triples it. Content alone already reaches AUC 0.904. \\[2pt]
+        Link prediction & Persona closeness is the \textbf{best single predictor} (AUC 0.859) and adds $+0.107$ AUC to the graph alone. \\[2pt]
+        Communities & Personas alone, with no graph, recover subreddits well above chance. \\[2pt]
+        Size of big threads & Persona-dependent activity produces the heavy tail seen on Reddit; a model without it is 40 times too low at 50 participants. \\[2pt]
+        News sharing on Twitter & Removing resonance multiplies the size error by about four (PolitiFact: 22 $\to$ 94). \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+    \vspace{0.2cm}
+    \begin{block}{Take-away}
+        Wherever we tested it, meaning carries real signal: it adds to structure and activity, or stands on its own well above chance.
+    \end{block}
+\end{frame}
+
+% 27
+\begin{frame}{What the Model Gives Us}
+    \begin{columns}[T]
+        \begin{column}{0.49\textwidth}
+            \begin{block}{Predict}
+                Who joins: AUC \textbf{0.95--0.96} against 0.75--0.77 for calibrated IC, on two topic sets. On Twitter news data: 0.70 against 0.49.
+            \end{block}
+            \begin{block}{Plan}
+                Greedy seeding with a $(1-1/e)\approx 63\%$ guarantee, also with feed exposure. In the fitted model the best seeds are the most resonant users.
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{block}{Explain}
+                Exact $\Rzero$, a final-size bound within 2\% of simulation, and a size law that reproduces Reddit's tail without being fitted to it.
+            \end{block}
+            \begin{block}{Transfer}
+                Parameters fitted on fandom work unchanged on news and politics. On follower graphs a small network term improves the fit.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% 28
+\begin{frame}{Conclusion and Outlook}
+    \begin{itemize}
+        \item \textbf{One semantic model} brings prediction, theory and planning together: persona meets content once, and everything else follows from the epidemic dynamics.
+        \item \textbf{Evidence}: stable across repeated calibrations, two topic sets and two platforms, under a time-split protocol that treats every model alike.
+        \item \textbf{Theory}: exact thresholds, final sizes and size laws, each checked against simulation or data.
+    \end{itemize}
+    \vspace{0.2cm}
+    \begin{block}{Finishing steps}
+        \begin{itemize}
+            \item Integrate the new theory and the replications into the paper.
+            \item Learned personas: the learned resonance already triples the content gain.
+            \item Test the network channel on retweet cascades with timestamps.
+        \end{itemize}
+    \end{block}
+    \vspace{0.3cm}
+    \begin{center}
+        \Large\textit{Thank You!}
+    \end{center}
+\end{frame}
+
+% 29
+\begin{frame}[plain]
+    \centering
+    \includegraphics[height=0.92\textheight]{workisdone.jpeg}
+\end{frame}
+
+\end{document}

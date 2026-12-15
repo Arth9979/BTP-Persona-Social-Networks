@@ -1,0 +1,15 @@
+{
+  "id": "arth99/snem-news-eval",
+  "title": "snem-news-eval",
+  "code_file": "snem_news_eval.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "competition_sources": [],
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "kernel_sources": [
+    "arth99/snem-news"
+  ]
+}
