@@ -211,5 +211,12 @@ Calibration selects: by log-loss 0.7|5|0.3; by AP and by AUC **theta 0.7, alpha 
 | current (0.4, 5, 0.3) | 21.043 | 0.9592 | 0.0437 | 0.322 | |
 | best by log-loss (0.7, 5, 0.3) | 21.031 | 0.9602 | 0.0458 | 0.331 | −0.012 [−0.05, 0.03] / +0.0010 [0.0008, 0.0012] / +0.0021 / +0.0092 |
 | **best by AP/AUC (0.7, 10, 0)** | 21.207 | **0.9616** | **0.0508** | **0.347** | +0.164 [0.07, 0.27] / **+0.0024 [0.0015, 0.0033]** / **+0.0072 [0.0045, 0.0099]** / **+0.0252 [0.016, 0.034]** |
-Reading: tuning allocation for ranking on a bigger calibration set gives a significant gain: AUC 0.9616 now exceeds the logistic baselines (0.961 all features, 0.960 learned resonance; same
-protocol, earlier run), AP +16%, R@100 +8%, at a small log-loss cost (+0.16, 0.8%). Higher theta (more selective resonance) + sharper alpha + no community blend. Optimum at the grid edge: round 2 extends theta/alpha (job `tuneall2`).
+Reading: tuning allocation for ranking on a bigger calibration set gives a significant gain: AUC 0.9616 now matches or slightly exceeds the logistic baselines (0.961 all features, 0.960 learned resonance; an earlier run on a different 2,000-cascade sample with overlapping intervals, so a like-for-like paired comparison is still to be done), AP +16%, R@100 +8%, at a small log-loss cost (+0.16, 0.8%). Higher theta (more selective resonance) + sharper alpha + no community blend. Optimum at the grid edge: round 2 extends theta/alpha (job `tuneall2`).
+
+## 6d. Allocation re-tune, round 2 (Kaggle `snem-job-tuneall2`) — DONE: plateau
+`results/sem2_tune_allocation2.json`. Grid theta {0.7,0.8,0.9} x alpha {10,20,40} x community weight {0,0.1}, 1,500 calibration cascades.
+Plateau: theta 0.7-0.9 equivalent (calibration AUC 0.9671 for all, AP 0.063-0.065), alpha 10 (alpha 20+ worse: AUC 0.9646, log-loss +1.2).
+Calibration selects theta 0.9, alpha 10, community weight 0.1 (by log-loss) / community weight 0 (by AP, AUC).
+Evaluation (3,000 cascades), selected 0.9 | 10 | 0.1 vs the old calibration (0.4 | 5 | 0.3):
+log-loss 21.204 (+0.161 [0.073, 0.265]), **AUC 0.9617 (+0.0025 [0.0017, 0.0033])**, **AP 0.0510 (+0.0073 [0.0050, 0.0097])**, **R@100 0.3497 (+0.0276 [0.018, 0.037])**.
+Final allocation setting adopted: **theta 0.9, alpha 10, community weight 0.1** (with volume scale 0.2, seed boost 16). The 0 vs 0.1 community weight difference is within noise.
