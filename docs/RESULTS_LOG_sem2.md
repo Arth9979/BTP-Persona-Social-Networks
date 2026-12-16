@@ -149,3 +149,40 @@ Evaluation (2,000 cascades): CRPS **1.713** (before 2.024, marginal 1.665), 80% 
 - Frailty (gamma virality per cascade) does not help (best k = 0); seed-audience boost is what matters.
 - Size distribution now matches the marginal to within 3% CRPS; it still cannot beat it (sizes have little predictable signal, see 3a).
 - Use for the model: `beta_feed = 0.2 x 0.04 = 0.008` for replies, seed audience 16x (= 0.128 for the root post).
+
+## 4. Network channel on follower graphs (Priority 4) — DONE with existing data, with intervals
+No further follower+text dataset is available on Kaggle (Twitter15/16 = retweet trees without text; Higgs = no text; Weibo not found),
+so the evidence base stays PolitiFact + BuzzFeed. Paired bootstrap over evaluation cascades, "network off (beta_0 = 0)" minus calibrated (network on):
+| Dataset | log-loss difference (off − on) | AUC difference |
+|---|---|---|
+| PolitiFact (full evaluation) | **+7.29 [1.88, 13.18]** | +0.005 [−0.001, 0.010] |
+| BuzzFeed (full evaluation) | **+15.18 [7.71, 23.53]** | +0.001 [−0.005, 0.006] |
+Reading: on both follower graphs the network channel significantly improves probability calibration (log-loss; both intervals exclude 0),
+and does not change ranking (AUC). The effective beta_0 range is narrow (0.001-0.01), above which the process explodes.
+
+## 6a. Ablation of the volume-recalibrated model (Kaggle `snem-job-ablation2`) — DONE
+`benchmarks/ablation_v2.py`, `results/sem2_ablation_v2.json`. 3,000 evaluation cascades, paired bootstrap vs the full model
+(scale 0.2, seed boost 16, calibrated alpha 5 / theta 0.4 / c_w 0.3 / p_a 1). Full: log-loss 21.03, AUC 0.9592, AP 0.0437, R@100 0.322, MAE 2.127.
+| Variant | Δ log-loss | Δ AUC | Δ AP | Δ R@100 |
+|---|---|---|---|---|
+| resonance off (alpha=0) | +0.151 [0.119, 0.185] | **−0.0038 [−0.0050, −0.0028]** | −0.0041 [−0.0053, −0.0030] | −0.0126 [−0.017, −0.008] |
+| no audience weighting (p_a=0) | +5.78 [5.49, 6.08] | **−0.0565 [−0.061, −0.053]** | −0.0192 | −0.126 |
+| no community blend (c_w=0) | +0.087 [0.044, 0.134] | +0.0009 [0.0002, 0.0015] | +0.0023 [0.0013, 0.0033] | +0.0098 [0.005, 0.014] |
+| theta=0.6 | −0.007 [−0.041, 0.031] | +0.0007 [0.0006, 0.0009] | +0.0017 [0.0010, 0.0025] | +0.0078 [0.0045, 0.0111] |
+| theta=0.2 | +0.066 | −0.0007 | −0.0018 | −0.0033 |
+| alpha=2 / alpha=10 | +0.074 / −0.002 | −0.0007 / +0.0003 | −0.0016 / −0.0001 | |
+Reading: semantics (resonance) is a significant contributor with the volume fixed (AUC −0.0038 without it); the audience (activity) weighting is by far the largest
+lever. The community blend and a lower theta slightly *hurt* ranking, so the calibration (400 cascades, log-loss) is not optimal for ranking; next: re-tune alpha/theta/c_w on a larger calibration set (job `tuneall`).
+
+## 6b. Finer beta_0 on Reddit (volume-recalibrated model; Kaggle `snem-job-beta0reddit`) — DONE: network channel stays off
+`results/sem2_beta0_reddit.json`; calibration 400, evaluation 2,000 cascades; paired bootstrap vs beta_0 = 0.
+| beta_0 | eval log-loss | AUC | Δ log-loss vs 0 | Δ AUC vs 0 |
+|---|---|---|---|---|
+| 0 | 21.149 | 0.9589 | | |
+| 0.0003 | 21.473 | 0.9578 | +0.32 [0.14, 0.51] | −0.0011 [−0.0016, −0.0006] |
+| 0.001 | 31.949 | 0.9552 | +10.8 [9.5, 12.1] | −0.0037 [−0.0047, −0.0028] |
+| 0.002 | 161.8 | 0.9511 | +140.7 | −0.0079 [−0.0095, −0.0064] |
+| ≥0.004 | rejected (runaway spread) | | | |
+Reading: on Reddit any network transmission hurts monotonically even at 0.0003, so beta_0 = 0 is the correct value here (not just "near 0"),
+in contrast to the follower graphs (section 4) where a small positive beta_0 helps log-loss. Likely reason: Reddit reply edges say who talked to whom,
+not who saw whose content, while the feed already supplies exposure; follower edges are real exposure paths.
