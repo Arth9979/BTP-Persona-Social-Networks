@@ -285,3 +285,13 @@ Grid feed scale {1,0.5,0.25,0.1} x boost {1,4,16} chosen on calibration log-loss
 - PolitiFact: selected scale 1 / boost 1 (the existing calibration); no change.
 - BuzzFeed: selected 0.5 / 16. Evaluation (136 cascades) log-loss 294.3 -> 285.4 (change -8.86 [-15.09, -3.50], improved), AUC -0.0014 [-0.0051, +0.0023] (no change),
   AP -0.0024 [-0.0035, -0.0014] (slightly worse), Recall@k -0.0065 [-0.0116, -0.0025]. As on Reddit, the boost improves calibration, not ranking.
+
+## 12. Seven-state timing with a flexible time warp (`timing_states.py --warp`, `results/sem2_timing_warp.json`)
+Each variant gets a power-law warp t = tau * s^gamma (tau in 0.03..64 min, gamma in 0.4..2.5, fitted on 200 calibration cascades), evaluated on 600
+evaluation cascades, 40 replicates. Held-out LL per participant (empirical-histogram reference -3.313): seven states -3.323, five -3.426, three
+(two-step) -3.407, one-rate S-I-R -3.583. Seven minus others (paired bootstrap): +0.103 [0.034, 0.178], +0.084 [0.023, 0.151], +0.260 [0.207, 0.315].
+- The warp lets every model fit the delay shape much better (seven states reaches the empirical reference), and the advantage shrinks from ~0.55-0.67 to ~0.08-0.26,
+  but the seven-state funnel is still best with intervals excluding 0 for all comparisons.
+- Caveats: the best gamma is at the grid edge (2.5) for two variants and tau at 0.03 for two; the warp has two free parameters per variant vs one before,
+  and the three-state/five-state variants were not given their own retuned rates. A first run with tau >= 0.5 had the same ordering (gaps 0.16-0.30).
+  Supports "the seven-state delay structure is not just a rescaled time axis"; does not show the seven states are identifiable.

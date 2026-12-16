@@ -1,0 +1,10 @@
+observed delays: calib n=582 median 209 min; eval n=1727 median 137 min
+empirical-histogram reference held-out LL/participant: -3.3126
+Seven states (calibrated model)               tau=0.5   gamma=1.6  calib LL -3.6774  eval LL -3.5939  sim pct [ 15.  36.  95. 225. 463.] (32s)
+Five states S-E-V-I-R                         tau=0.5   gamma=1.6  calib LL -3.8341  eval LL -3.8989  sim pct [ 40.  89. 241. 560. 970.] (36s)
+Three states S-I-R (two-step delay)           tau=0.5   gamma=1.6  calib LL -3.7905  eval LL -3.7572  sim pct [ 22.  63. 202. 505. 916.] (38s)
+S-I-R, one recovery rate for all users        tau=0.5   gamma=1.6  calib LL -3.8126  eval LL -3.7552  sim pct [ 22.  58. 172. 443. 837.] (35s)
+paired bootstrap, Seven states (calibrated model) minus Five states S-E-V-I-R: +0.3049 [+0.2050, +0.4142]
+paired bootstrap, Seven states (calibrated model) minus Three states S-I-R (two-step delay): +0.1634 [+0.0867, +0.2433]
+paired bootstrap, Seven states (calibrated model) minus S-I-R, one recovery rate for all users: +0.1614 [+0.0871, +0.2391]
+observed percentiles (min) 10/25/50/75/90: [  8.  30. 137. 389. 749.]

@@ -1,0 +1,89 @@
+{
+ "observed": {
+  "calib_n": 582,
+  "eval_n": 1727,
+  "median_min": 136.65,
+  "ref_empirical_heldout_ll": -3.312607847978228
+ },
+ "variants": {
+  "Seven states (calibrated model)": {
+   "tau_min_per_step": 0.03,
+   "warp_gamma": 2.5,
+   "calib_ll": -3.326057428449704,
+   "eval_ll": -3.323096806080994,
+   "n_sim_participants_eval": 33525,
+   "sim_delay_percentiles_min": [
+    6.319294116038595,
+    24.0182444326183,
+    108.45159399762181,
+    418.93799160421696,
+    1296.8398856535352
+   ]
+  },
+  "Five states S-E-V-I-R": {
+   "tau_min_per_step": 0.06,
+   "warp_gamma": 2.0,
+   "calib_ll": -3.5046227733547,
+   "eval_ll": -3.4262040311694872,
+   "n_sim_participants_eval": 66659,
+   "sim_delay_percentiles_min": [
+    14.415,
+    39.015,
+    135.375,
+    388.815,
+    772.935
+   ]
+  },
+  "Three states S-I-R (two-step delay)": {
+   "tau_min_per_step": 0.06,
+   "warp_gamma": 2.0,
+   "calib_ll": -3.4919351101027973,
+   "eval_ll": -3.4070897498147725,
+   "n_sim_participants_eval": 71527,
+   "sim_delay_percentiles_min": [
+    6.614999999999999,
+    25.215,
+    108.375,
+    342.015,
+    719.415
+   ]
+  },
+  "S-I-R, one recovery rate for all users": {
+   "tau_min_per_step": 0.03,
+   "warp_gamma": 2.5,
+   "calib_ll": -3.4887439765004986,
+   "eval_ll": -3.583054777659224,
+   "n_sim_participants_eval": 81642,
+   "sim_delay_percentiles_min": [
+    10.717524929991999,
+    50.37415604131745,
+    275.9135814265492,
+    1208.0454284336226,
+    3269.4306462780146
+   ]
+  }
+ },
+ "paired_bootstrap_vs_first": {
+  "Five states S-E-V-I-R": {
+   "delta_ll_mean": 0.10304784374130549,
+   "ci95": [
+    0.03431427686325813,
+    0.17749880011548078
+   ]
+  },
+  "Three states S-I-R (two-step delay)": {
+   "delta_ll_mean": 0.08390212481484219,
+   "ci95": [
+    0.02268848972741825,
+    0.15119576739000187
+   ]
+  },
+  "S-I-R, one recovery rate for all users": {
+   "delta_ll_mean": 0.25947325011143757,
+   "ci95": [
+    0.2072641910271847,
+    0.3147442859507933
+   ]
+  }
+ }
+}

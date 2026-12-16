@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import calibrate_snem as cs
 
 EDGES = np.linspace(np.log10(1.0), np.log10(30000.0), 41)     # log10 minutes
-TAUS = [0.5, 1, 2, 4, 8, 16, 32, 64]                           # minutes per step
+TAUS = [0.03, 0.06, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64]                           # minutes per step
 
 
 def hist_pmf(d_min):
@@ -50,6 +50,7 @@ def main():
     ap.add_argument('--n-calib', type=int, default=400); ap.add_argument('--n-eval', type=int, default=1500)
     ap.add_argument('--n-sims', type=int, default=60); ap.add_argument('--steps', type=int, default=150)
     ap.add_argument('--seed', type=int, default=42)
+    ap.add_argument('--warp', action='store_true', help='also fit a power-law time warp t = tau * s^gamma per variant (gamma in 0.4..2.5)')
     ap.add_argument('--delay-sweep', default='', help='comma list of delay rates r: three-state model with epsilon_0=eta_0=r')
     a = ap.parse_args()
     data = cs.Bundle(a.bundle_dir)
@@ -87,26 +88,27 @@ def main():
         sc = sim_steps(runner, data, calib, a.seed, a.n_sims, a.steps)
         se = sim_steps(runner, data, evalc, a.seed, a.n_sims, a.steps)
         best = None
-        for tau in TAUS:
+        GAM = [0.4, 0.5, 0.65, 0.8, 1.0, 1.3, 1.6, 2.0, 2.5] if a.warp else [1.0]
+        for tau, gam in [(t, g) for t in TAUS for g in GAM]:
             # continuous jitter inside a step
-            pm = hist_pmf((sc + rng.random(len(sc))) * tau) if len(sc) else None
+            pm = hist_pmf(((sc + rng.random(len(sc))) ** gam) * tau) if len(sc) else None
             if pm is None:
                 continue
             hc, _ = np.histogram(np.log10(np.clip(dc, 1.0, 29999.0)), bins=EDGES)
             ll = float((hc * np.log(pm)).sum() / hc.sum())
             if best is None or ll > best[1]:
-                best = (tau, ll, pm)
-        tau, llc, pm = best
+                best = (tau, ll, pm, gam)
+        tau, llc, pm, gam = best
         # evaluation: held-out likelihood with the model histogram from evaluation-cascade sims
-        pm_e = hist_pmf((se + rng.random(len(se))) * tau)
+        pm_e = hist_pmf(((se + rng.random(len(se))) ** gam) * tau)
         lle = float((he * np.log(pm_e)).sum() / he.sum())
         logpm[name] = np.log(pm_e)
         # also a shape summary
-        q = np.percentile((se + 0.5) * tau, [10, 25, 50, 75, 90]) if len(se) else []
-        out['variants'][name] = {'tau_min_per_step': tau, 'calib_ll': llc, 'eval_ll': lle,
+        q = np.percentile(((se + 0.5) ** gam) * tau, [10, 25, 50, 75, 90]) if len(se) else []
+        out['variants'][name] = {'tau_min_per_step': tau, 'warp_gamma': gam, 'calib_ll': llc, 'eval_ll': lle,
                                  'n_sim_participants_eval': int(len(se)),
                                  'sim_delay_percentiles_min': [float(x) for x in q]}
-        print(f'{name:45s} tau={tau:<5} calib LL {llc:.4f}  eval LL {lle:.4f}  sim pct {np.round(q,0)} ({time.time()-t0:.0f}s)', flush=True)
+        print(f'{name:45s} tau={tau:<5} gamma={gam:<4} calib LL {llc:.4f}  eval LL {lle:.4f}  sim pct {np.round(q,0)} ({time.time()-t0:.0f}s)', flush=True)
         json.dump(out, open(a.output, 'w'), indent=1)
     # paired bootstrap over evaluation cascades: held-out LL per participant, difference to the first variant
     names = list(logpm); base = names[0]; brng = np.random.default_rng(5); B = 2000
