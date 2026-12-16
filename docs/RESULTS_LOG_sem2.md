@@ -295,3 +295,12 @@ evaluation cascades, 40 replicates. Held-out LL per participant (empirical-histo
 - Caveats: the best gamma is at the grid edge (2.5) for two variants and tau at 0.03 for two; the warp has two free parameters per variant vs one before,
   and the three-state/five-state variants were not given their own retuned rates. A first run with tau >= 0.5 had the same ordering (gaps 0.16-0.30).
   Supports "the seven-state delay structure is not just a rescaled time axis"; does not show the seven states are identifiable.
+
+## 13. News: allocation re-tuning on the news calibration cascades (Kaggle `snem-job-newstune`, `results/sem2_news_tune_{s01,s02,s05}.json`)
+Grid theta {0.5,0.7,0.9} x alpha {5,10} x community weight {0,0.1,0.3} at feed scale {0.1,0.2,0.5} (boost 16), 1,000 calibration cascades, selection on calibration, evaluation on 3,000 cascades.
+- Calibration AUC and AP both pick theta 0.9, alpha 10, cw 0.1 at every scale, the same allocation as the Reddit re-tune (independent confirmation).
+- Log-loss prefers a larger feed scale: best at scale 0.5 with theta 0.9, alpha 5, cw 0 (the scale/boost of the volume step was tuned on Reddit only).
+- Evaluation of that log-loss-selected setting vs the old settings: log-loss 28.26 -> 27.66 (-0.60 [-0.70,-0.48]), AUC +0.0011 [+0.0004,+0.0018], AP +0.0067 [0.0049,0.0084], R@100 +0.0215 [0.016,0.027].
+  Its absolute values (log-loss 27.66, AUC 0.9514, AP 0.0615, R@100 0.394) are on par with the best logistic model from section 10 (27.58, 0.9512, 0.0610, 0.389): a tie, not a win.
+  (Note the evaluation numbers of the "old" row differ by feed scale because the scale multiplies the old beta_f.)
+- So on news the simulator needs news-specific volume tuning to reach the logistic baseline; the Reddit-tuned volume (scale 0.2) transfers for ranking but not for log-loss.
