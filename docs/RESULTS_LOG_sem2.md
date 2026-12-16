@@ -245,3 +245,18 @@ simulator from the activity-only level (0.9553) to above the logistic models. Ca
 All intervals exclude 0. Caveat unchanged: every model is far from the empirical histogram (-3.31) and tau is a free scalar,
 so this shows the funnel's delay shape fits better, not that the states are identified. Free-form phase-type delays for the
 reduced models are still not tested.
+
+## 9. Interventions (`benchmarks/interventions.py`, `results/sem2_interventions.{json,log}`)
+100 evaluation cascades, 40 replicates, final Reddit settings. Baseline mean size 2.81 (includes the seed). Blocked users get
+no feed exposure (`SnemRunner.blocked`). Reduction in expected size (95% bootstrap CI), relative to baseline:
+- k=300 blocked: no strategy has an interval excluding 0 (random -0.023, subreddit-activity +0.034, resonance -0.023, oracle +0.023).
+- k=3,000 blocked: oracle (highest baseline join probability) 0.569 [0.428, 0.714] = 20.2%; subreddit activity 0.467 [0.334, 0.606] = 16.6%;
+  resonance 0.128 [0.038, 0.222] = 4.6%; random -0.035 and overall activity -0.004 (no effect).
+- The direct loss of the blocked users (sum of their own baseline join probability) is always larger than the net reduction
+  (e.g. oracle k=3,000: direct 1.77, net 0.57). Reason: the feed shares are normalised, so exposure removed from blocked users is
+  reallocated to the remaining ones ("displacement"). This is a structural assumption of the model (fixed per-user feed
+  volume), not an empirical finding; whether real platforms behave so is untested.
+- Down-ranking the root post's audience: x0.5 -> 69.4% of baseline size, x0.25 -> 52.7%, x0.1 -> 42.2%. Size (hence harm) is
+  controlled far more efficiently by post visibility than by blocking users.
+- Local-only caveats: 100 cascades; only the effect on expected size is measured; sizes here are mostly 1-3 so absolute
+  changes are small. Bundling with the unverified displacement assumption, treat as model predictions only.

@@ -1,0 +1,24 @@
+1/100 cascades (1s) baseline size so far 2.52
+11/100 cascades (11s) baseline size so far 2.63
+21/100 cascades (20s) baseline size so far 2.70
+31/100 cascades (30s) baseline size so far 2.78
+41/100 cascades (39s) baseline size so far 2.77
+51/100 cascades (49s) baseline size so far 2.80
+61/100 cascades (58s) baseline size so far 2.80
+71/100 cascades (68s) baseline size so far 2.82
+81/100 cascades (77s) baseline size so far 2.82
+91/100 cascades (86s) baseline size so far 2.83
+random               k=  300 reduction -0.023 [-0.084,0.036] direct 0.026 indirect -0.050  rel -0.8%
+random               k= 3000 reduction -0.035 [-0.092,0.023] direct 0.274 indirect -0.308  rel -1.2%
+subreddit_activity   k=  300 reduction 0.034 [-0.030,0.098] direct 1.097 indirect -1.063  rel 1.2%
+subreddit_activity   k= 3000 reduction 0.467 [0.334,0.606] direct 1.738 indirect -1.271  rel 16.6%
+overall_activity     k=  300 reduction -0.036 [-0.088,0.019] direct 0.227 indirect -0.263  rel -1.3%
+overall_activity     k= 3000 reduction -0.004 [-0.060,0.053] direct 0.836 indirect -0.840  rel -0.1%
+resonance            k=  300 reduction -0.023 [-0.079,0.033] direct 0.634 indirect -0.656  rel -0.8%
+resonance            k= 3000 reduction 0.128 [0.038,0.222] direct 1.471 indirect -1.342  rel 4.6%
+oracle_join_prob     k=  300 reduction 0.023 [-0.041,0.095] direct 1.189 indirect -1.166  rel 0.8%
+oracle_join_prob     k= 3000 reduction 0.569 [0.428,0.714] direct 1.770 indirect -1.201  rel 20.2%
+root audience x1.0: mean size 2.811 (100.0% of baseline)
+root audience x0.5: mean size 1.950 (69.4% of baseline)
+root audience x0.25: mean size 1.482 (52.7% of baseline)
+root audience x0.1: mean size 1.187 (42.2% of baseline)

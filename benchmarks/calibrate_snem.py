@@ -265,6 +265,10 @@ class SnemRunner:
             # presence in the subreddit of the post during training
             audience = (d.user_sub[:, d.c_sub[c]]
                         + AUDIENCE_SMOOTHING) ** self.audience_power
+        blocked = getattr(self, 'blocked', None)
+        if blocked is not None:                    # intervention: blocked users receive no feed exposure
+            base_aud = audience if audience is not None else np.ones(d.n)
+            audience = base_aud * (~blocked)
         s = d.c_sub[c]
         self.model.beta_feed = self.beta_feed * (
             d.kappa[s] ** self.community_rate_power if s >= 0 else 1.0)
