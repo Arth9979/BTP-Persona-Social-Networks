@@ -1,0 +1,98 @@
+[calib 1500] theta=0.4 alpha=5.0 cw=0.0: log_loss=22.3443 auc=0.9656 ap=0.0558 recall_at_k=0.3409 (134s)
+[calib 1500] theta=0.4 alpha=5.0 cw=0.15: log_loss=22.2550 auc=0.9651 ap=0.0541 recall_at_k=0.3357 (270s)
+[calib 1500] theta=0.4 alpha=5.0 cw=0.3: log_loss=22.2211 auc=0.9644 ap=0.0521 recall_at_k=0.3342 (413s)
+[calib 1500] theta=0.4 alpha=10.0 cw=0.0: log_loss=22.3330 auc=0.9666 ap=0.0597 recall_at_k=0.3557 (549s)
+[calib 1500] theta=0.4 alpha=10.0 cw=0.15: log_loss=22.2542 auc=0.9659 ap=0.0571 recall_at_k=0.3447 (714s)
+[calib 1500] theta=0.4 alpha=10.0 cw=0.3: log_loss=22.2670 auc=0.9646 ap=0.0533 recall_at_k=0.3339 (896s)
+[calib 1500] theta=0.5 alpha=5.0 cw=0.0: log_loss=22.3276 auc=0.9659 ap=0.0575 recall_at_k=0.3473 (1034s)
+[calib 1500] theta=0.5 alpha=5.0 cw=0.15: log_loss=22.2182 auc=0.9655 ap=0.0554 recall_at_k=0.3393 (1164s)
+[calib 1500] theta=0.5 alpha=5.0 cw=0.3: log_loss=22.2136 auc=0.9649 ap=0.0537 recall_at_k=0.3347 (1299s)
+[calib 1500] theta=0.5 alpha=10.0 cw=0.0: log_loss=22.3335 auc=0.9669 ap=0.0612 recall_at_k=0.3587 (1426s)
+[calib 1500] theta=0.5 alpha=10.0 cw=0.15: log_loss=22.3161 auc=0.9665 ap=0.0597 recall_at_k=0.3531 (1557s)
+[calib 1500] theta=0.5 alpha=10.0 cw=0.3: log_loss=22.2610 auc=0.9653 ap=0.0558 recall_at_k=0.3364 (1695s)
+[calib 1500] theta=0.6 alpha=5.0 cw=0.0: log_loss=22.2829 auc=0.9662 ap=0.0577 recall_at_k=0.3511 (1826s)
+[calib 1500] theta=0.6 alpha=5.0 cw=0.15: log_loss=22.2706 auc=0.9659 ap=0.0565 recall_at_k=0.3441 (1961s)
+[calib 1500] theta=0.6 alpha=5.0 cw=0.3: log_loss=22.2282 auc=0.9652 ap=0.0556 recall_at_k=0.3363 (2097s)
+[calib 1500] theta=0.6 alpha=10.0 cw=0.0: log_loss=22.4517 auc=0.9671 ap=0.0628 recall_at_k=0.3614 (2226s)
+[calib 1500] theta=0.6 alpha=10.0 cw=0.15: log_loss=22.3516 auc=0.9668 ap=0.0612 recall_at_k=0.3541 (2358s)
+[calib 1500] theta=0.6 alpha=10.0 cw=0.3: log_loss=22.3050 auc=0.9659 ap=0.0585 recall_at_k=0.3432 (2498s)
+[calib 1500] theta=0.7 alpha=5.0 cw=0.0: log_loss=22.3267 auc=0.9664 ap=0.0583 recall_at_k=0.3538 (2630s)
+[calib 1500] theta=0.7 alpha=5.0 cw=0.15: log_loss=22.2433 auc=0.9661 ap=0.0584 recall_at_k=0.3451 (2763s)
+[calib 1500] theta=0.7 alpha=5.0 cw=0.3: log_loss=22.2029 auc=0.9655 ap=0.0566 recall_at_k=0.3394 (2901s)
+[calib 1500] theta=0.7 alpha=10.0 cw=0.0: log_loss=22.5088 auc=0.9671 ap=0.0642 recall_at_k=0.3628 (3031s)
+[calib 1500] theta=0.7 alpha=10.0 cw=0.15: log_loss=22.4019 auc=0.9669 ap=0.0623 recall_at_k=0.3602 (3168s)
+[calib 1500] theta=0.7 alpha=10.0 cw=0.3: log_loss=22.3222 auc=0.9662 ap=0.0598 recall_at_k=0.3428 (3312s)
+selected {'logloss': '0.7|5.0|0.3', 'ap': '0.7|10.0|0.0', 'auc': '0.7|10.0|0.0'} current 0.4|5.0|0.3
+[eval 3000] current (0.4|5.0|0.3): log_loss=21.0430 auc=0.9592 ap=0.0437 recall_at_k=0.3220
+[eval 3000] best_logloss (0.7|5.0|0.3): log_loss=21.0307 auc=0.9602 ap=0.0458 recall_at_k=0.3313
+[eval 3000] best_ap (0.7|10.0|0.0): log_loss=21.2065 auc=0.9616 ap=0.0508 recall_at_k=0.3473
+[eval 3000] best_auc (0.7|10.0|0.0): log_loss=21.2065 auc=0.9616 ap=0.0508 recall_at_k=0.3473
+{
+ "current": null,
+ "best_logloss": {
+  "log_loss": [
+   -0.012251111595179498,
+   -0.05140071527432238,
+   0.030104404938034405
+  ],
+  "auc": [
+   0.0010000715005006899,
+   0.0008265952248109129,
+   0.0011772573990983125
+  ],
+  "ap": [
+   0.0020775819830529127,
+   0.001233361940677346,
+   0.0029720993704595335
+  ],
+  "recall_at_k": [
+   0.009246324694942383,
+   0.005261083149503199,
+   0.012990616780662895
+  ]
+ },
+ "best_ap": {
+  "log_loss": [
+   0.16351578209457207,
+   0.06951154710464522,
+   0.2719330596969116
+  ],
+  "auc": [
+   0.0024396505185172684,
+   0.001513827796006732,
+   0.0033102746810766298
+  ],
+  "ap": [
+   0.007164142153457908,
+   0.004534648814662564,
+   0.00988890548962244
+  ],
+  "recall_at_k": [
+   0.02523414666149014,
+   0.015886056944518074,
+   0.0342818234695359
+  ]
+ },
+ "best_auc": {
+  "log_loss": [
+   0.16351578209457207,
+   0.06951154710464522,
+   0.2719330596969116
+  ],
+  "auc": [
+   0.0024396505185172684,
+   0.001513827796006732,
+   0.0033102746810766298
+  ],
+  "ap": [
+   0.007164142153457908,
+   0.004534648814662564,
+   0.00988890548962244
+  ],
+  "recall_at_k": [
+   0.02523414666149014,
+   0.015886056944518074,
+   0.0342818234695359
+  ]
+ }
+}

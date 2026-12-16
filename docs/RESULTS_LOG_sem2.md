@@ -186,3 +186,30 @@ lever. The community blend and a lower theta slightly *hurt* ranking, so the cal
 Reading: on Reddit any network transmission hurts monotonically even at 0.0003, so beta_0 = 0 is the correct value here (not just "near 0"),
 in contrast to the follower graphs (section 4) where a small positive beta_0 helps log-loss. Likely reason: Reddit reply edges say who talked to whom,
 not who saw whose content, while the feed already supplies exposure; follower edges are real exposure paths.
+
+## 2b. Semantics beyond activity on BuzzFeed (follower graph) — NEGATIVE
+`results/replication_follower/sem2_semantics_beyond_activity_BuzzFeed.json` (all 136 evaluation cascades, same stratified test as section 2).
+AUC within activity strata: cos(persona, article) **0.524 [0.476, 0.575]** (chance), blended 0.481, centroid 0.366, random control 0.503.
+So on BuzzFeed content similarity carries no detectable information once activity is matched (consistent with alpha=0 giving the same AUC in section 1).
+Reddit (section 2) shows 0.637, i.e. the semantic effect is a Reddit/news-comment effect so far, not yet shown on sharing of news articles.
+Possible reasons to test: persona built from the mean of shared articles (few per user) is too noisy; articles are one genre (all political/news);
+136 cascades only. PolitiFact not run (bundle not kept locally; rebuild through the `snem-fakenews` kernel).
+
+## 2c. Semantics beyond activity on PolitiFact — POSITIVE (corrects the impression from 2b)
+`results/replication_follower/sem2_semantics_beyond_activity_PolitiFact.json` (77 evaluation cascades; bundle taken from the original working folder
+`kaggle/fakenews/output/bundle_PolitiFact`; not committed).
+AUC within activity strata: cos(persona, article) **0.657 [0.594, 0.727]**, blended 0.637 [0.573, 0.710], centroid 0.430, random 0.513.
+Summary over datasets: Reddit 0.637 [0.622, 0.652] (3,000 cascades), PolitiFact 0.657 [0.594, 0.727], BuzzFeed 0.524 [0.476, 0.575] (136 cascades).
+Two of three show a clear semantic signal at equal activity; BuzzFeed is the exception (small, wide interval).
+
+## 6c. Allocation re-tuned on a larger calibration set (Kaggle `snem-job-tuneall`) — DONE: better ranking
+`benchmarks/tune_allocation.py`, `results/sem2_tune_allocation.json`. Volume fixed (scale 0.2, seed boost 16). Grid theta {0.4,0.5,0.6,0.7} x alpha {5,10} x community weight {0,0.15,0.3}
+on **1,500 calibration cascades** (25-27 May; the previous calibration used 400). Selection on calibration only; evaluation on 3,000 cascades (28-31 May), paired bootstrap vs current.
+Calibration selects: by log-loss 0.7|5|0.3; by AP and by AUC **theta 0.7, alpha 10, community weight 0** (both at/near the grid edge).
+| Setting | log-loss | AUC | AP | R@100 | Δ vs current (log-loss / AUC / AP / R@100) |
+|---|---|---|---|---|---|
+| current (0.4, 5, 0.3) | 21.043 | 0.9592 | 0.0437 | 0.322 | |
+| best by log-loss (0.7, 5, 0.3) | 21.031 | 0.9602 | 0.0458 | 0.331 | −0.012 [−0.05, 0.03] / +0.0010 [0.0008, 0.0012] / +0.0021 / +0.0092 |
+| **best by AP/AUC (0.7, 10, 0)** | 21.207 | **0.9616** | **0.0508** | **0.347** | +0.164 [0.07, 0.27] / **+0.0024 [0.0015, 0.0033]** / **+0.0072 [0.0045, 0.0099]** / **+0.0252 [0.016, 0.034]** |
+Reading: tuning allocation for ranking on a bigger calibration set gives a significant gain: AUC 0.9616 now exceeds the logistic baselines (0.961 all features, 0.960 learned resonance; same
+protocol, earlier run), AP +16%, R@100 +8%, at a small log-loss cost (+0.16, 0.8%). Higher theta (more selective resonance) + sharper alpha + no community blend. Optimum at the grid edge: round 2 extends theta/alpha (job `tuneall2`).
