@@ -1,0 +1,14 @@
+calib scale 1.0 boost 1: log_loss=132.722 auc=0.740 ap=0.223 recall_at_k=0.356 (6s)
+calib scale 1.0 boost 4: log_loss=165.295 auc=0.741 ap=0.224 recall_at_k=0.359 (15s)
+calib scale 1.0 boost 16: log_loss=498.620 auc=0.741 ap=0.172 recall_at_k=0.357 (30s)
+calib scale 0.5 boost 1: log_loss=178.496 auc=0.734 ap=0.163 recall_at_k=0.328 (34s)
+calib scale 0.5 boost 4: log_loss=149.117 auc=0.736 ap=0.193 recall_at_k=0.339 (39s)
+calib scale 0.5 boost 16: log_loss=134.373 auc=0.738 ap=0.218 recall_at_k=0.347 (47s)
+calib scale 0.25 boost 1: log_loss=218.806 auc=0.737 ap=0.133 recall_at_k=0.316 (50s)
+calib scale 0.25 boost 4: log_loss=179.079 auc=0.732 ap=0.154 recall_at_k=0.328 (54s)
+calib scale 0.25 boost 16: log_loss=148.728 auc=0.735 ap=0.186 recall_at_k=0.336 (59s)
+calib scale 0.1 boost 1: log_loss=242.386 auc=0.728 ap=0.093 recall_at_k=0.257 (62s)
+calib scale 0.1 boost 4: log_loss=215.289 auc=0.729 ap=0.120 recall_at_k=0.305 (66s)
+calib scale 0.1 boost 16: log_loss=177.922 auc=0.732 ap=0.148 recall_at_k=0.315 (70s)
+selected on calibration log-loss: 1.0x1
+{"log_loss": 156.03265597796945, "auc": 0.7017285141425162, "ap": 0.16909636809035908, "recall_at_k": 0.28966270807736166} {"log_loss": 156.03265597796945, "auc": 0.7017285141425162, "ap": 0.16909636809035908, "recall_at_k": 0.28966270807736166} {"log_loss": [0.0, 0.0, 0.0], "auc": [0.0, 0.0, 0.0], "ap": [0.0, 0.0, 0.0], "recall_at_k": [0.0, 0.0, 0.0]}

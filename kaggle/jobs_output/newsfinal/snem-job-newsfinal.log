@@ -1,0 +1,59 @@
+[{"stream_name":"stdout","time":1.799693143,"data":"$ benchmarks/final_compare.py --bundle-dir /kaggle/input/notebooks/arth99/snem-news-eval/bundle --params /kaggle/working/repo/results/calibrated_cascade_results.params.json --logit-neg 300 --n-calib 1000 --n-eval 3000 --output /kaggle/working/results/news_new.json --theta 0.9 --alpha 10 --cw 0.1\n"}
+,{"stream_name":"stdout","time":1.801664736,"data":"$ benchmarks/final_compare.py --bundle-dir /kaggle/input/notebooks/arth99/snem-news-eval/bundle --params /kaggle/working/repo/results/calibrated_cascade_results.params.json --logit-neg 300 --n-calib 1000 --n-eval 3000 --output /kaggle/working/results/news_old.json --theta 0.4 --alpha 5 --cw 0.3 --scale 1 --boost 1\n"}
+,{"stream_name":"stdout","time":2347.025697054,"data":"exit 0\n"}
+,{"stream_name":"stdout","time":2604.726649679,"data":"exit 0\n"}
+,{"stream_name":"stdout","time":2604.727695281,"data":"===== /kaggle/working/results/job_0_2806.log\n"}
+,{"stream_name":"stdout","time":2604.727884517,"data":"S-NEM: log_loss=28.6397 auc=0.9512 ap=0.0645 recall_at_k=0.3888 (439s)\n"}
+,{"stream_name":"stdout","time":2604.727899536,"data":"S-NEM alpha=0: log_loss=28.4363 auc=0.9411 ap=0.0530 recall_at_k=0.3621\n"}
+,{"stream_name":"stdout","time":2604.72790488,"data":"    fitted Logistic: activity + community rate: 303897 rows, ridge=0.001 (1s)\n"}
+,{"stream_name":"stdout","time":2604.727910219,"data":"    fitted Logistic: + content similarity: 303897 rows, ridge=0.001 (2s)\n"}
+,{"stream_name":"stdout","time":2604.727914998,"data":"    fitted Logistic: + prior replies (all features): 303897 rows, ridge=0.001 (2s)\n"}
+,{"stream_name":"stdout","time":2604.727921144,"data":"      ridge=1        held-out loss=5103.22\n"}
+,{"stream_name":"stdout","time":2604.727943239,"data":"      ridge=10       held-out loss=5105.49\n"}
+,{"stream_name":"stdout","time":2604.727949536,"data":"      ridge=100      held-out loss=5089.25\n"}
+,{"stream_name":"stdout","time":2604.727953836,"data":"      ridge=1000     held-out loss=5081.85\n"}
+,{"stream_name":"stdout","time":2604.727958845,"data":"      ridge=10000    held-out loss=5430.86\n"}
+,{"stream_name":"stdout","time":2604.727963403,"data":"    fitted Logistic: + learned resonance: 303897 rows, ridge=1000 (365s)\n"}
+,{"stream_name":"stdout","time":2604.72796794,"data":"Logistic: activity + community rate: log_loss=28.0357 auc=0.9442 ap=0.0527 recall_at_k=0.3626\n"}
+,{"stream_name":"stdout","time":2604.727975398,"data":"Logistic: + content similarity: log_loss=27.6619 auc=0.9512 ap=0.0602 recall_at_k=0.3861\n"}
+,{"stream_name":"stdout","time":2604.727981236,"data":"Logistic: + prior replies (all features): log_loss=27.5841 auc=0.9512 ap=0.0610 recall_at_k=0.3892\n"}
+,{"stream_name":"stdout","time":2604.727985659,"data":"Logistic: + learned resonance: log_loss=28.0861 auc=0.9467 ap=0.0615 recall_at_k=0.3724\n"}
+,{"stream_name":"stdout","time":2604.727990364,"data":"S-NEM + feed (re-tuned) {'log_loss': 28.6397, 'auc': 0.9512, 'ap': 0.0645, 'recall_at_k': 0.3888} {}\n"}
+,{"stream_name":"stdout","time":2604.72799554,"data":"S-NEM + feed, resonance off {'log_loss': 28.4363, 'auc': 0.9411, 'ap': 0.053, 'recall_at_k': 0.3621} {'log_loss': [-0.2034, -0.4275, -0.0192], 'auc': [-0.0101, -0.012, -0.0081], 'ap': [-0.0114, -0.0148, -0.0081], 'recall_at_k': [-0.0267, -0.0367, -0.0167]}\n"}
+,{"stream_name":"stdout","time":2604.728008551,"data":"Logistic: activity + community rate {'log_loss': 28.0357, 'auc': 0.9442, 'ap': 0.0527, 'recall_at_k': 0.3626} {'log_loss': [-0.604, -1.1353, -0.191], 'auc': [-0.007, -0.0091, -0.005], 'ap': [-0.0118, -0.0151, -0.0085], 'recall_at_k': [-0.0262, -0.0363, -0.0165]}\n"}
+,{"stream_name":"stdout","time":2604.728013836,"data":"Logistic: + content similarity {'log_loss': 27.6619, 'auc': 0.9512, 'ap': 0.0602, 'recall_at_k': 0.3861} {'log_loss': [-0.9778, -1.5388, -0.5226], 'auc': [-0.0, -0.0005, 0.0005], 'ap': [-0.0043, -0.0066, -0.0022], 'recall_at_k': [-0.0028, -0.0094, 0.0038]}\n"}
+,{"stream_name":"stdout","time":2604.728040182,"data":"Logistic: + prior replies (all features) {'log_loss': 27.5841, 'auc': 0.9512, 'ap': 0.061, 'recall_at_k': 0.3892} {'log_loss': [-1.0555, -1.6182, -0.6008], 'auc': [0.0, -0.0005, 0.0005], 'ap': [-0.0035, -0.0059, -0.001], 'recall_at_k': [0.0004, -0.0069, 0.0072]}\n"}
+,{"stream_name":"stdout","time":2604.728045518,"data":"Logistic: + learned resonance {'log_loss': 28.0861, 'auc': 0.9467, 'ap': 0.0615, 'recall_at_k': 0.3724} {'log_loss': [-0.5536, -1.0315, -0.1523], 'auc': [-0.0045, -0.0058, -0.0032], 'ap': [-0.003, -0.0063, 0.0002], 'recall_at_k': [-0.0164, -0.0244, -0.0082]}\n"}
+,{"stream_name":"stdout","time":2604.728049196,"data":"Subreddit activity only {'auc': 0.9411, 'ap': 0.053, 'recall_at_k': 0.3622} {'auc': [-0.0101, -0.012, -0.0081], 'ap': [-0.0114, -0.0147, -0.0081], 'recall_at_k': [-0.0266, -0.0365, -0.0167]}\n"}
+,{"stream_name":"stdout","time":2604.728053501,"data":"\n"}
+,{"stream_name":"stdout","time":2604.728058888,"data":"===== /kaggle/working/results/job_1_4251.log\n"}
+,{"stream_name":"stdout","time":2604.728062973,"data":"S-NEM: log_loss=29.2344 auc=0.9503 ap=0.0549 recall_at_k=0.3725 (434s)\n"}
+,{"stream_name":"stdout","time":2604.728066891,"data":"S-NEM alpha=0: log_loss=29.4236 auc=0.9411 ap=0.0530 recall_at_k=0.3621\n"}
+,{"stream_name":"stdout","time":2604.728070178,"data":"    fitted Logistic: activity + community rate: 303897 rows, ridge=0.001 (1s)\n"}
+,{"stream_name":"stdout","time":2604.728073921,"data":"    fitted Logistic: + content similarity: 303897 rows, ridge=0.001 (2s)\n"}
+,{"stream_name":"stdout","time":2604.728078141,"data":"    fitted Logistic: + prior replies (all features): 303897 rows, ridge=0.001 (2s)\n"}
+,{"stream_name":"stdout","time":2604.728081449,"data":"      ridge=1        held-out loss=5088.84\n"}
+,{"stream_name":"stdout","time":2604.728085123,"data":"      ridge=10       held-out loss=5086.46\n"}
+,{"stream_name":"stdout","time":2604.728090984,"data":"      ridge=100      held-out loss=5070.86\n"}
+,{"stream_name":"stdout","time":2604.728095036,"data":"      ridge=1000     held-out loss=5059.29\n"}
+,{"stream_name":"stdout","time":2604.72809841,"data":"      ridge=10000    held-out loss=5364.65\n"}
+,{"stream_name":"stdout","time":2604.728101829,"data":"    fitted Logistic: + learned resonance: 303897 rows, ridge=1000 (367s)\n"}
+,{"stream_name":"stdout","time":2604.728105171,"data":"Logistic: activity + community rate: log_loss=28.0357 auc=0.9442 ap=0.0527 recall_at_k=0.3626\n"}
+,{"stream_name":"stdout","time":2604.728108716,"data":"Logistic: + content similarity: log_loss=27.6619 auc=0.9512 ap=0.0602 recall_at_k=0.3861\n"}
+,{"stream_name":"stdout","time":2604.728112176,"data":"Logistic: + prior replies (all features): log_loss=27.5841 auc=0.9512 ap=0.0610 recall_at_k=0.3892\n"}
+,{"stream_name":"stdout","time":2604.728115615,"data":"Logistic: + learned resonance: log_loss=27.9713 auc=0.9464 ap=0.0611 recall_at_k=0.3687\n"}
+,{"stream_name":"stdout","time":2604.72811911,"data":"S-NEM + feed (re-tuned) {'log_loss': 29.2344, 'auc': 0.9503, 'ap': 0.0549, 'recall_at_k': 0.3725} {}\n"}
+,{"stream_name":"stdout","time":2604.728122745,"data":"S-NEM + feed, resonance off {'log_loss': 29.4236, 'auc': 0.9411, 'ap': 0.053, 'recall_at_k': 0.3621} {'log_loss': [0.1892, 0.0696, 0.3061], 'auc': [-0.0092, -0.011, -0.0073], 'ap': [-0.0018, -0.003, -0.0006], 'recall_at_k': [-0.0104, -0.0154, -0.0055]}\n"}
+,{"stream_name":"stdout","time":2604.728143952,"data":"Logistic: activity + community rate {'log_loss': 28.0357, 'auc': 0.9442, 'ap': 0.0527, 'recall_at_k': 0.3626} {'log_loss': [-1.1987, -1.6928, -0.8018], 'auc': [-0.0061, -0.0078, -0.0044], 'ap': [-0.0022, -0.0035, -0.0009], 'recall_at_k': [-0.0099, -0.0147, -0.005]}\n"}
+,{"stream_name":"stdout","time":2604.728164284,"data":"Logistic: + content similarity {'log_loss': 27.6619, 'auc': 0.9512, 'ap': 0.0602, 'recall_at_k': 0.3861} {'log_loss': [-1.5725, -2.1148, -1.142], 'auc': [0.0009, 0.0006, 0.0012], 'ap': [0.0053, 0.0037, 0.007], 'recall_at_k': [0.0136, 0.0079, 0.0192]}\n"}
+,{"stream_name":"stdout","time":2604.728168485,"data":"Logistic: + prior replies (all features) {'log_loss': 27.5841, 'auc': 0.9512, 'ap': 0.061, 'recall_at_k': 0.3892} {'log_loss': [-1.6502, -2.1929, -1.2165], 'auc': [0.0009, 0.0006, 0.0012], 'ap': [0.0061, 0.0042, 0.0082], 'recall_at_k': [0.0167, 0.0105, 0.0228]}\n"}
+,{"stream_name":"stdout","time":2604.728172281,"data":"Logistic: + learned resonance {'log_loss': 27.9713, 'auc': 0.9464, 'ap': 0.0611, 'recall_at_k': 0.3687} {'log_loss': [-1.263, -1.7236, -0.8817], 'auc': [-0.0039, -0.0053, -0.0026], 'ap': [0.0063, 0.0032, 0.0095], 'recall_at_k': [-0.0038, -0.0132, 0.0057]}\n"}
+,{"stream_name":"stdout","time":2604.728176462,"data":"Subreddit activity only {'auc': 0.9411, 'ap': 0.053, 'recall_at_k': 0.3622} {'auc': [-0.0092, -0.011, -0.0073], 'ap': [-0.0018, -0.003, -0.0006], 'recall_at_k': [-0.0103, -0.0153, -0.0054]}\n"}
+,{"stream_name":"stdout","time":2604.728180901,"data":"\n"}
+,{"stream_name":"stderr","time":2607.93419015,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2607.934230362,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2608.340826873,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2608.340862284,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2610.686750092,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2611.998054263,"data":"[NbConvertApp] Writing 329185 bytes to __results__.html\n"}
+]

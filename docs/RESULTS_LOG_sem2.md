@@ -260,3 +260,28 @@ no feed exposure (`SnemRunner.blocked`). Reduction in expected size (95% bootstr
   controlled far more efficiently by post visibility than by blocking users.
 - Local-only caveats: 100 cascades; only the effect on expected size is measured; sizes here are mostly 1-3 so absolute
   changes are small. Bundling with the unverified displacement assumption, treat as model predictions only.
+
+## 10. News/politics transfer with the new model (Kaggle `snem-job-newsfinal`, `results/sem2_news_{new,old}.json`)
+Fandom-calibrated parameters applied to the news graph with NO recalibration. 1,000 calibration / 3,000 evaluation cascades; logistic
+baselines fitted on the news calibration cascades. "old" = beta_f 0.04, boost 1, theta 0.4, alpha 5, cw 0.3; "new" = 0.008, boost 16, 0.9, 10, 0.1.
+| Model | log-loss | AUC | AP | R@100 |
+|---|---|---|---|---|
+| S-NEM old settings | 29.23 | 0.9503 | 0.0549 | 0.3725 |
+| S-NEM new settings | 28.64 | 0.9512 | 0.0645 | 0.3888 |
+| Activity only | n/a | 0.9411 | 0.0530 | 0.3622 |
+| Logistic activity+community | 28.04 | 0.9442 | 0.0527 | 0.3626 |
+| Logistic + content | 27.66 | 0.9512 | 0.0602 | 0.3861 |
+| Logistic all features | 27.58 | 0.9512 | 0.0610 | 0.3892 |
+| Logistic + learned resonance | 28.09 | 0.9467 | 0.0615 | 0.3724 |
+- The new settings improve every metric over the old ones on news too (AP +0.010, R@100 +0.016, log-loss -0.6).
+- New S-NEM vs logistic (S-NEM minus model, bootstrap): AUC tied with +content and all features (0.0000 / 0.0000, intervals include 0); beats activity-only
+  logistic by +0.007; AP is BELOW the logistic with content (-0.0043 [-0.0066,-0.0022]) and all features (-0.0035); log-loss is worse than
+  every logistic (by 0.55 to 1.06). So the ranking win seen on Reddit does not transfer to news: here S-NEM only ties the best logistic on AUC and loses on AP/log-loss.
+- Resonance still matters: switching it off costs AUC -0.0101 [-0.012,-0.0081] and AP -0.0114.
+- Caveat: no news-specific recalibration or tuning was done; the logistic models were fitted on news data, so they have a home-ground advantage.
+
+## 11. Follower graphs: seed boost and feed rescale (`benchmarks/follower_boost.py`, `results/sem2_follower_boost_*.json`)
+Grid feed scale {1,0.5,0.25,0.1} x boost {1,4,16} chosen on calibration log-loss.
+- PolitiFact: selected scale 1 / boost 1 (the existing calibration); no change.
+- BuzzFeed: selected 0.5 / 16. Evaluation (136 cascades) log-loss 294.3 -> 285.4 (change -8.86 [-15.09, -3.50], improved), AUC -0.0014 [-0.0051, +0.0023] (no change),
+  AP -0.0024 [-0.0035, -0.0014] (slightly worse), Recall@k -0.0065 [-0.0116, -0.0025]. As on Reddit, the boost improves calibration, not ranking.
