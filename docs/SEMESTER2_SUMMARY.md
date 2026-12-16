@@ -18,9 +18,15 @@ Full numbers, files and caveats are in `RESULTS_LOG_sem2.md` (sections reference
 | Seven states | Timing favours the full funnel: held-out log-lik −4.79 vs −5.32 for the best three-state, replicated on a second sample (−4.74 vs −5.24) | 5a, 5b |
 | Ranking vs logistic baselines | Re-tuned S-NEM AUC 0.9617 beats every logistic model on AUC and R@100 (like-for-like, same data); log-loss tied | 6c, 6d, 7 |
 
+| Seven-state timing, bootstrap | Seven-state advantage +0.55 to +0.67 held-out log-lik, all 95% CIs exclude 0 (600 eval cascades) | 8 |
+| Interventions | Blocking 300 users: no effect; 3,000 best-chosen: -20% size; feed shares are reallocated (displacement). Down-ranking the root post to x0.25 cuts size to 53% | 9 |
+| News transfer (no recalibration) | New settings beat old on all metrics; AUC only ties the best logistic, AP and log-loss are worse than logistic | 10 |
+| Follower graphs, boost | PolitiFact unchanged; BuzzFeed log-loss improves (-8.9), AUC/AP not | 11 |
+
 ## Not done / next
-- Intervention (seeding, moderation, herd immunity) studies using the calibrated model: not started. Note: with beta_0 = 0 the seed identity barely matters in the feed model; interventions are about the feed.
 - Semantics on BuzzFeed: negative; test a better persona for article sharers (more history per user), or more articles.
-- Seven states: the timing test used reduced variants with their own re-calibrated feed rates; harden with free-form (phase-type) delays and a paired bootstrap over cascades.
-- Re-run the news and Twitter benchmarks with the seed-boost model and re-tuned allocation (not run; the volume/allocation changes were only validated on Reddit).
+- Seven states: free-form (phase-type) delays for the reduced variants (the paired bootstrap is done, section 8).
+- News: recalibrate on news and compare (only the transfer was run); Twitter15/16-type data have no text.
+- Interventions: only expected size on 100 cascades; displacement is a model assumption, untested.
 - Papers, supplement and deck still carry the old numbers; update when ready.
+- LICENSE choice, `data_utils` consolidation and Kaggle key rotation remain with the project owners.

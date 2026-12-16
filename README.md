@@ -65,6 +65,7 @@ overwrite the committed results.
 ## Documentation index
 
 * [`HANDOVER.md`](HANDOVER.md): full handover
+* [`docs/SEMESTER2_SUMMARY.md`](docs/SEMESTER2_SUMMARY.md) and [`docs/RESULTS_LOG_sem2.md`](docs/RESULTS_LOG_sem2.md): semester-2 results (branch `new-work`; they supersede some numbers above)
 * [`docs/WORKLOG.md`](docs/WORKLOG.md): dated log of the post-midterm work
 * [`docs/THEORY_INDEX.md`](docs/THEORY_INDEX.md): every theoretical result, proof location and check
 * [`docs/EXPLORATORY_seven_states.md`](docs/EXPLORATORY_seven_states.md): the open seven-state question
