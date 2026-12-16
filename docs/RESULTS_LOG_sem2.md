@@ -220,3 +220,20 @@ Calibration selects theta 0.9, alpha 10, community weight 0.1 (by log-loss) / co
 Evaluation (3,000 cascades), selected 0.9 | 10 | 0.1 vs the old calibration (0.4 | 5 | 0.3):
 log-loss 21.204 (+0.161 [0.073, 0.265]), **AUC 0.9617 (+0.0025 [0.0017, 0.0033])**, **AP 0.0510 (+0.0073 [0.0050, 0.0097])**, **R@100 0.3497 (+0.0276 [0.018, 0.037])**.
 Final allocation setting adopted: **theta 0.9, alpha 10, community weight 0.1** (with volume scale 0.2, seed boost 16). The 0 vs 0.1 community weight difference is within noise.
+
+## 7. FINAL like-for-like comparison with the logistic baselines (Kaggle `snem-job-finalcmp`) — DONE: the simulator now ranks better
+`benchmarks/final_compare.py`, `results/sem2_final_compare.json`. Everything on identical data: 1,500 calibration cascades (25-27 May) for all fitted parts,
+the same 3,000 evaluation cascades (28-31 May), paired bootstrap. S-NEM + feed with final settings (beta_feed 0.2 x 0.04, seed boost 16, theta 0.9, alpha 10, c_w 0.1, p_a 1, beta_0 0).
+| Model | log-loss | AUC | AP | R@100 | Δ vs S-NEM (AUC / AP / R@100) |
+|---|---|---|---|---|---|
+| **S-NEM + feed (re-tuned)** | 21.22 | **0.9617** | **0.0510** | **0.3497** | |
+| S-NEM, resonance off | 21.24 | 0.9553 | 0.0396 | 0.309 | −0.0064 [−0.0077, −0.0051] / −0.0114 / −0.0407 |
+| Logistic: activity + community rate | 21.55 | 0.9553 | 0.0394 | 0.310 | −0.0064 [−0.008, −0.0047] / −0.0115 / −0.0397 |
+| Logistic: + content similarity | 21.21 | 0.9610 | 0.0478 | 0.338 | −0.0007 [−0.0013, −0.0001] / −0.0032 [−0.0049, −0.0015] / −0.0118 [−0.019, −0.005] |
+| Logistic: + prior replies (all features) | 21.17 | 0.9611 | 0.0491 | 0.336 | −0.0006 [−0.0012, −0.0001] / −0.0019 [−0.0047, +0.0011] / −0.0133 [−0.021, −0.006] |
+| Logistic: + learned resonance (384 weights) | 21.36 | 0.9590 | 0.0501 | 0.333 | −0.0027 [−0.0038, −0.0016] / −0.0009 / −0.0169 |
+| Subreddit activity only | n/a | 0.9553 | 0.0396 | 0.309 | −0.0064 |
+Reading: this reverses the earlier standing (logistic ranked slightly better than the simulator). With allocation re-tuned on a larger calibration set the simulator is
+significantly better than every logistic baseline on AUC and R@100, and on AP against all but the all-features/learned-resonance models (not significant);
+log-loss is tied (differences within ±0.1 with intervals spanning 0). Removing resonance costs 0.0064 AUC [0.0051, 0.0077]: the semantic part is what lifts the
+simulator from the activity-only level (0.9553) to above the logistic models. Caveat: gains over the logistic models are small in absolute terms (0.0006-0.0027 AUC).
