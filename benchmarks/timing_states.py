@@ -67,6 +67,10 @@ def main():
     calib = cs._stream(a.seed, 0).permutation(np.where(is_cal)[0])[:a.n_calib]
     evalc = cs._stream(a.seed, 1).permutation(np.where(~is_cal)[0])[:a.n_eval]
     dc, de = obs_delays(data, calib, raw), obs_delays(data, evalc, raw)
+    # per-cascade observed histograms on the evaluation cascades, for the paired bootstrap
+    Hc = np.stack([np.histogram(np.log10(np.clip(obs_delays(data, [c], raw), 1.0, 29999.0)), bins=EDGES)[0]
+                   for c in evalc]).astype(float)
+    logpm = {}
     pc, pe = hist_pmf(dc), None
     he, _ = np.histogram(np.log10(np.clip(de, 1.0, 29999.0)), bins=EDGES)
     print(f'observed delays: calib n={len(dc)} median {np.median(dc):.0f} min; eval n={len(de)} median {np.median(de):.0f} min', flush=True)
@@ -96,6 +100,7 @@ def main():
         # evaluation: held-out likelihood with the model histogram from evaluation-cascade sims
         pm_e = hist_pmf((se + rng.random(len(se))) * tau)
         lle = float((he * np.log(pm_e)).sum() / he.sum())
+        logpm[name] = np.log(pm_e)
         # also a shape summary
         q = np.percentile((se + 0.5) * tau, [10, 25, 50, 75, 90]) if len(se) else []
         out['variants'][name] = {'tau_min_per_step': tau, 'calib_ll': llc, 'eval_ll': lle,
@@ -103,6 +108,20 @@ def main():
                                  'sim_delay_percentiles_min': [float(x) for x in q]}
         print(f'{name:45s} tau={tau:<5} calib LL {llc:.4f}  eval LL {lle:.4f}  sim pct {np.round(q,0)} ({time.time()-t0:.0f}s)', flush=True)
         json.dump(out, open(a.output, 'w'), indent=1)
+    # paired bootstrap over evaluation cascades: held-out LL per participant, difference to the first variant
+    names = list(logpm); base = names[0]; brng = np.random.default_rng(5); B = 2000
+    idx = brng.integers(0, len(evalc), size=(B, len(evalc)))
+    boot = {}
+    for nm in names:
+        num = (Hc[idx] @ logpm[nm]).sum(1); den = Hc[idx].sum((1, 2))
+        boot[nm] = num / den
+    out['paired_bootstrap_vs_first'] = {}
+    for nm in names[1:]:
+        d = boot[base] - boot[nm]
+        out['paired_bootstrap_vs_first'][nm] = {'delta_ll_mean': float(d.mean()),
+            'ci95': [float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))]}
+        print(f'paired bootstrap, {base} minus {nm}: {d.mean():+.4f} [{np.percentile(d,2.5):+.4f}, {np.percentile(d,97.5):+.4f}]', flush=True)
+    json.dump(out, open(a.output, 'w'), indent=1)
     print('observed percentiles (min) 10/25/50/75/90:', np.percentile(de, [10, 25, 50, 75, 90]).round(0))
 
 

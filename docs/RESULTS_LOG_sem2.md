@@ -237,3 +237,11 @@ Reading: this reverses the earlier standing (logistic ranked slightly better tha
 significantly better than every logistic baseline on AUC and R@100, and on AP against all but the all-features/learned-resonance models (not significant);
 log-loss is tied (differences within ±0.1 with intervals spanning 0). Removing resonance costs 0.0064 AUC [0.0051, 0.0077]: the semantic part is what lifts the
 simulator from the activity-only level (0.9553) to above the logistic models. Caveat: gains over the logistic models are small in absolute terms (0.0006-0.0027 AUC).
+
+## 8. Seven-state timing: paired bootstrap over cascades (`results/sem2_timing_bootstrap.json`)
+`timing_states.py` now bootstraps evaluation cascades (2,000 resamples, model histograms fixed). Run on 600 evaluation /
+200 calibration cascades, 40 replicates. Held-out LL per participant: seven states -4.858, five -5.531, three (two-step delay)
+-5.405, S-I-R one rate -5.430. Seven minus others: +0.674 [0.564, 0.785], +0.548 [0.449, 0.648], +0.574 [0.475, 0.677].
+All intervals exclude 0. Caveat unchanged: every model is far from the empirical histogram (-3.31) and tau is a free scalar,
+so this shows the funnel's delay shape fits better, not that the states are identified. Free-form phase-type delays for the
+reduced models are still not tested.
