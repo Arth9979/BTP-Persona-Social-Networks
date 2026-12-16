@@ -140,3 +140,12 @@ the reduced models, and a paired bootstrap over cascades.
 Replication with another random cascade sample (seed 7; 400 calib / 1,500 eval cascades, 4,239 participants):
 seven states eval LL **−4.735** vs three states (r = 0.94) −5.239 (r = 0.99 identical); gap 0.50 nats/participant, same as seed 42 (0.53).
 File: `results/sem2_timing_replicate_seed7.json`.
+
+## 3d. Volume recalibration, wider grid on Kaggle (Priority 3) — DONE: plateau reached
+Kernel `snem-job-volume2` (`kaggle/jobs/volume2`); `results/sem2_volume_recal2.json`. Grid: scale {0.15,0.2,0.3} x seed_boost {12,16,24,32} x frailty shape {0,2,5}.
+Best on calibration: scale 0.2, seed_boost 16, no frailty (CRPS 1.784 calib). Many neighbours within 0.01, so a flat optimum.
+Evaluation (2,000 cascades): CRPS **1.713** (before 2.024, marginal 1.665), 80% coverage 0.908, **log-loss 21.14** (before 21.55), AUC/AP/R@100 unchanged
+(0.9589 / 0.0425 / 0.321), MAE 2.143 (before 2.134), P(size≥10) 0.041 vs 0.050 actual, P(size 1) 0.381 vs 0.185 actual.
+- Frailty (gamma virality per cascade) does not help (best k = 0); seed-audience boost is what matters.
+- Size distribution now matches the marginal to within 3% CRPS; it still cannot beat it (sizes have little predictable signal, see 3a).
+- Use for the model: `beta_feed = 0.2 x 0.04 = 0.008` for replies, seed audience 16x (= 0.128 for the root post).

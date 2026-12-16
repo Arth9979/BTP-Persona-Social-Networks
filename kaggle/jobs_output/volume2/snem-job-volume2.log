@@ -1,0 +1,36 @@
+[{"stream_name":"stdout","time":1.239858967,"data":"$ benchmarks/frailty_study.py --bundle-dir /kaggle/input/notebooks/arth99/snem-bundle --params /kaggle/working/repo/results/calibrated_cascade_results.params.json --output /kaggle/working/results/volume_recal2.json --scales 0.15,0.2,0.3 --boosts 12,16,24,32 --shapes 0,2,5\n"}
+,{"stream_name":"stdout","time":1812.823047768,"data":"exit 0\n"}
+,{"stream_name":"stdout","time":1812.823950335,"data":"===== /kaggle/working/results/job_0_4241.log\n"}
+,{"stream_name":"stdout","time":1812.824192096,"data":"ize1 0.38/0.19 \u003e=10 0.041/0.048 (555s)\n"}
+,{"stream_name":"stdout","time":1812.824207108,"data":"[calib] scale=0.2 boost=16.0 k=2.0: CRPS 1.8189 (marg 1.7287) mean 3.31/3.85 size1 0.45/0.19 \u003e=10 0.064/0.048 (591s)\n"}
+,{"stream_name":"stdout","time":1812.824213167,"data":"[calib] scale=0.2 boost=16.0 k=5.0: CRPS 1.7928 (marg 1.7287) mean 3.22/3.85 size1 0.41/0.19 \u003e=10 0.055/0.048 (626s)\n"}
+,{"stream_name":"stdout","time":1812.824218807,"data":"[calib] scale=0.2 boost=24.0 k=0.0: CRPS 1.8415 (marg 1.7287) mean 4.16/3.85 size1 0.30/0.19 \u003e=10 0.096/0.048 (665s)\n"}
+,{"stream_name":"stdout","time":1812.824223976,"data":"[calib] scale=0.2 boost=24.0 k=2.0: CRPS 1.8140 (marg 1.7287) mean 4.45/3.85 size1 0.36/0.19 \u003e=10 0.111/0.048 (708s)\n"}
+,{"stream_name":"stdout","time":1812.824229456,"data":"[calib] scale=0.2 boost=24.0 k=5.0: CRPS 1.8108 (marg 1.7287) mean 4.24/3.85 size1 0.33/0.19 \u003e=10 0.101/0.048 (750s)\n"}
+,{"stream_name":"stdout","time":1812.82423453,"data":"[calib] scale=0.2 boost=32.0 k=0.0: CRPS 1.9797 (marg 1.7287) mean 5.20/3.85 size1 0.25/0.19 \u003e=10 0.158/0.048 (793s)\n"}
+,{"stream_name":"stdout","time":1812.824239693,"data":"[calib] scale=0.2 boost=32.0 k=2.0: CRPS 1.9180 (marg 1.7287) mean 5.47/3.85 size1 0.32/0.19 \u003e=10 0.154/0.048 (837s)\n"}
+,{"stream_name":"stdout","time":1812.824244917,"data":"[calib] scale=0.2 boost=32.0 k=5.0: CRPS 1.9580 (marg 1.7287) mean 5.29/3.85 size1 0.28/0.19 \u003e=10 0.155/0.048 (880s)\n"}
+,{"stream_name":"stdout","time":1812.824249868,"data":"[calib] scale=0.3 boost=12.0 k=0.0: CRPS 1.7937 (marg 1.7287) mean 3.54/3.85 size1 0.36/0.19 \u003e=10 0.063/0.048 (917s)\n"}
+,{"stream_name":"stdout","time":1812.824254924,"data":"[calib] scale=0.3 boost=12.0 k=2.0: CRPS 1.8214 (marg 1.7287) mean 3.97/3.85 size1 0.42/0.19 \u003e=10 0.090/0.048 (957s)\n"}
+,{"stream_name":"stdout","time":1812.824260154,"data":"[calib] scale=0.3 boost=12.0 k=5.0: CRPS 1.7989 (marg 1.7287) mean 3.70/3.85 size1 0.39/0.19 \u003e=10 0.079/0.048 (995s)\n"}
+,{"stream_name":"stdout","time":1812.824265199,"data":"[calib] scale=0.3 boost=16.0 k=0.0: CRPS 1.8685 (marg 1.7287) mean 4.38/3.85 size1 0.30/0.19 \u003e=10 0.114/0.048 (1036s)\n"}
+,{"stream_name":"stdout","time":1812.824270269,"data":"[calib] scale=0.3 boost=16.0 k=2.0: CRPS 1.8411 (marg 1.7287) mean 5.08/3.85 size1 0.36/0.19 \u003e=10 0.126/0.048 (1081s)\n"}
+,{"stream_name":"stdout","time":1812.824275306,"data":"[calib] scale=0.3 boost=16.0 k=5.0: CRPS 1.8553 (marg 1.7287) mean 4.55/3.85 size1 0.33/0.19 \u003e=10 0.116/0.048 (1123s)\n"}
+,{"stream_name":"stdout","time":1812.82428009,"data":"[calib] scale=0.3 boost=24.0 k=0.0: CRPS 2.1530 (marg 1.7287) mean 6.04/3.85 size1 0.23/0.19 \u003e=10 0.203/0.048 (1169s)\n"}
+,{"stream_name":"stdout","time":1812.824283545,"data":"[calib] scale=0.3 boost=24.0 k=2.0: CRPS 2.0932 (marg 1.7287) mean 6.85/3.85 size1 0.30/0.19 \u003e=10 0.194/0.048 (1218s)\n"}
+,{"stream_name":"stdout","time":1812.824286793,"data":"[calib] scale=0.3 boost=24.0 k=5.0: CRPS 2.1176 (marg 1.7287) mean 6.30/3.85 size1 0.26/0.19 \u003e=10 0.200/0.048 (1266s)\n"}
+,{"stream_name":"stdout","time":1812.824290893,"data":"[calib] scale=0.3 boost=32.0 k=0.0: CRPS 2.6912 (marg 1.7287) mean 7.78/3.85 size1 0.19/0.19 \u003e=10 0.286/0.048 (1316s)\n"}
+,{"stream_name":"stdout","time":1812.824313823,"data":"[calib] scale=0.3 boost=32.0 k=2.0: CRPS 2.4920 (marg 1.7287) mean 8.74/3.85 size1 0.25/0.19 \u003e=10 0.257/0.048 (1371s)\n"}
+,{"stream_name":"stdout","time":1812.824319317,"data":"[calib] scale=0.3 boost=32.0 k=5.0: CRPS 2.5223 (marg 1.7287) mean 8.08/3.85 size1 0.22/0.19 \u003e=10 0.272/0.048 (1423s)\n"}
+,{"stream_name":"stdout","time":1812.824323752,"data":"best on calibration: 0.2|16.0|0.0\n"}
+,{"stream_name":"stdout","time":1812.824328896,"data":"[eval] 1.0|1.0|0.0: CRPS 2.0237 (marg 1.6646) cov80 0.823 size1 0.64/0.18 \u003e=10 0.039/0.050 metrics {'log_loss': 21.550182465192442, 'auc': 0.9589460746896834, 'ap': 0.04246811988724696, 'recall_at_k': 0.3208498804056432, 'abs_err': 2.134242262807976, 'f1': 0.5713896056950757}\n"}
+,{"stream_name":"stdout","time":1812.82433479,"data":"[eval] 0.2|16.0|0.0: CRPS 1.7129 (marg 1.6646) cov80 0.908 size1 0.38/0.18 \u003e=10 0.041/0.050 metrics {'log_loss': 21.13656641938281, 'auc': 0.9589460746896834, 'ap': 0.04246811988724696, 'recall_at_k': 0.3208498804056432, 'abs_err': 2.142919331332084, 'f1': 0.5713896056950757}\n"}
+,{"stream_name":"stdout","time":1812.824339645,"data":"done 1804.1173663139343\n"}
+,{"stream_name":"stdout","time":1812.824343411,"data":"\n"}
+,{"stream_name":"stderr","time":1815.984044439,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1815.984089757,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1816.351597419,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1816.351627663,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1818.441008939,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1819.88766908,"data":"[NbConvertApp] Writing 320876 bytes to __results__.html\n"}
+]
