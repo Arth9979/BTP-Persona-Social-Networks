@@ -1,0 +1,62 @@
+{
+ "observed": {
+  "calib_n": 1138,
+  "eval_n": 5671,
+  "median_min": 167.93333333333334,
+  "ref_empirical_heldout_ll": -3.217439785429194
+ },
+ "variants": {
+  "Seven states (calibrated model)": {
+   "tau_min_per_step": 8,
+   "calib_ll": -4.525125363600126,
+   "eval_ll": -4.756113483253098,
+   "n_sim_participants_eval": 164048,
+   "sim_delay_percentiles_min": [
+    68.0,
+    116.0,
+    204.0,
+    364.0,
+    564.0
+   ]
+  },
+  "Five states S-E-V-I-R": {
+   "tau_min_per_step": 8,
+   "calib_ll": -4.936926831936071,
+   "eval_ll": -5.449289751609249,
+   "n_sim_participants_eval": 335370,
+   "sim_delay_percentiles_min": [
+    124.0,
+    204.0,
+    380.0,
+    652.0,
+    916.0
+   ]
+  },
+  "Three states S-I-R (two-step delay)": {
+   "tau_min_per_step": 8,
+   "calib_ll": -4.834291800552407,
+   "eval_ll": -5.316012021821821,
+   "n_sim_participants_eval": 348812,
+   "sim_delay_percentiles_min": [
+    84.0,
+    164.0,
+    332.0,
+    596.0,
+    868.0
+   ]
+  },
+  "S-I-R, one recovery rate for all users": {
+   "tau_min_per_step": 8,
+   "calib_ll": -4.869315604534016,
+   "eval_ll": -5.3378281651996184,
+   "n_sim_participants_eval": 401330,
+   "sim_delay_percentiles_min": [
+    84.0,
+    156.0,
+    308.0,
+    548.0,
+    820.0
+   ]
+  }
+ }
+}

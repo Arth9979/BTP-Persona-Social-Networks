@@ -1,0 +1,10 @@
+observed delays: calib n=891 median 217 min; eval n=2813 median 154 min
+empirical-histogram reference held-out LL/participant: -3.2601
+Three states, delay rate r=0.94               tau=8     calib LL -4.6862  eval LL -5.3223  sim pct [ 84. 164. 340. 604. 876.] (116s)
+Three states, delay rate r=0.5                tau=8     calib LL -4.7343  eval LL -5.3728  sim pct [100. 188. 356. 620. 892.] (117s)
+Three states, delay rate r=0.3                tau=8     calib LL -4.8165  eval LL -5.4881  sim pct [124. 212. 396. 660. 916.] (116s)
+Three states, delay rate r=0.2                tau=8     calib LL -4.9166  eval LL -5.6128  sim pct [156. 244. 428. 692. 948.] (115s)
+Three states, delay rate r=0.1                tau=8     calib LL -5.2302  eval LL -5.9947  sim pct [ 220.  332.  532.  796. 1012.] (120s)
+Three states, delay rate r=0.05               tau=8     calib LL -5.5425  eval LL -6.4475  sim pct [ 316.  452.  668.  908. 1076.] (106s)
+Seven states (calibrated model)               tau=8     calib LL -5.3107  eval LL -6.1460  sim pct [ 300.  420.  604.  828. 1020.] (46s)
+observed percentiles (min) 10/25/50/75/90: [  9.  35. 154. 406. 763.]

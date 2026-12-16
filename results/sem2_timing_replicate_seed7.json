@@ -1,0 +1,49 @@
+{
+ "observed": {
+  "calib_n": 1188,
+  "eval_n": 4239,
+  "median_min": 162.88333333333333,
+  "ref_empirical_heldout_ll": -3.2081946519682565
+ },
+ "variants": {
+  "Seven states (calibrated model)": {
+   "tau_min_per_step": 8,
+   "calib_ll": -4.328225904077958,
+   "eval_ll": -4.735364194740936,
+   "n_sim_participants_eval": 83987,
+   "sim_delay_percentiles_min": [
+    68.0,
+    116.0,
+    212.0,
+    364.0,
+    564.0
+   ]
+  },
+  "Three states, delay rate r=0.94": {
+   "tau_min_per_step": 8,
+   "calib_ll": -4.620660078357091,
+   "eval_ll": -5.238637397509106,
+   "n_sim_participants_eval": 177670,
+   "sim_delay_percentiles_min": [
+    84.0,
+    164.0,
+    332.0,
+    604.0,
+    876.0
+   ]
+  },
+  "Three states, delay rate r=0.99": {
+   "tau_min_per_step": 8,
+   "calib_ll": -4.621030204037733,
+   "eval_ll": -5.238628656118521,
+   "n_sim_participants_eval": 177658,
+   "sim_delay_percentiles_min": [
+    84.0,
+    164.0,
+    332.0,
+    604.0,
+    876.0
+   ]
+  }
+ }
+}

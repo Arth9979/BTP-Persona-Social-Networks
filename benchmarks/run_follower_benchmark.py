@@ -43,9 +43,12 @@ def beta0_profile(data, calib_idx, cfg, n_sims, steps, seed):
     out = {}
     for b in grid['beta_0']:
         runner.configure(**{**cfg, 'beta_0': b})
-        res = cs.evaluate(data, calib_idx,
-                          lambda c, rng: runner.probs(c, rng, n_sims, steps),
-                          seed, 77, abort_size=cs.MAX_MEAN_SIZE)
+        try:
+            res = cs.evaluate(data, calib_idx,
+                              lambda c, rng: runner.probs(c, rng, n_sims, steps),
+                              seed, 77, abort_size=cs.MAX_MEAN_SIZE)
+        except RuntimeError:      # runaway spread: treated as rejected
+            res = None
         out[str(b)] = (None if res is None else
                        {'log_loss': float(res['log_loss'].mean()),
                         'mean_size': float(res['pred_size'].mean()),

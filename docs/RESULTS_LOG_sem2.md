@@ -1,0 +1,142 @@
+# Semester-2 results log
+
+Running record of every experiment run after the handover. Newest at the bottom.
+Report/paper editing is deliberately deferred; this file only tracks results.
+
+| # | Date | Experiment | Where | Status |
+|---|---|---|---|---|
+| 1 | 2026-12-16 | BuzzFeed full evaluation (fixed `beta0_profile`) | Kaggle `snem-fakenews` v2 | DONE |
+
+## 2. Semantics beyond activity (Priority 2) — DONE
+Script `benchmarks/semantics_beyond_activity.py`, output `results/sem2_semantics_beyond_activity.json`.
+3,000 random evaluation cascades (28-31 May), candidates = all users with a persona except the root author.
+Users are matched on (subreddit-activity bucket x total-activity bucket); AUC is computed inside strata and pooled.
+0.5 = content carries no information once activity is equal.
+
+| Score | AUC within activity strata | 95% CI (cascade bootstrap) |
+|---|---|---|
+| cos(persona, root comment) | **0.637** | [0.622, 0.652] |
+| cos(persona, blended meme, w=0.3) | 0.637 | [0.623, 0.651] |
+| cos(persona, subreddit centroid) | 0.555 | [0.542, 0.571] |
+| random (control) | 0.486 | [0.473, 0.499] |
+
+Reading: with activity held equal, semantics still ranks participants well above chance (0.64).
+The global AUC gain from content is only +0.004..0.006 (robustness_states_learned) because the activity ordering
+already carries most of the global AUC; the within-activity test is the sharper evidence. Control sits at ~0.49
+(within 2 SE of 0.5; ties/stratum edge effects), so the 0.64 is a 0.15 gap over control.
+
+## 3a. Cascade size, covariate models (Priority 3) — DONE (negative-ish)
+Script `benchmarks/size_models.py`, output `results/sem2_size_models.json`. Fit on cascades before 28 May (9,206), scored on
+28-31 May (9,340), target = participants with a persona (incl. root), MAE, cascade bootstrap.
+
+| Model | MAE | Δ vs constant median |
+|---|---|---|
+| constant median (3) | 2.117 [2.026, 2.217] | 0 |
+| constant mean | 2.428 | +0.311 |
+| community median | 2.091 | −0.026 [−0.039, −0.013] |
+| GBM (author, community, time) | 2.087 | −0.031 |
+| GBM + root-comment embedding (PCA16) | 2.070 | −0.047 [−0.059, −0.035] |
+| same, rounded to integer | **2.062** [1.971, 2.163] | −0.055 [−0.069, −0.041] |
+
+Reading: sizes are small, noisy counts (median 3). The best covariate model only buys 0.05 MAE (2.6%) over a constant, so
+point-size prediction has a floor near 2.06. The simulator (2.15) is within 0.03 of a constant. Point MAE is the wrong
+place to look for gains; next is the simulator's size *distribution* (3b).
+
+## 1. BuzzFeed full evaluation (Priority 1) — DONE
+Fix: `beta0_profile` now catches `RuntimeError` (runaway spread) and records the setting as rejected.
+Rerun on Kaggle (`snem-fakenews` v2) with saved calibration. Files: `results/replication_follower/follower_BuzzFeed.{json,md,log,params.json}`.
+132 calibration / 136 evaluation cascades (7,290 users, 211,348 edges). Mean eval size 50.4 (median 22).
+
+| Method | AUC | Avg. precision | Recall@100 | MAE | eval log-loss |
+|---|---|---|---|---|---|
+| IC (p=0.01) | 0.502 [0.488, 0.514] | 0.0082 | 0.014 | 46.2 | 628.7 |
+| S-NEM + feed (calibrated) | **0.753** [0.728, 0.777] | 0.0747 | 0.235 | 44.2 | 296.6 |
+| ... resonance off (alpha=0) | 0.753 [0.727, 0.778] | 0.0672 | 0.218 | 40.5 | 286.2 |
+| ... network off (beta_0=0) | 0.754 [0.727, 0.780] | 0.0779 | 0.241 | 41.5 | 311.8 |
+| S-NEM network only | 0.514 | 0.0085 | 0.024 | 113.7 | — |
+| Content similarity only | 0.701 [0.672, 0.731] | 0.0693 | 0.172 | — | — |
+| Subreddit-activity only | 0.760 [0.738, 0.782] | 0.0723 | 0.237 | — | — |
+| Constant size (median) | — | — | — | 40.1 | — |
+
+beta_0 profile (calibration log-loss, rest fixed): 0 → 260.9; **0.001 → 253.8**; 0.003 → 431.0; 0.01 → 7,804; ≥0.03 rejected (runaway).
+Calibrated beta_0 = 0.001, beta_feed = 0.08, alpha 5, theta 0.5.
+
+Honest reading (supersedes the 0.82 calibration-AUC number in the deck):
+- Feed vs IC: +0.25 AUC [0.224, 0.279], robust.
+- Network channel: lowers evaluation log-loss (311.8 → 296.6, 5%) and calibration log-loss (260.9 → 253.8), but
+  **does not change AUC** (0.753 vs 0.754). So the follower network helps *calibration of size/probabilities*, not ranking.
+  The effective beta_0 window is tiny (0.001); 0.003 already explodes (R0 > 1).
+- Resonance adds nothing on BuzzFeed (alpha=0 gives the same AUC, better log-loss); content similarity alone (0.701)
+  is below activity alone (0.760). Small sample (136), so intervals are wide.
+- The deck's "beta_0 non-zero and improves" statement holds for log-loss only (BuzzFeed small, PolitiFact larger), not ranking.
+Same pattern on PolitiFact (full evaluation, earlier run): network on vs off → eval log-loss 153.5 vs 160.8, AUC 0.7006 vs 0.7056
+(no ranking gain). **Network channel on follower graphs = better probability calibration, not better ranking.**
+
+## 3b. Simulator size distribution (Priority 3) — FINDING: badly underdispersed
+`benchmarks/size_distribution.py` + `analyze_size_distribution.py`; `results/sem2_size_dist.npz`, `..._analysis.json`.
+Calibrated feed model, 100 replicates per cascade, 9,340 evaluation cascades.
+- Mean predicted size 2.40 vs actual 3.89.
+- Share of replicates with size 1 (seed only): **64%** vs actual **17%**.
+- Spread across cascades of the predicted median: 0.07 vs actual SD 5.1 (the model predicts almost the same size for every cascade).
+- CRPS: simulator 2.056 vs marginal-distribution baseline 1.675 (diff +0.38 [0.37, 0.40]: simulator is *worse*).
+- Replicate-median MAE 2.89 (worse than constant 2.12), isotonic recalibration of median/mean does not help (2.43/2.56).
+- 80% interval coverage 0.82 (coincidentally right, intervals are wide for the wrong reason).
+Cause: beta_feed was calibrated for per-user log-loss, which prefers a small total mass; the size distribution then misses
+cascades that take off. Plan: separate volume (beta_feed, cascade-level frailty) from allocation (alpha, theta, ...) and
+calibrate volume on the size distribution (CRPS). Simulator support added: `frailty_shape` (gamma virality multiplier per
+cascade, 0 = off) and `last_sizes`.
+
+## 3c. Volume recalibration (Priority 3) — DONE: size distribution fixed to par with the marginal, ranking unchanged
+Diagnosis: the calibrated simulator treated the root like any other infectious user, so 64% of replicates died at the seed.
+Real threads: the root post gets a larger audience than later replies. Added to the simulator (fast path, default off/1):
+`seed_boost` (feed-rate multiplier for the seed) and `frailty_shape` (gamma virality per cascade). Script
+`benchmarks/frailty_study.py`; output `results/sem2_volume_recal.{json,log}`. Allocation parameters (alpha, theta, c_w, audience
+power) kept at their log-loss calibration; only the volume parameters (feed-rate scale, seed boost) re-chosen on calibration CRPS (400 cascades),
+grid scale {0.3,0.5,0.75,1} x boost {1.5..12}. Best: **scale 0.3, seed_boost 12** (grid edge for boost → could go higher).
+
+Evaluation (2,000 cascades):
+| | CRPS (lower better) | 80% coverage | P(size 1) pred/actual | P(size≥10) pred/actual | log-loss | AUC | AP | R@100 | MAE (mean size) |
+|---|---|---|---|---|---|---|---|---|---|
+| calibrated (before) | 2.024 | 0.823 | 0.64 / 0.18 | 0.039 / 0.050 | 21.55 | 0.9589 | 0.0425 | 0.321 | 2.13 |
+| volume-recalibrated | **1.712** | 0.929 | 0.36 / 0.18 | 0.066 / 0.050 | **21.06** | 0.9589 | 0.0425 | 0.321 | 2.27 |
+| marginal size distribution (no model) | 1.665 | | | | | | | | |
+
+Reading: the CRPS gap to the marginal falls from +0.36 to +0.05; log-loss improves by 0.49; AUC identical to 4 digits
+(ranking is set by allocation, not volume). Still not better than the marginal: cascade size has little predictable
+signal beyond the community (see 3a). Singletons still over-predicted (0.36 vs 0.18).
+
+## 5a. Seven states: timing test (Priority 5) — first result
+Script `benchmarks/timing_states.py`; simulator now records `last_join_steps`. Observed: reply delays of 5,671 evaluation
+participants (median 168 min). tau (minutes/step) fitted on calibration, held-out log-likelihood per participant of the log-delay histogram.
+| Variant | tau | calib LL | eval LL |
+|---|---|---|---|
+| Seven states | 8 | −4.525 | **−4.756** |
+| Five states S-E-V-I-R | 8 | −4.937 | −5.449 |
+| Three states (two-step delay) | 8 | −4.834 | −5.316 |
+| S-I-R one rate | 8 | −4.869 | −5.338 |
+| empirical histogram reference | | | −3.217 |
+First evidence *for* the funnel (+0.56 nats over the three-state), but the reduced variants had fixed delay rates, so a delay-rate sweep for the three-state follows (`results/sem2_timing_sweep.*`). All models are far from the empirical reference (real delays have much more mass below 45 min).
+
+## 5b. Seven states: timing sweep with tuned delay rate (Priority 5) — result favours the funnel
+`results/sem2_timing_sweep.{json,log}` (first attempt `*_INVALID_order*` kept: the shared runner leaked three-state overrides into the
+seven-state row, fixed by running seven states first; note for any future use of `timing_states.py`).
+300 calibration / 1,000 evaluation cascades, 2,813 evaluation participants (median delay 154 min), tau fitted per variant on calibration.
+| Variant | calib LL | eval LL (per participant) | sim delay pct 10/25/50/75/90 (min) |
+|---|---|---|---|
+| **Seven states** | −4.359 | **−4.793** | 68 / 116 / 212 / 372 / 580 |
+| Three states, delay rate 0.94 (fastest allowed) | −4.686 | −5.323 | 84 / 164 / 340 / 604 / 876 |
+| ... r = 0.5 | −4.733 | −5.373 | |
+| ... r = 0.3 | −4.817 | −5.487 | |
+| ... r = 0.2 | −4.915 | −5.613 | |
+| ... r = 0.1 | −5.221 | −5.995 | |
+| ... r = 0.05 | −5.542 | −6.436 | |
+| observed | | (empirical-histogram reference −3.260) | 9 / 35 / 154 / 406 / 763 |
+Reading: tuning the three-state delay rate does not close the gap (best is the boundary r = 0.94, still 0.53 nats/participant worse
+than seven states, over 2,813 participants). The V and P stages produce a delay shape (shorter early mass, thinner tail) that a
+single delay stage cannot. This is the first data-based evidence for the seven-state funnel. Caveats: all models are far from the
+empirical histogram (−3.26): real delays have much more mass below 45 min and a heavier tail; the reduced variants also differ in
+their re-calibrated feed rates; one dataset (Reddit). Follow-up that would harden it: free-form delay (phase-type with 2-3 free rates) for
+the reduced models, and a paired bootstrap over cascades.
+Replication with another random cascade sample (seed 7; 400 calib / 1,500 eval cascades, 4,239 participants):
+seven states eval LL **−4.735** vs three states (r = 0.94) −5.239 (r = 0.99 identical); gap 0.50 nats/participant, same as seed 42 (0.53).
+File: `results/sem2_timing_replicate_seed7.json`.

@@ -1,0 +1,4 @@
+cos(persona, root comment)                 0.6369 [0.6217, 0.6519]
+cos(persona, blended meme, w=0.3)          0.6366 [0.6225, 0.6511]
+cos(persona, subreddit centroid)           0.5554 [0.5415, 0.5706]
+random score (control)                     0.4856 [0.4728, 0.4989]

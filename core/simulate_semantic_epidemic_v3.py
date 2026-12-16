@@ -171,6 +171,8 @@ class SNEM7State:
         self.meme_mutation_rate = meme_mutation_rate
         self.omega_0 = omega_0
         self.beta_feed = beta_feed
+        self.seed_boost = 1.0        # feed-rate multiplier for the seed (root post visibility), fast simulator only
+        self.frailty_shape = 0.0     # >0: gamma virality multiplier per cascade (run_monte_carlo_fast)
         self._feed_audience_arg = feed_audience
         self.feed_audience = None
 
@@ -856,6 +858,11 @@ class SNEM7State:
         if feed:
             cum_psi = np.cumsum(self.feed_share)
             psi_total = float(cum_psi[-1])
+        # cascade-level virality (frailty): each simulated cascade multiplies the
+        # feed rate by Gamma(shape, 1/shape) (mean 1).  shape = 0 means off.
+        fr = getattr(self, 'frailty_shape', 0.0)
+        gmul = (rng.gamma(fr, 1.0 / fr, size=n_sims) if fr and fr > 0
+                else np.ones(n_sims))
         expo = np.zeros(N) if return_exposure else None
         feed_x = []
 
@@ -864,6 +871,7 @@ class SNEM7State:
         active = np.arange(n_sims, dtype=np.int64) * N + seed_idx
         state[active] = 1
         ever[active] = True
+        tfirst = np.zeros(n_sims * N, dtype=np.int32)    # 0 = seed or never
 
         for step in range(steps):
             if active.size == 0:
@@ -903,11 +911,14 @@ class SNEM7State:
                     new_E = uk[rng.random(uk.size) < q]
 
                 if feed:
-                    x_sim = np.bincount(base // N, weights=wt,
+                    wfeed = wt
+                    if self.seed_boost != 1.0:       # the root post is shown to a larger audience
+                        wfeed = wt * np.where(nd == seed_idx, self.seed_boost, 1.0)
+                    x_sim = np.bincount(base // N, weights=wfeed,
                                         minlength=n_sims) * age
                     if expo is not None:
                         feed_x.append(x_sim[x_sim > 0])
-                    k = rng.poisson(self.beta_feed * x_sim)
+                    k = rng.poisson(self.beta_feed * gmul * x_sim)
                     k_total = int(k.sum())
                     if k_total:
                         who = np.searchsorted(
@@ -953,13 +964,18 @@ class SNEM7State:
                     new[m] = np.where(u_ < self.omega[n_], 0, 6)
 
             state[active] = new
-            ever[active[(new >= 3) & (new <= 5)]] = True
+            _hit = active[(new >= 3) & (new <= 5)]
+            _fresh = _hit[~ever[_hit]]
+            tfirst[_fresh] = step + 1            # step at which the user first takes part
+            ever[_hit] = True
             keep = (new != 0) if has_omega else (new != 6)
             active = active[keep]
             if new_E is not None and new_E.size:
                 state[new_E] = 1
                 active = np.concatenate([active, new_E])
 
+        self.last_join_steps = tfirst[tfirst > 0]          # join step of every non-seed participant
+        self.last_sizes = ever.reshape(n_sims, N).sum(axis=1)   # per-replicate cascade size
         p_active = ever.reshape(n_sims, N).mean(axis=0)
         if not return_exposure:
             return p_active

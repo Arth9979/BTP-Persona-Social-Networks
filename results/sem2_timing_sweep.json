@@ -1,0 +1,101 @@
+{
+ "observed": {
+  "calib_n": 891,
+  "eval_n": 2813,
+  "median_min": 154.08333333333334,
+  "ref_empirical_heldout_ll": -3.2600653049716897
+ },
+ "variants": {
+  "Seven states (calibrated model)": {
+   "tau_min_per_step": 8,
+   "calib_ll": -4.35930998119977,
+   "eval_ll": -4.793323244816678,
+   "n_sim_participants_eval": 55816,
+   "sim_delay_percentiles_min": [
+    68.0,
+    116.0,
+    212.0,
+    372.0,
+    580.0
+   ]
+  },
+  "Three states, delay rate r=0.94": {
+   "tau_min_per_step": 8,
+   "calib_ll": -4.686100892318233,
+   "eval_ll": -5.322542900203283,
+   "n_sim_participants_eval": 118696,
+   "sim_delay_percentiles_min": [
+    84.0,
+    164.0,
+    340.0,
+    604.0,
+    876.0
+   ]
+  },
+  "Three states, delay rate r=0.5": {
+   "tau_min_per_step": 8,
+   "calib_ll": -4.733385979395581,
+   "eval_ll": -5.373181755640365,
+   "n_sim_participants_eval": 112376,
+   "sim_delay_percentiles_min": [
+    100.0,
+    188.0,
+    356.0,
+    620.0,
+    892.0
+   ]
+  },
+  "Three states, delay rate r=0.3": {
+   "tau_min_per_step": 8,
+   "calib_ll": -4.817179327491469,
+   "eval_ll": -5.487389665671175,
+   "n_sim_participants_eval": 111526,
+   "sim_delay_percentiles_min": [
+    124.0,
+    212.0,
+    396.0,
+    660.0,
+    916.0
+   ]
+  },
+  "Three states, delay rate r=0.2": {
+   "tau_min_per_step": 8,
+   "calib_ll": -4.914969750825722,
+   "eval_ll": -5.6129922775695045,
+   "n_sim_participants_eval": 107133,
+   "sim_delay_percentiles_min": [
+    156.0,
+    244.0,
+    428.0,
+    692.0,
+    948.0
+   ]
+  },
+  "Three states, delay rate r=0.1": {
+   "tau_min_per_step": 8,
+   "calib_ll": -5.220541471429415,
+   "eval_ll": -5.994825764284743,
+   "n_sim_participants_eval": 93355,
+   "sim_delay_percentiles_min": [
+    220.0,
+    332.0,
+    532.0,
+    796.0,
+    1012.0
+   ]
+  },
+  "Three states, delay rate r=0.05": {
+   "tau_min_per_step": 8,
+   "calib_ll": -5.542390216700978,
+   "eval_ll": -6.436030256735784,
+   "n_sim_participants_eval": 71169,
+   "sim_delay_percentiles_min": [
+    316.0,
+    452.0,
+    668.0,
+    908.0,
+    1076.0
+   ]
+  }
+ }
+}

@@ -1,0 +1,28 @@
+[calib] scale=0.3 boost=1.5 k=0.0: CRPS 2.4669 (marg 1.7287) mean 1.33/3.85 size1 0.79/0.19 >=10 0.000/0.048 (25s)
+[calib] scale=0.3 boost=2.0 k=0.0: CRPS 2.3723 (marg 1.7287) mean 1.44/3.85 size1 0.74/0.19 >=10 0.001/0.048 (50s)
+[calib] scale=0.3 boost=3.0 k=0.0: CRPS 2.2235 (marg 1.7287) mean 1.65/3.85 size1 0.66/0.19 >=10 0.001/0.048 (83s)
+[calib] scale=0.3 boost=5.0 k=0.0: CRPS 1.9992 (marg 1.7287) mean 2.06/3.85 size1 0.55/0.19 >=10 0.008/0.048 (118s)
+[calib] scale=0.3 boost=8.0 k=0.0: CRPS 1.8395 (marg 1.7287) mean 2.70/3.85 size1 0.44/0.19 >=10 0.025/0.048 (157s)
+[calib] scale=0.3 boost=12.0 k=0.0: CRPS 1.7937 (marg 1.7287) mean 3.54/3.85 size1 0.36/0.19 >=10 0.063/0.048 (200s)
+[calib] scale=0.5 boost=1.5 k=0.0: CRPS 2.2541 (marg 1.7287) mean 1.64/3.85 size1 0.70/0.19 >=10 0.004/0.048 (233s)
+[calib] scale=0.5 boost=2.0 k=0.0: CRPS 2.1428 (marg 1.7287) mean 1.83/3.85 size1 0.64/0.19 >=10 0.006/0.048 (267s)
+[calib] scale=0.5 boost=3.0 k=0.0: CRPS 1.9714 (marg 1.7287) mean 2.23/3.85 size1 0.55/0.19 >=10 0.015/0.048 (303s)
+[calib] scale=0.5 boost=5.0 k=0.0: CRPS 1.8025 (marg 1.7287) mean 3.05/3.85 size1 0.44/0.19 >=10 0.047/0.048 (344s)
+[calib] scale=0.5 boost=8.0 k=0.0: CRPS 1.8464 (marg 1.7287) mean 4.28/3.85 size1 0.33/0.19 >=10 0.111/0.048 (392s)
+[calib] scale=0.5 boost=12.0 k=0.0: CRPS 2.1026 (marg 1.7287) mean 5.93/3.85 size1 0.26/0.19 >=10 0.203/0.048 (447s)
+[calib] scale=0.75 boost=1.5 k=0.0: CRPS 2.0333 (marg 1.7287) mean 2.19/3.85 size1 0.61/0.19 >=10 0.025/0.048 (485s)
+[calib] scale=0.75 boost=2.0 k=0.0: CRPS 1.9436 (marg 1.7287) mean 2.56/3.85 size1 0.55/0.19 >=10 0.037/0.048 (530s)
+[calib] scale=0.75 boost=3.0 k=0.0: CRPS 1.8266 (marg 1.7287) mean 3.38/3.85 size1 0.45/0.19 >=10 0.075/0.048 (576s)
+[calib] scale=0.75 boost=5.0 k=0.0: CRPS 1.8890 (marg 1.7287) mean 4.83/3.85 size1 0.35/0.19 >=10 0.146/0.048 (630s)
+[calib] scale=0.75 boost=8.0 k=0.0: CRPS 2.3679 (marg 1.7287) mean 7.16/3.85 size1 0.26/0.19 >=10 0.255/0.048 (693s)
+[calib] scale=0.75 boost=12.0 k=0.0: CRPS 3.3503 (marg 1.7287) mean 10.07/3.85 size1 0.20/0.19 >=10 0.368/0.048 (767s)
+[calib] scale=1.0 boost=1.5 k=0.0: CRPS 1.9188 (marg 1.7287) mean 3.11/3.85 size1 0.55/0.19 >=10 0.065/0.048 (812s)
+[calib] scale=1.0 boost=2.0 k=0.0: CRPS 1.8707 (marg 1.7287) mean 3.78/3.85 size1 0.49/0.19 >=10 0.097/0.048 (856s)
+[calib] scale=1.0 boost=3.0 k=0.0: CRPS 1.9244 (marg 1.7287) mean 5.10/3.85 size1 0.40/0.19 >=10 0.151/0.048 (905s)
+[calib] scale=1.0 boost=5.0 k=0.0: CRPS 2.4582 (marg 1.7287) mean 7.81/3.85 size1 0.29/0.19 >=10 0.263/0.048 (965s)
+[calib] scale=1.0 boost=8.0 k=0.0: CRPS 3.6410 (marg 1.7287) mean 11.68/3.85 size1 0.22/0.19 >=10 0.388/0.048 (1036s)
+[calib] scale=1.0 boost=12.0 k=0.0: CRPS 5.5996 (marg 1.7287) mean 16.62/3.85 size1 0.17/0.19 >=10 0.497/0.048 (1120s)
+best on calibration: 0.3|12.0|0.0
+[eval] 1.0|1.0|0.0: CRPS 2.0237 (marg 1.6646) cov80 0.823 size1 0.64/0.18 >=10 0.039/0.050 metrics {'log_loss': 21.550182465188936, 'auc': 0.9589460746896834, 'ap': 0.04246811988724696, 'recall_at_k': 0.3208498804056432, 'abs_err': 2.1342422628076037, 'f1': 0.5713896056950757}
+[eval] 0.3|12.0|0.0: CRPS 1.7117 (marg 1.6646) cov80 0.929 size1 0.36/0.18 >=10 0.066/0.050 metrics {'log_loss': 21.064550355073862, 'auc': 0.9589460746896834, 'ap': 0.04246811988724696, 'recall_at_k': 0.3208498804056432, 'abs_err': 2.2706268412057242, 'f1': 0.5715868279172979}
+done 1491.8773655891418

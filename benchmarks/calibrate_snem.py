@@ -282,6 +282,8 @@ class SnemRunner:
             d.nodes[d.c_root[c]], steps=steps, n_sims=n_sims, rng=rng,
             return_exposure=True)
         self.sizes_active.append(float(p_active.sum()))
+        self.size_samples = getattr(self, 'size_samples', [])
+        self.size_samples.append(np.array(self.model.last_sizes))
         return p_exposed
 
 
