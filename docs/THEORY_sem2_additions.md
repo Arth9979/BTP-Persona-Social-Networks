@@ -11,6 +11,7 @@ The simulator multiplies the feed contribution of the seed (root post) by b >= 1
   offspring. The next-generation matrix of all later generations, hence R0 = rho(K) restricted to non-seed users, is unchanged by b.
 * Feed-only, sub-critical (supplement S3): E[size] = 1 + beta_f y_s / (1 - R0). With the boost, E_b[size] - 1 = b * (E_1[size] - 1).
   Consequently multiplying the post's audience by f scales the expected number of participants beyond the seed by f.
+* Tests (`tests/test_sem2_features.py`): the gain of the mean size over the no-feed size scales with b (b = 2 and 4 give 2x and 4x within Monte-Carlo tolerance, feed-only world with R0 << 1). The assertion that `compute_R0_exact` is unchanged by b holds by construction (the function does not read the boost), so the scaling test is the substantive check.
 * Check (`results/sem2_interventions.json`, 100 evaluation cascades, final settings, b = 16 x f): (size - 1) relative to baseline
   1.811 is 0.525, 0.266, 0.103 for f = 0.5, 0.25, 0.1 (the law predicts 0.5, 0.25, 0.1).
 * Interpretation of the volume recalibration (section 3 of the log): the fitted b = 16 with feed scale 0.2 means the root post
