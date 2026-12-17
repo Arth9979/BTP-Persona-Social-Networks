@@ -1,0 +1,23 @@
+{
+ "random": {
+  "mean_observed": 0.004777777777777776,
+  "mean_predicted": -7.714308121244518e-05,
+  "corr": -0.07209999611859558,
+  "mean_exposure_share": 0.15199644314582247,
+  "mean_join_mass_share": 0.15385578300263045
+ },
+ "subreddit_activity": {
+  "mean_observed": 0.4624444444444444,
+  "mean_predicted": 0.5490104343324025,
+  "corr": 0.2324061081348699,
+  "mean_exposure_share": 0.9413352819206453,
+  "mean_join_mass_share": 0.9439137637220533
+ },
+ "feed_share": {
+  "mean_observed": 0.5418888888888889,
+  "mean_predicted": 0.5200942714059529,
+  "corr": 0.18770529046482645,
+  "mean_exposure_share": 0.9590808558823917,
+  "mean_join_mass_share": 0.9626212297801504
+ }
+}

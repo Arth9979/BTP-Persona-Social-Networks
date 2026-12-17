@@ -304,3 +304,11 @@ Grid theta {0.5,0.7,0.9} x alpha {5,10} x community weight {0,0.1,0.3} at feed s
   Its absolute values (log-loss 27.66, AUC 0.9514, AP 0.0615, R@100 0.394) are on par with the best logistic model from section 10 (27.58, 0.9512, 0.0610, 0.389): a tie, not a win.
   (Note the evaluation numbers of the "old" row differ by feed scale because the scale multiplies the old beta_f.)
 - So on news the simulator needs news-specific volume tuning to reach the logistic baseline; the Reddit-tuned volume (scale 0.2) transfers for ranking but not for log-loss.
+
+## 14. Correction of section 9 and theory checks (`docs/THEORY_sem2_additions.md`)
+- Section 9 computed the "direct" column from `p_exposed` (exposure probability), not from the join probability, and its "oracle" strategy selected users on noisy simulated probabilities
+  (winner's curse). Fixed: `SnemRunner.last_p_active` now stores the join probability; the oracle was replaced by "top feed share". Rerun (`results/sem2_interventions.json`; the old files are `*_v1_exposure_direct.*`).
+  Net results are unchanged within noise: k=3,000 top feed share 0.564 [0.422, 0.708] (20.0%), subreddit activity 0.467 [0.334, 0.606] (16.6%),
+  resonance 0.128 (4.6%), random and overall activity no effect; k=300 nothing. Direct losses are 1.72 (subreddit activity) and 1.76 (feed share) of the 1.81 join mass.
+- New: the displacement formula Delta = (g_B - s G)/(1 - s) predicts the mean reduction (observed 0.462 vs 0.549; 0.542 vs 0.520; random 0.005 vs 0.000); see the theory note.
+- New: root-post down-ranking scales (size - 1) by the factor (0.525, 0.266, 0.103 against 0.5, 0.25, 0.1).

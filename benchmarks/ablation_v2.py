@@ -21,18 +21,22 @@ def main():
     ap.add_argument('--steps', type=int, default=150); ap.add_argument('--seed', type=int, default=42)
     ap.add_argument('--scale', type=float, default=0.2); ap.add_argument('--boost', type=float, default=16.0)
     ap.add_argument('--n-boot', type=int, default=2000)
+    ap.add_argument('--theta', type=float, default=None); ap.add_argument('--alpha', type=float, default=None); ap.add_argument('--cw', type=float, default=None)
     a = ap.parse_args()
     data = cs.Bundle(a.bundle_dir)
     cfg = json.load(open(a.params))['snem_feed']['config']
     cfg = {**cfg, 'beta_feed': cfg['beta_feed'] * a.scale}
+    for k, v in (('theta', a.theta), ('alpha', a.alpha), ('community_weight', a.cw)):
+        if v is not None:
+            cfg[k] = v
     runner = cs.SnemRunner(data, {**cs.SNEM_ORIGINAL, 'beta_feed': 0.0})
     is_cal = data.c_t0 < cs.SPLIT_UTC
     evalc = cs._stream(a.seed, 1).permutation(np.where(~is_cal)[0])[:a.n_eval]
     variants = {'full': {}, 'resonance off (alpha=0)': {'alpha': 0.0},
                 'no community blend (c_w=0)': {'community_weight': 0.0},
                 'no audience weighting (p_a=0)': {'audience_power': 0.0},
-                'theta=0.2': {'theta': 0.2}, 'theta=0.6': {'theta': 0.6},
-                'alpha=2': {'alpha': 2.0}, 'alpha=10': {'alpha': 10.0}}
+                'theta=0.6': {'theta': 0.6}, 'theta=0.75': {'theta': 0.75},
+                'alpha=5': {'alpha': 5.0}, 'alpha=20': {'alpha': 20.0}}
     per = {}
     for name, ov in variants.items():
         t0 = time.time()

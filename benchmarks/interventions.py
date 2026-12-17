@@ -1,7 +1,7 @@
 """Interventions on the calibrated feed model (Reddit).
 
 (1) Targeted immunisation: k users are blocked from the feed (no exposure) before the cascade; strategies choose them at random,
-    by subreddit activity, by overall activity, by resonance with the post, or by oracle baseline join probability.
+    by subreddit activity, by overall activity, by resonance with the post, or by feed share pi_i (the audience weight times resonance).
     Reported: expected cascade size after, the direct part (sum of the blocked users' own baseline join probability), and the
     indirect part (the rest, i.e. herd effect through onward spread).
 (2) Down-ranking the post: the audience multiplier of the root post is scaled by a factor (1 = status quo).
@@ -31,7 +31,7 @@ def main():
     runner = cs.SnemRunner(data, {**cs.SNEM_ORIGINAL, 'beta_feed': 0.0})
     runner.configure(**cfg); runner.model.seed_boost = 16.0
     act_all = np.asarray(data.user_sub).sum(1)
-    strategies = ['random', 'subreddit_activity', 'overall_activity', 'resonance', 'oracle_join_prob']
+    strategies = ['random', 'subreddit_activity', 'overall_activity', 'resonance', 'feed_share']
     res = {s: {k: {'size': [], 'direct': []} for k in ks} for s in strategies}
     base_size, boost_rows = [], {f: [] for f in (1.0, 0.5, 0.25, 0.1)}
     rng_pick = np.random.default_rng(3)
@@ -41,6 +41,7 @@ def main():
         runner.blocked = None
         rs = lambda: cs._stream(a.seed, 55, int(c))
         p0 = runner.probs(c, rs(), a.n_sims, a.steps)
+        pj = runner.last_p_active.copy()      # join (participation) probability; p0 is the exposure probability
         b = float(np.mean(runner.model.last_sizes)); base_size.append(b)
         sub_act = data.user_sub[:, s] if s >= 0 else act_all
         meme = data.meme(c, cfg['community_weight'])
@@ -48,7 +49,7 @@ def main():
         cosv = U @ (meme / np.linalg.norm(meme).clip(1e-9))
         scores = {'random': rng_pick.random(data.n), 'subreddit_activity': sub_act + 1e-6 * rng_pick.random(data.n),
                   'overall_activity': act_all + 1e-6 * rng_pick.random(data.n), 'resonance': cosv,
-                  'oracle_join_prob': p0 + 1e-9 * rng_pick.random(data.n)}
+                  'feed_share': runner.model.feed_share + 1e-12 * rng_pick.random(data.n)}
         for st in strategies:
             sc = scores[st].astype(float).copy(); sc[seed_i] = -np.inf
             order = np.argsort(-sc)
@@ -57,7 +58,7 @@ def main():
                 runner.blocked = blk
                 runner.probs(c, rs(), a.n_sims, a.steps)
                 res[st][k]['size'].append(float(np.mean(runner.model.last_sizes)))
-                res[st][k]['direct'].append(float(p0[blk].sum()))
+                res[st][k]['direct'].append(float(pj[blk].sum()))
         runner.blocked = None
         for f in boost_rows:
             runner.model.seed_boost = 16.0 * f
