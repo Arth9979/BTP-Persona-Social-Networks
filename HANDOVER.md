@@ -639,9 +639,7 @@ Compile: `cd presentations && pdflatex post_midterm_progress.tex` (twice). Theor
 
 **Housekeeping**
 16. Rotate the Kaggle key shared in chat.
-17. Duplicate `data_utils.py` in `core/`, `pipeline/`, `benchmarks/`, `simulations/`,
-    `tests/`, `movies_analysis/` (kept because scripts import the sibling copy). Consolidate
-    into one module and fix the imports.
+17. ~~Duplicate `data_utils.py`~~ done on branch `new-work`: `benchmarks/data_utils.py` is the single copy; `core/`, `pipeline/`, `tests/` copies removed; `simulations/` and `movies_analysis/` keep a 5-line shim.
 18. `kaggle/build_*_kernel.py` assume Kaggle paths; make configurable or document.
 19. Midterm-era scripts under `benchmarks/` (`benchmark_*.py`, `run_*_benchmarks.py`,
     `run_full_benchmark.py`, `comprehensive_evaluation.py`, `fix_bm6*.py`) are superseded;
