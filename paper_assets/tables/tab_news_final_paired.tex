@@ -1,0 +1,12 @@
+\begin{table}[t]\centering\small
+\begin{tabular}{lrrrr}\toprule
+Model minus S-NEM & log-loss & AUC & AP & Recall@100 \\ \midrule
+S-NEM + feed, resonance off & +0.2293 [+0.0918, +0.3470] & -0.0103 [-0.0121, -0.0085] & -0.0085 [-0.0107, -0.0064] & -0.0319 [-0.0392, -0.0244] \\
+Logistic: activity + community rate & +0.3492 [+0.1641, +0.5108] & -0.0072 [-0.0092, -0.0053] & -0.0089 [-0.0112, -0.0067] & -0.0314 [-0.0386, -0.0240] \\
+Logistic: + content similarity & -0.0246 [-0.2297, +0.1615] & -0.0002 [-0.0009, +0.0004] & -0.0013 [-0.0026, -0.0001] & -0.0080 [-0.0124, -0.0036] \\
+Logistic: + prior replies (all features) & -0.1023 [-0.3082, +0.0861] & -0.0002 [-0.0009, +0.0004] & -0.0006 [-0.0024, +0.0013] & -0.0048 [-0.0102, +0.0006] \\
+Logistic: + learned resonance & +0.4388 [+0.2695, +0.6120] & -0.0046 [-0.0061, -0.0033] & -0.0006 [-0.0038, +0.0024] & -0.0211 [-0.0295, -0.0128] \\
+Subreddit activity only & n/a & -0.0103 [-0.0121, -0.0085] & -0.0085 [-0.0107, -0.0064] & -0.0318 [-0.0391, -0.0245] \\
+\bottomrule\end{tabular}
+\caption{News and politics, 3,000 evaluation cascades: paired difference to S-NEM with 95\\% bootstrap interval (seed news\_seed42.json).}
+\end{table}

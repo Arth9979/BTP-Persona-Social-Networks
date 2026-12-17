@@ -1,0 +1,13 @@
+\begin{table}[t]\centering\small
+\begin{tabular}{lrrrr}\toprule
+Model & log-loss & AUC & AP & Recall@100 \\ \midrule
+S-NEM + feed (re-tuned) & 21.30 (21.03-21.65) & 0.9630 (0.9617-0.9641) & 0.0515 (0.0510-0.0523) & 0.344 (0.338-0.350) \\
+S-NEM + feed, resonance off & 21.34 (21.07-21.72) & 0.9565 (0.9553-0.9579) & 0.0406 (0.0396-0.0414) & 0.311 (0.306-0.319) \\
+Logistic: activity + community rate & 21.64 (21.43-21.95) & 0.9570 (0.9553-0.9586) & 0.0405 (0.0394-0.0412) & 0.312 (0.307-0.320) \\
+Logistic: + content similarity & 21.31 (21.08-21.64) & 0.9624 (0.9610-0.9636) & 0.0483 (0.0478-0.0486) & 0.336 (0.332-0.339) \\
+Logistic: + prior replies (all features) & 21.27 (21.02-21.61) & 0.9624 (0.9611-0.9636) & 0.0502 (0.0491-0.0520) & 0.337 (0.334-0.341) \\
+Logistic: + learned resonance & 21.43 (21.16-21.77) & 0.9604 (0.9590-0.9616) & 0.0506 (0.0484-0.0532) & 0.328 (0.320-0.333) \\
+Subreddit activity only & n/a & 0.9565 (0.9553-0.9579) & 0.0407 (0.0396-0.0414) & 0.311 (0.306-0.319) \\
+\bottomrule\end{tabular}
+\caption{Reddit (fandom), 3,000 evaluation cascades: mean over 3 sampling seeds (range in parentheses).}
+\end{table}

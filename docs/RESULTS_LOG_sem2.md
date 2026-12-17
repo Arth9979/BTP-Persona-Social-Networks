@@ -323,3 +323,19 @@ Final settings (feed scale 0.2, boost 16, theta 0.9, alpha 10, cw 0.1).
   no audience weighting AUC -0.102 [-0.108,-0.096], AP -0.034, R@100 -0.189; no community blend AUC -0.0001 [-0.0002,0.0001] (no effect); theta 0.6/0.75 no change in AUC (log-loss 21.57/21.63,
   slightly better than 21.68); alpha 5 AUC -0.0006, AP -0.0021 (log-loss better, 21.50); alpha 20 AUC -0.0020, AP -0.0051, log-loss 22.82 (worse).
   Take-away: audience weighting is by far the most important component, then resonance; the community blend and theta in 0.6-0.9 are immaterial for ranking, and alpha trades log-loss (smaller) against ranking (larger).
+
+## 16. FROZEN protocol: 3 sampling seeds, final settings (Kaggle `frozenreddit`, `frozennews`; `results/frozen/{reddit,news}_seed{42,43,44}.json`; tables `paper_assets/tables/tab_{reddit,news}_final*.md`)
+Seeds 42/43/44 change both the calibration sample (1,500 Reddit / 1,000 news cascades, train period 25-27 May) and the evaluation sample (3,000 cascades, 28-31 May); logistic baselines refitted per seed. Settings frozen before the run:
+Reddit scale 0.2, boost 16, theta 0.9, alpha 10, cw 0.1; news scale 0.5, boost 16, theta 0.9, alpha 5, cw 0 (the news-tuned setting of section 13).
+| | Reddit S-NEM | Reddit best logistic (all features) | News S-NEM | News best logistic (all features) |
+|---|---|---|---|---|
+| log-loss | 21.30 (21.03-21.65) | 21.27 | 27.05 (26.60-27.69) | 27.06 |
+| AUC | 0.9630 (0.9617-0.9641) | 0.9624 | 0.9515 (0.9508-0.9522) | 0.9517 |
+| AP | 0.0515 (0.0510-0.0523) | 0.0502 | 0.0601 (0.0586-0.0615) | 0.0600 |
+| Recall@100 | 0.344 (0.338-0.350) | 0.337 | 0.388 (0.382-0.394) | 0.386 |
+Seed-42 paired differences (model minus S-NEM, 95% bootstrap): Reddit, logistic all-features AUC -0.0006 [-0.0012,-0.0001], R@100 -0.0133 [-0.0207,-0.0058], AP -0.0019 [-0.0047,+0.0011], log-loss -0.05 [-0.34,+0.18];
+news, logistic all-features AUC -0.0002 [-0.0009,+0.0004], AP -0.0006 [-0.0024,+0.0013], R@100 -0.0048 [-0.0102,+0.0006], log-loss -0.10 [-0.31,+0.09].
+- The conclusion to carry into the paper: S-NEM ties the best learned logistic model on log-loss and AP on both datasets; it is marginally ahead on AUC/Recall@100 on Reddit (+0.0006 AUC, +0.007 R@100, intervals just exclude 0 on seed 42) and tied on news.
+  Both clearly beat activity-only (Reddit +0.0065 AUC, news +0.0101) and S-NEM with resonance off (AUC -0.0064 Reddit, -0.0103 news).
+  Seed-to-seed ranges of S-NEM are as wide as the gap to the logistic model, so "better than logistic" should not be claimed; "matches a learned model with no fitted weights beyond five parameters" is supportable.
+- Note the news setting was tuned on news calibration data; the Reddit setting on Reddit calibration data. The simulator has about 6 tuned parameters; each logistic has fitted weights per dataset.
