@@ -1,0 +1,18 @@
+  (218s)
+  (411s)
+  (664s)
+  (881s)
+  (1100s)
+n_sims=40, steps=150 {'log_loss': 21.8304, 'auc': 0.963, 'ap': 0.0461, 'recall_at_k': 0.3394} {}
+n_sims=20, steps=150 {'log_loss': 21.9233, 'auc': 0.963, 'ap': 0.0461, 'recall_at_k': 0.3394} {'log_loss': [0.0929, 0.0061, 0.1964], 'auc': [0.0, 0.0, 0.0], 'ap': [0.0, 0.0, 0.0], 'recall_at_k': [0.0, 0.0, 0.0]}
+n_sims=80, steps=150 {'log_loss': 21.7927, 'auc': 0.963, 'ap': 0.0461, 'recall_at_k': 0.3394} {'log_loss': [-0.0377, -0.0878, 0.0159], 'auc': [0.0, 0.0, 0.0], 'ap': [0.0, 0.0, 0.0], 'recall_at_k': [0.0, 0.0, 0.0]}
+n_sims=40, steps=100 {'log_loss': 21.8452, 'auc': 0.963, 'ap': 0.0461, 'recall_at_k': 0.3394} {'log_loss': [0.0148, -0.0504, 0.0805], 'auc': [0.0, 0.0, 0.0], 'ap': [0.0, 0.0, 0.0], 'recall_at_k': [0.0, 0.0, 0.0]}
+n_sims=40, steps=250 {'log_loss': 21.8273, 'auc': 0.963, 'ap': 0.0461, 'recall_at_k': 0.3394} {'log_loss': [-0.0031, -0.0746, 0.0646], 'auc': [0.0, 0.0, 0.0], 'ap': [0.0, 0.0, 0.0], 'recall_at_k': [0.0, 0.0, 0.0]}
+  Seven states (calibrated model) (1324s)
+  Five states S-E-V-I-R (1550s)
+  Three states S-I-R (two-step delay) (1766s)
+  S-I-R, one recovery rate for all users (1967s)
+Seven states (calibrated model) {'log_loss': 21.7777, 'auc': 0.963, 'ap': 0.0461, 'recall_at_k': 0.3394} {}
+Five states S-E-V-I-R {'log_loss': 21.8755, 'auc': 0.963, 'ap': 0.0461, 'recall_at_k': 0.3394} {'log_loss': [0.0978, 0.032, 0.1837], 'auc': [0.0, 0.0, 0.0], 'ap': [0.0, 0.0, 0.0], 'recall_at_k': [0.0, 0.0, 0.0]}
+Three states S-I-R (two-step delay) {'log_loss': 21.8663, 'auc': 0.963, 'ap': 0.0461, 'recall_at_k': 0.3394} {'log_loss': [0.0886, 0.0199, 0.1741], 'auc': [0.0, 0.0, 0.0], 'ap': [0.0, 0.0, 0.0], 'recall_at_k': [0.0, 0.0, 0.0]}
+S-I-R, one recovery rate for all users {'log_loss': 22.1629, 'auc': 0.963, 'ap': 0.0461, 'recall_at_k': 0.3394} {'log_loss': [0.3852, 0.286, 0.5179], 'auc': [0.0, 0.0, 0.0], 'ap': [0.0, 0.0, 0.0], 'recall_at_k': [0.0, 0.0, 0.0]}

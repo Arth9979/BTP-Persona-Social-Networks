@@ -1,0 +1,48 @@
+[{"stream_name":"stdout","time":1.557954356,"data":"$ benchmarks/robustness_final.py --bundle-dir /kaggle/input/notebooks/arth99/snem-bundle --params /kaggle/working/repo/results/calibrated_cascade_results.params.json --states-json /kaggle/working/repo/results/robustness_states_learned.json --output /kaggle/working/results/robustness_final.json\n"}
+,{"stream_name":"stdout","time":1.5600368420000001,"data":"$ benchmarks/ablation_v2.py --bundle-dir /kaggle/input/notebooks/arth99/snem-bundle --params /kaggle/working/repo/results/calibrated_cascade_results.params.json --output /kaggle/working/results/ablation_final.json --seed 43 --theta 0.9 --alpha 10 --cw 0.1\n"}
+,{"stream_name":"stdout","time":1976.678263062,"data":"exit 0\n"}
+,{"stream_name":"stdout","time":2790.424472617,"data":"exit 0\n"}
+,{"stream_name":"stdout","time":2790.425512038,"data":"===== /kaggle/working/results/job_0_4821.log\n"}
+,{"stream_name":"stdout","time":2790.425887753,"data":"  (218s)\n"}
+,{"stream_name":"stdout","time":2790.425900453,"data":"  (411s)\n"}
+,{"stream_name":"stdout","time":2790.425906075,"data":"  (664s)\n"}
+,{"stream_name":"stdout","time":2790.425910716,"data":"  (881s)\n"}
+,{"stream_name":"stdout","time":2790.425915398,"data":"  (1100s)\n"}
+,{"stream_name":"stdout","time":2790.425920009,"data":"n_sims=40, steps=150 {'log_loss': 21.8304, 'auc': 0.963, 'ap': 0.0461, 'recall_at_k': 0.3394} {}\n"}
+,{"stream_name":"stdout","time":2790.425924839,"data":"n_sims=20, steps=150 {'log_loss': 21.9233, 'auc': 0.963, 'ap': 0.0461, 'recall_at_k': 0.3394} {'log_loss': [0.0929, 0.0061, 0.1964], 'auc': [0.0, 0.0, 0.0], 'ap': [0.0, 0.0, 0.0], 'recall_at_k': [0.0, 0.0, 0.0]}\n"}
+,{"stream_name":"stdout","time":2790.425931228,"data":"n_sims=80, steps=150 {'log_loss': 21.7927, 'auc': 0.963, 'ap': 0.0461, 'recall_at_k': 0.3394} {'log_loss': [-0.0377, -0.0878, 0.0159], 'auc': [0.0, 0.0, 0.0], 'ap': [0.0, 0.0, 0.0], 'recall_at_k': [0.0, 0.0, 0.0]}\n"}
+,{"stream_name":"stdout","time":2790.425936736,"data":"n_sims=40, steps=100 {'log_loss': 21.8452, 'auc': 0.963, 'ap': 0.0461, 'recall_at_k': 0.3394} {'log_loss': [0.0148, -0.0504, 0.0805], 'auc': [0.0, 0.0, 0.0], 'ap': [0.0, 0.0, 0.0], 'recall_at_k': [0.0, 0.0, 0.0]}\n"}
+,{"stream_name":"stdout","time":2790.425942332,"data":"n_sims=40, steps=250 {'log_loss': 21.8273, 'auc': 0.963, 'ap': 0.0461, 'recall_at_k': 0.3394} {'log_loss': [-0.0031, -0.0746, 0.0646], 'auc': [0.0, 0.0, 0.0], 'ap': [0.0, 0.0, 0.0], 'recall_at_k': [0.0, 0.0, 0.0]}\n"}
+,{"stream_name":"stdout","time":2790.42594774,"data":"  Seven states (calibrated model) (1324s)\n"}
+,{"stream_name":"stdout","time":2790.425952713,"data":"  Five states S-E-V-I-R (1550s)\n"}
+,{"stream_name":"stdout","time":2790.425957434,"data":"  Three states S-I-R (two-step delay) (1766s)\n"}
+,{"stream_name":"stdout","time":2790.425962023,"data":"  S-I-R, one recovery rate for all users (1967s)\n"}
+,{"stream_name":"stdout","time":2790.425966697,"data":"Seven states (calibrated model) {'log_loss': 21.7777, 'auc': 0.963, 'ap': 0.0461, 'recall_at_k': 0.3394} {}\n"}
+,{"stream_name":"stdout","time":2790.425971536,"data":"Five states S-E-V-I-R {'log_loss': 21.8755, 'auc': 0.963, 'ap': 0.0461, 'recall_at_k': 0.3394} {'log_loss': [0.0978, 0.032, 0.1837], 'auc': [0.0, 0.0, 0.0], 'ap': [0.0, 0.0, 0.0], 'recall_at_k': [0.0, 0.0, 0.0]}\n"}
+,{"stream_name":"stdout","time":2790.425984756,"data":"Three states S-I-R (two-step delay) {'log_loss': 21.8663, 'auc': 0.963, 'ap': 0.0461, 'recall_at_k': 0.3394} {'log_loss': [0.0886, 0.0199, 0.1741], 'auc': [0.0, 0.0, 0.0], 'ap': [0.0, 0.0, 0.0], 'recall_at_k': [0.0, 0.0, 0.0]}\n"}
+,{"stream_name":"stdout","time":2790.426022077,"data":"S-I-R, one recovery rate for all users {'log_loss': 22.1629, 'auc': 0.963, 'ap': 0.0461, 'recall_at_k': 0.3394} {'log_loss': [0.3852, 0.286, 0.5179], 'auc': [0.0, 0.0, 0.0], 'ap': [0.0, 0.0, 0.0], 'recall_at_k': [0.0, 0.0, 0.0]}\n"}
+,{"stream_name":"stdout","time":2790.42604838,"data":"\n"}
+,{"stream_name":"stdout","time":2790.426052647,"data":"===== /kaggle/working/results/job_1_6622.log\n"}
+,{"stream_name":"stdout","time":2790.426062663,"data":"full                               log_loss=21.6831 auc=0.9632 ap=0.0512 recall_at_k=0.3381 abs_err=2.1106 (440s)\n"}
+,{"stream_name":"stdout","time":2790.426066591,"data":"resonance off (alpha=0)            log_loss=21.7211 auc=0.9563 ap=0.0413 recall_at_k=0.3057 abs_err=2.1124 (400s)\n"}
+,{"stream_name":"stdout","time":2790.426070568,"data":"no community blend (c_w=0)         log_loss=21.6946 auc=0.9631 ap=0.0517 recall_at_k=0.3395 abs_err=2.1090 (429s)\n"}
+,{"stream_name":"stdout","time":2790.42607446,"data":"no audience weighting (p_a=0)      log_loss=25.6246 auc=0.8611 ap=0.0176 recall_at_k=0.1488 abs_err=2.1162 (410s)\n"}
+,{"stream_name":"stdout","time":2790.426078501,"data":"theta=0.6                          log_loss=21.5662 auc=0.9631 ap=0.0510 recall_at_k=0.3354 abs_err=2.1007 (372s)\n"}
+,{"stream_name":"stdout","time":2790.426082543,"data":"theta=0.75                         log_loss=21.6254 auc=0.9632 ap=0.0515 recall_at_k=0.3367 abs_err=2.1100 (246s)\n"}
+,{"stream_name":"stdout","time":2790.426086478,"data":"alpha=5                            log_loss=21.4987 auc=0.9626 ap=0.0491 recall_at_k=0.3350 abs_err=2.1058 (235s)\n"}
+,{"stream_name":"stdout","time":2790.426090047,"data":"alpha=20                           log_loss=22.8213 auc=0.9612 ap=0.0461 recall_at_k=0.3315 abs_err=2.1159 (247s)\n"}
+,{"stream_name":"stdout","time":2790.426093844,"data":"resonance off (alpha=0) {'log_loss': [0.038, -0.0351, 0.1085], 'auc': [-0.0069, -0.0082, -0.0056], 'ap': [-0.0099, -0.0126, -0.0072], 'recall_at_k': [-0.0324, -0.0421, -0.0227], 'abs_err': [0.0018, -0.0134, 0.0168]}\n"}
+,{"stream_name":"stdout","time":2790.426097673,"data":"no community blend (c_w=0) {'log_loss': [0.0115, -0.0186, 0.0427], 'auc': [-0.0001, -0.0002, 0.0001], 'ap': [0.0005, -0.0006, 0.0016], 'recall_at_k': [0.0013, -0.0021, 0.0049], 'abs_err': [-0.0015, -0.0129, 0.0097]}\n"}
+,{"stream_name":"stdout","time":2790.426100369,"data":"no audience weighting (p_a=0) {'log_loss': [3.9415, 3.7475, 4.1574], 'auc': [-0.1021, -0.1081, -0.0964], 'ap': [-0.0336, -0.0385, -0.0288], 'recall_at_k': [-0.1893, -0.204, -0.1744], 'abs_err': [0.0056, -0.0031, 0.0141]}\n"}
+,{"stream_name":"stdout","time":2790.426103231,"data":"theta=0.6 {'log_loss': [-0.1169, -0.1541, -0.0801], 'auc': [-0.0001, -0.0002, -0.0], 'ap': [-0.0002, -0.0013, 0.001], 'recall_at_k': [-0.0028, -0.0065, 0.0009], 'abs_err': [-0.0099, -0.0241, 0.0039]}\n"}
+,{"stream_name":"stdout","time":2790.426105982,"data":"theta=0.75 {'log_loss': [-0.0577, -0.0971, -0.0228], 'auc': [-0.0, -0.0, 0.0], 'ap': [0.0003, -0.0001, 0.0008], 'recall_at_k': [-0.0015, -0.0032, 0.0001], 'abs_err': [-0.0006, -0.0126, 0.0121]}\n"}
+,{"stream_name":"stdout","time":2790.426110365,"data":"alpha=5 {'log_loss': [-0.1844, -0.2412, -0.1318], 'auc': [-0.0006, -0.0009, -0.0003], 'ap': [-0.0021, -0.004, -0.0002], 'recall_at_k': [-0.0031, -0.0097, 0.0033], 'abs_err': [-0.0047, -0.0179, 0.0089]}\n"}
+,{"stream_name":"stdout","time":2790.4261145,"data":"alpha=20 {'log_loss': [1.1382, 1.035, 1.2416], 'auc': [-0.002, -0.0025, -0.0016], 'ap': [-0.0051, -0.0076, -0.0026], 'recall_at_k': [-0.0066, -0.0144, 0.0009], 'abs_err': [0.0053, -0.0067, 0.0172]}\n"}
+,{"stream_name":"stdout","time":2790.42611882,"data":"\n"}
+,{"stream_name":"stderr","time":2793.72982576,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2793.729859352,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2794.184170407,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2794.184213383,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2796.935345555,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2798.368495938,"data":"[NbConvertApp] Writing 339943 bytes to __results__.html\n"}
+]

@@ -312,3 +312,14 @@ Grid theta {0.5,0.7,0.9} x alpha {5,10} x community weight {0,0.1,0.3} at feed s
   resonance 0.128 (4.6%), random and overall activity no effect; k=300 nothing. Direct losses are 1.72 (subreddit activity) and 1.76 (feed share) of the 1.81 join mass.
 - New: the displacement formula Delta = (g_B - s G)/(1 - s) predicts the mean reduction (observed 0.462 vs 0.549; 0.542 vs 0.520; random 0.005 vs 0.000); see the theory note.
 - New: root-post down-ranking scales (size - 1) by the factor (0.525, 0.266, 0.103 against 0.5, 0.25, 0.1).
+
+## 15. Robustness and ablation of the FINAL Reddit model (Kaggle `snem-job-robustfinal`; `results/sem2_robustness_final.json`, `results/sem2_ablation_final.json`)
+Final settings (feed scale 0.2, boost 16, theta 0.9, alpha 10, cw 0.1).
+- Simulation settings (1,500 evaluation cascades): AUC 0.9630, AP 0.0461, Recall@100 0.3394 are identical for n_sims 20/40/80 and steps 100/150/250 (the ranking score does not depend on
+  these at the reported precision); log-loss moves by at most 0.09 (n_sims=20: +0.093 [0.006, 0.196], n_sims=80: -0.038 [-0.088, 0.016]; steps 100/250: +0.015/-0.003, intervals include 0).
+- Funnel variants at the final settings, NOT re-calibrated (favours the seven states): ranking metrics identical for all four funnels (outcomes cannot separate the funnels, consistent with supplement S7);
+  log-loss worse than the seven-state model by +0.098 [0.032, 0.184] (five states), +0.089 [0.020, 0.174] (three states), +0.385 [0.286, 0.518] (one-rate S-I-R).
+- Ablation, 3,000 evaluation cascades, seed 43 (full: log-loss 21.68, AUC 0.9632, AP 0.0512, R@100 0.338): resonance off AUC -0.0069 [-0.0082,-0.0056], AP -0.0099, R@100 -0.032;
+  no audience weighting AUC -0.102 [-0.108,-0.096], AP -0.034, R@100 -0.189; no community blend AUC -0.0001 [-0.0002,0.0001] (no effect); theta 0.6/0.75 no change in AUC (log-loss 21.57/21.63,
+  slightly better than 21.68); alpha 5 AUC -0.0006, AP -0.0021 (log-loss better, 21.50); alpha 20 AUC -0.0020, AP -0.0051, log-loss 22.82 (worse).
+  Take-away: audience weighting is by far the most important component, then resonance; the community blend and theta in 0.6-0.9 are immaterial for ranking, and alpha trades log-loss (smaller) against ranking (larger).
