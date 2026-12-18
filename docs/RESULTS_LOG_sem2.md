@@ -389,3 +389,11 @@ Delay (root post -> first comment) modelled as a chain of k exponential stages w
 Held-out log-likelihood per delay: -3.2866 for every k = 1..6 (shape-free empirical reference -3.184). Extra stages collapse to near-instant rates; the best fit is one exponential (mean about 340 min).
 Interpretation: the family is structurally unable to represent over-dispersed (heavy-tailed) delays, since a chain of exponentials has coefficient of variation <= 1. The test therefore neither supports nor refutes funnel depth.
 It also shows the observed delay law is not "stages in series"; the earlier simulator timing advantage (sections 8, 12) comes from the joint exposure + funnel dynamics. Seven-state framing stays exploratory; this closes the open item.
+
+## 22. BuzzFeed persona variants (Kaggle `personavar`, `bfmpnet`; `results/sem2_persona_variants_BuzzFeed.json`, `results/frozen/follower_BuzzFeed_mpnet_seed{42,1,2}.json`)
+Screen of 10 persona recipes by within-activity cosine AUC, selection on the CALIBRATION cascades (evaluation reported only):
+base MiniLM 0.602 / 0.524; plain mean 0.601 / 0.524; chunked text 0.588 / 0.523; centred 0.618 / 0.533; MPNet 0.622 / 0.535; smoothing over follow-neighbours (weight 0.5, 1, 2) 0.612, 0.617, 0.616 / 0.536, 0.544, 0.549;
+**MPNet + neighbour smoothing 1: 0.628 / 0.551 [0.511, 0.592]** (selected). Persona smoothing uses train-article personas only (no leakage).
+Full pipeline (3 independent calibrations, 136 evaluation cascades) with the selected persona: S-NEM + feed AUC 0.781 / 0.776 / 0.781 (old persona 0.744-0.759), AP 0.077 / 0.102 / 0.076;
+activity-only 0.7605, resonance off 0.7605 (identical to activity-only), content similarity alone 0.703-0.704. So content resonance now adds about +0.015 to +0.02 AUC over activity on BuzzFeed, and the model ranks above activity-only in all three calibrations.
+Caveats: paired intervals versus activity-only were not computed (marginal gains, 136 cascades; per-seed intervals overlap); the recipe differs from PolitiFact/Reddit (MPNet + smoothing), so cross-platform comparisons must say so; the persona choice was made on calibration cascades only.

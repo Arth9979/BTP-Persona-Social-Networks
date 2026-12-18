@@ -69,3 +69,7 @@ Status: **KEEP** = supported as stated; **NARROW** = keep with the stated limit;
 * "The network channel is not supported on Reddit and improves log-loss but not ranking on follower graphs."
 * "The intervention results are model predictions that depend on the feed-renormalisation assumption."
 * "The seven-state structure is supported by arrival-time likelihood but not identified; we treat it as exploratory."
+
+
+## Addendum (BuzzFeed persona, RESULTS_LOG section 22)
+BuzzFeed with MPNet + neighbour-smoothed personas (selected on calibration cascades): AUC 0.776-0.781 over 3 calibrations vs activity-only 0.7605 and resonance-off 0.7605; the earlier 0.744-0.759 (MiniLM persona) should be reported as the baseline persona. Use the paired bootstrap before claiming a significant gain over activity-only. Delay test (section 21) is inconclusive by construction; keep the seven-state claim exploratory.
