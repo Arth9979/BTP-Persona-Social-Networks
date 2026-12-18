@@ -602,6 +602,10 @@ Compile: `cd presentations && pdflatex post_midterm_progress.tex` (twice). Theor
 7. **Size law caveat:** data keep threads with >= 5 comments; compare conditional
    tails (`P(N >= n | N >= 5)`), as the supplement does.
 
+8. **Semester-2 update (branch `new-work`).** Several numbers above were superseded: PolitiFact feed AUC is 0.762-0.765 in four of five calibrations (0.701 was the seed-42 local optimum);
+   S-NEM ties (not trails) the best logistic baseline on Reddit and news with the re-tuned model; persona v2 weights give no benefit over a plain mean; the semantic effect holds on Reddit and PolitiFact but not BuzzFeed.
+   See `docs/SEMESTER2_SUMMARY.md`, `docs/CLAIM_LEDGER.md` and `docs/RESULTS_LOG_sem2.md`.
+
 ---
 
 ## 11. Open items and suggested next steps
