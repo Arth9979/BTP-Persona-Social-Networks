@@ -98,7 +98,7 @@ def main():
             rows.append([P, 'IC (calibrated)' if key == 'IC' else key] + [f"{np.mean(vals[k]):.{nd}f} ({min(vals[k]):.{nd}f}-{max(vals[k]):.{nd}f})" if k in vals else 'n/a' for k, _, nd in KEYS])
     if rows:
         write_table('tab_follower_seeds', ['Platform', 'Model'] + [h for _, h, _ in KEYS], rows,
-                    'Twitter follower graphs: mean over 3 independent calibrations (range in parentheses).')
+                    'Twitter follower graphs: mean over independent calibrations (range in parentheses; PolitiFact 5 including the original seed 42, BuzzFeed 3).')
 
     # ablation
     a = load(R('sem2_ablation_final.json')) or load(R('sem2_ablation_v2.json'))

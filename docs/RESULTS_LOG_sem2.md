@@ -367,3 +367,19 @@ A timing test that gives each variant an arbitrary monotone map from simulated s
 so every variant would reach the empirical-histogram reference (-3.31) and the comparison would be empty by construction. The informative test is therefore the parametric one: the structure of the funnel
 (rates tied to the states) with at most a low-dimensional time map. Sections 8 and 12 report that test (one scale; scale + power-law warp); the seven-state funnel stays ahead (+0.08 to +0.26 log-lik with the warp).
 A stronger test would constrain the reduced variants to their own fitted rate parameters (phase-type with free rates, recalibrated per variant on timing) and is left as future work; it is the only open item on the seven-state question.
+
+## 20. PolitiFact re-calibrations change the headline (Kaggle `followpf`, `followpf42`; `results/frozen/follower_PolitiFact_seed{42,1,2,3,4}.json`)
+The original PolitiFact result (seed 42, AUC 0.701) is reproduced exactly with the current code, so there is no code drift; it is a worse local optimum of the coordinate-descent calibration.
+Five full calibrations from scratch (77 evaluation cascades):
+| seed | calibration log-loss | S-NEM + feed AUC [95% CI] | resonance off AUC | activity-only AUC |
+|---|---|---|---|---|
+| 42 (original) | 134.1 | 0.701 [0.657, 0.742] | 0.703 | 0.725 |
+| 1 | 115.4 | 0.764 [0.733, 0.794] | 0.709 | 0.725 |
+| 2 | 116.7 | 0.764 [0.731, 0.796] | 0.711 | 0.725 |
+| 3 | 121.7 | 0.762 [0.729, 0.793] | 0.700 | 0.725 |
+| 4 | 115.1 | 0.765 [0.731, 0.796] | 0.711 | 0.725 |
+The four better calibrations (lower calibration log-loss, selected on calibration data only) agree: community weight 0 (vs 0.6), AUC 0.762-0.765, AP 0.169-0.173, log-loss 146-159, and now content resonance adds about +0.05 AUC (0.764 vs 0.709) instead of nothing,
+which agrees with the within-activity semantics result for PolitiFact (0.657). The feed model also sits above activity-only (0.725), but with 77 cascades the intervals overlap (paired differences not computed).
+- Consequences: the paper's PolitiFact numbers should come from this table (mean of the five or of the lowest-calibration-loss runs, reporting the spread honestly), not from the single seed-42 run; the "resonance is minor on Twitter" sentence in HANDOVER 10.6 must be revised for PolitiFact.
+- The network channel: beta_0 0.01 on seeds 42/1/2/4 and 0.03 on seed 3 (BuzzFeed 0.001); network-off AUC is unchanged (seed 4: 0.764 vs 0.765).
+- Lesson: on small datasets the calibration is not unique; report several calibrations. BuzzFeed shows the same (section 18) but with stable ranking.

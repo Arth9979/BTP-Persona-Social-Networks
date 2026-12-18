@@ -1,0 +1,154 @@
+[{"stream_name":"stdout","time":1.357154418,"data":"$ benchmarks/run_follower_benchmark.py --n-sims 40 --calib-sims 20 --steps 100 --bundle-dir /kaggle/input/datasets/arth99/snem-bundle-politifact --seed 1 --output /kaggle/working/results/pf1.json\n"}
+,{"stream_name":"stdout","time":1.359355321,"data":"$ benchmarks/run_follower_benchmark.py --n-sims 40 --calib-sims 20 --steps 100 --bundle-dir /kaggle/input/datasets/arth99/snem-bundle-politifact --seed 2 --output /kaggle/working/results/pf2.json\n"}
+,{"stream_name":"stdout","time":1.360067394,"data":"$ benchmarks/run_follower_benchmark.py --n-sims 40 --calib-sims 20 --steps 100 --bundle-dir /kaggle/input/datasets/arth99/snem-bundle-politifact --seed 3 --output /kaggle/working/results/pf3.json\n"}
+,{"stream_name":"stdout","time":1824.748141698,"data":"exit 0\n"}
+,{"stream_name":"stdout","time":1824.748565395,"data":"exit 0\n"}
+,{"stream_name":"stdout","time":1824.748576925,"data":"exit 0\n"}
+,{"stream_name":"stdout","time":1824.748617129,"data":"===== /kaggle/working/results/job_0_1797.log\n"}
+,{"stream_name":"stdout","time":1824.748715139,"data":"5, -0.1192] | -0.293 [-0.353, -0.237] |\n"}
+,{"stream_name":"stdout","time":1824.748729898,"data":"| S-NEM v3, calibrated (network only) | 7.63 [2.00, 13.52] | -0.255 [-0.288, -0.223] | -0.1613 [-0.2086, -0.1191] | -0.285 [-0.344, -0.225] |\n"}
+,{"stream_name":"stdout","time":1824.748736206,"data":"| S-NEM v3 + feed exposure, content resonance off (alpha=0) | 111.41 [92.88, 130.84] | -0.054 [-0.088, -0.023] | -0.0146 [-0.0683, 0.0284] | -0.052 [-0.106, -0.007] |\n"}
+,{"stream_name":"stdout","time":1824.748741841,"data":"| S-NEM v3 + feed exposure, network off (beta_0=0) | 0.62 [-1.40, 2.52] | 0.001 [-0.001, 0.002] | -0.0006 [-0.0021, 0.0004] | 0.000 [0.000, 0.000] |\n"}
+,{"stream_name":"stdout","time":1824.74874725,"data":"| Content similarity only (ranking) | n/a | -0.040 [-0.050, -0.031] | -0.0839 [-0.1081, -0.0598] | -0.121 [-0.168, -0.077] |\n"}
+,{"stream_name":"stdout","time":1824.748752232,"data":"| Subreddit activity only (ranking) | n/a | -0.039 [-0.073, -0.008] | 0.0014 [-0.0523, 0.0452] | -0.032 [-0.088, 0.014] |\n"}
+,{"stream_name":"stdout","time":1824.748757281,"data":"| Constant size (calibration median comment count) | 1.10 [-1.70, 3.55] | n/a | n/a | n/a |\n"}
+,{"stream_name":"stdout","time":1824.748762538,"data":"\n"}
+,{"stream_name":"stdout","time":1824.748767055,"data":"## Same predictions scored with the earlier benchmarks' definitions\n"}
+,{"stream_name":"stdout","time":1824.748772025,"data":"\n"}
+,{"stream_name":"stdout","time":1824.748776876,"data":"F1 against every participant of the thread (also users without a persona, whom no model can predict) and size error against the number of comments, as in `run_v3_benchmarks.py`.\n"}
+,{"stream_name":"stdout","time":1824.748782353,"data":"\n"}
+,{"stream_name":"stdout","time":1824.748787477,"data":"| Method | F1 (all participants) | MAE (vs. comment count) |\n"}
+,{"stream_name":"stdout","time":1824.748792447,"data":"|---|---|---|\n"}
+,{"stream_name":"stdout","time":1824.748797208,"data":"| Seed only | 0.057 [0.044, 0.071] | 76.47 [60.44, 95.42] |\n"}
+,{"stream_name":"stdout","time":1824.74880233,"data":"| Constant size (calibration median) | n/a | 60.88 [45.10, 79.32] |\n"}
+,{"stream_name":"stdout","time":1824.74880718,"data":"| Constant size (calibration mean) | n/a | 54.03 [38.96, 71.66] |\n"}
+,{"stream_name":"stdout","time":1824.748811953,"data":"| IC (p=0.05, calibrated) | 0.057 [0.044, 0.071] | 69.14 [53.15, 87.36] |\n"}
+,{"stream_name":"stdout","time":1824.748816674,"data":"| S-NEM v3, original settings, fixed topic vector | 0.057 [0.044, 0.071] | 76.46 [60.44, 95.41] |\n"}
+,{"stream_name":"stdout","time":1824.748821289,"data":"| S-NEM v3, original settings, root-comment vector | 0.057 [0.044, 0.071] | 76.46 [60.44, 95.41] |\n"}
+,{"stream_name":"stdout","time":1824.748850512,"data":"| S-NEM v3, calibrated (network only) | 0.056 [0.043, 0.070] | 67.72 [54.12, 84.18] |\n"}
+,{"stream_name":"stdout","time":1824.748855973,"data":"| S-NEM v3 + feed exposure, calibrated | 0.057 [0.044, 0.071] | 59.33 [45.01, 76.14] |\n"}
+,{"stream_name":"stdout","time":1824.748859938,"data":"| S-NEM v3 + feed exposure, content resonance off (alpha=0) | 0.083 [0.062, 0.106] | 103.47 [86.67, 122.04] |\n"}
+,{"stream_name":"stdout","time":1824.748863982,"data":"| S-NEM v3 + feed exposure, network off (beta_0=0) | 0.060 [0.046, 0.074] | 59.02 [44.00, 76.93] |\n"}
+,{"stream_name":"stdout","time":1824.748869325,"data":"| Constant size (calibration median comment count) | n/a | 55.34 [40.11, 73.02] |\n"}
+,{"stream_name":"stdout","time":1824.748873978,"data":"\n"}
+,{"stream_name":"stdout","time":1824.748877486,"data":"## Calibrated settings\n"}
+,{"stream_name":"stdout","time":1824.748881057,"data":"\n"}
+,{"stream_name":"stdout","time":1824.748884509,"data":"- IC: p = 0.05\n"}
+,{"stream_name":"stdout","time":1824.748888306,"data":"- S-NEM (network only): {'beta_0': 0.03, 'beta_feed': 0.0, 'alpha': 5.0, 'theta': 0.6, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}\n"}
+,{"stream_name":"stdout","time":1824.748894018,"data":"- S-NEM + feed exposure: {'beta_0': 0.01, 'beta_feed': 0.1, 'alpha': 10.0, 'theta': 0.7, 'community_weight': 0.0, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}\n"}
+,{"stream_name":"stdout","time":1824.748898519,"data":"\n"}
+,{"stream_name":"stdout","time":1824.748901966,"data":"## Calibration log-loss as a function of beta_0 (network rate), other settings calibrated\n"}
+,{"stream_name":"stdout","time":1824.748905847,"data":"\n"}
+,{"stream_name":"stdout","time":1824.748909849,"data":"| beta_0 | log-loss | mean size | AUC |\n"}
+,{"stream_name":"stdout","time":1824.748913626,"data":"|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":1824.748917349,"data":"| 0.0 | 119.198 | 21.9 | 0.810 |\n"}
+,{"stream_name":"stdout","time":1824.748921116,"data":"| 0.001 | 118.965 | 20.7 | 0.809 |\n"}
+,{"stream_name":"stdout","time":1824.748925137,"data":"| 0.003 | 116.795 | 21.1 | 0.809 |\n"}
+,{"stream_name":"stdout","time":1824.748929097,"data":"| 0.01 | 114.456 | 24.8 | 0.808 |\n"}
+,{"stream_name":"stdout","time":1824.748932863,"data":"| 0.03 | 115.982 | 30.2 | 0.807 |\n"}
+,{"stream_name":"stdout","time":1824.748936637,"data":"| 0.1 | 151.429 | 48.2 | 0.802 |\n"}
+,{"stream_name":"stdout","time":1824.748940722,"data":"| 0.3 | 221.031 | 83.3 | 0.793 |\n"}
+,{"stream_name":"stdout","time":1824.748944455,"data":"| 1.0 | 716.970 | 242.0 | 0.782 |\n"}
+,{"stream_name":"stdout","time":1824.748948362,"data":"\n"}
+,{"stream_name":"stdout","time":1824.748952445,"data":"\n"}
+,{"stream_name":"stdout","time":1824.74895632,"data":"===== /kaggle/working/results/job_1_4595.log\n"}
+,{"stream_name":"stdout","time":1824.748960373,"data":"0.1183] | -0.281 [-0.342, -0.219] |\n"}
+,{"stream_name":"stdout","time":1824.748964115,"data":"| S-NEM v3, calibrated (network only) | 33.80 [18.06, 51.21] | -0.252 [-0.284, -0.220] | -0.1614 [-0.2083, -0.1189] | -0.293 [-0.351, -0.239] |\n"}
+,{"stream_name":"stdout","time":1824.748968329,"data":"| S-NEM v3 + feed exposure, content resonance off (alpha=0) | 120.01 [100.21, 139.07] | -0.053 [-0.087, -0.023] | -0.0144 [-0.0632, 0.0293] | -0.044 [-0.096, 0.000] |\n"}
+,{"stream_name":"stdout","time":1824.748972513,"data":"| S-NEM v3 + feed exposure, network off (beta_0=0) | 0.52 [-1.70, 2.70] | -0.000 [-0.002, 0.002] | -0.0021 [-0.0059, 0.0006] | 0.000 [0.000, 0.000] |\n"}
+,{"stream_name":"stdout","time":1824.748983135,"data":"| Content similarity only (ranking) | n/a | -0.041 [-0.051, -0.032] | -0.0821 [-0.1076, -0.0562] | -0.119 [-0.167, -0.071] |\n"}
+,{"stream_name":"stdout","time":1824.748987712,"data":"| Subreddit activity only (ranking) | n/a | -0.039 [-0.075, -0.009] | 0.0023 [-0.0475, 0.0470] | -0.033 [-0.087, 0.012] |\n"}
+,{"stream_name":"stdout","time":1824.748991771,"data":"| Constant size (calibration median comment count) | 1.38 [-1.45, 4.11] | n/a | n/a | n/a |\n"}
+,{"stream_name":"stdout","time":1824.748996142,"data":"\n"}
+,{"stream_name":"stdout","time":1824.748999801,"data":"## Same predictions scored with the earlier benchmarks' definitions\n"}
+,{"stream_name":"stdout","time":1824.749003732,"data":"\n"}
+,{"stream_name":"stdout","time":1824.749008123,"data":"F1 against every participant of the thread (also users without a persona, whom no model can predict) and size error against the number of comments, as in `run_v3_benchmarks.py`.\n"}
+,{"stream_name":"stdout","time":1824.749012249,"data":"\n"}
+,{"stream_name":"stdout","time":1824.749015934,"data":"| Method | F1 (all participants) | MAE (vs. comment count) |\n"}
+,{"stream_name":"stdout","time":1824.749019834,"data":"|---|---|---|\n"}
+,{"stream_name":"stdout","time":1824.749023486,"data":"| Seed only | 0.057 [0.044, 0.071] | 76.47 [60.60, 94.79] |\n"}
+,{"stream_name":"stdout","time":1824.749027289,"data":"| Constant size (calibration median) | n/a | 60.88 [44.99, 79.00] |\n"}
+,{"stream_name":"stdout","time":1824.749031486,"data":"| Constant size (calibration mean) | n/a | 54.03 [39.15, 71.44] |\n"}
+,{"stream_name":"stdout","time":1824.749035403,"data":"| IC (p=0.05, calibrated) | 0.057 [0.044, 0.071] | 70.17 [54.40, 88.70] |\n"}
+,{"stream_name":"stdout","time":1824.749039374,"data":"| S-NEM v3, original settings, fixed topic vector | 0.057 [0.044, 0.071] | 76.46 [60.59, 94.78] |\n"}
+,{"stream_name":"stdout","time":1824.749043822,"data":"| S-NEM v3, original settings, root-comment vector | 0.057 [0.044, 0.071] | 76.46 [60.60, 94.79] |\n"}
+,{"stream_name":"stdout","time":1824.749047726,"data":"| S-NEM v3, calibrated (network only) | 0.056 [0.044, 0.070] | 79.01 [62.30, 97.31] |\n"}
+,{"stream_name":"stdout","time":1824.749051967,"data":"| S-NEM v3 + feed exposure, calibrated | 0.060 [0.048, 0.073] | 57.26 [43.06, 74.02] |\n"}
+,{"stream_name":"stdout","time":1824.749055543,"data":"| S-NEM v3 + feed exposure, content resonance off (alpha=0) | 0.068 [0.054, 0.083] | 114.97 [98.26, 132.62] |\n"}
+,{"stream_name":"stdout","time":1824.749059815,"data":"| S-NEM v3 + feed exposure, network off (beta_0=0) | 0.060 [0.047, 0.074] | 58.97 [44.35, 76.45] |\n"}
+,{"stream_name":"stdout","time":1824.749063902,"data":"| Constant size (calibration median comment count) | n/a | 55.34 [40.25, 73.12] |\n"}
+,{"stream_name":"stdout","time":1824.749067571,"data":"\n"}
+,{"stream_name":"stdout","time":1824.749071107,"data":"## Calibrated settings\n"}
+,{"stream_name":"stdout","time":1824.74907499,"data":"\n"}
+,{"stream_name":"stdout","time":1824.749078639,"data":"- IC: p = 0.05\n"}
+,{"stream_name":"stdout","time":1824.749082506,"data":"- S-NEM (network only): {'beta_0': 0.03, 'beta_feed': 0.0, 'alpha': 10.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}\n"}
+,{"stream_name":"stdout","time":1824.749087202,"data":"- S-NEM + feed exposure: {'beta_0': 0.01, 'beta_feed': 0.1, 'alpha': 10.0, 'theta': 0.7, 'community_weight': 0.0, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}\n"}
+,{"stream_name":"stdout","time":1824.749091933,"data":"\n"}
+,{"stream_name":"stdout","time":1824.749095779,"data":"## Calibration log-loss as a function of beta_0 (network rate), other settings calibrated\n"}
+,{"stream_name":"stdout","time":1824.749104062,"data":"\n"}
+,{"stream_name":"stdout","time":1824.749107786,"data":"| beta_0 | log-loss | mean size | AUC |\n"}
+,{"stream_name":"stdout","time":1824.749111614,"data":"|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":1824.749115282,"data":"| 0.0 | 123.350 | 20.1 | 0.810 |\n"}
+,{"stream_name":"stdout","time":1824.749119018,"data":"| 0.001 | 116.734 | 24.0 | 0.810 |\n"}
+,{"stream_name":"stdout","time":1824.749122714,"data":"| 0.003 | 115.483 | 24.6 | 0.810 |\n"}
+,{"stream_name":"stdout","time":1824.749126371,"data":"| 0.01 | 113.250 | 26.0 | 0.809 |\n"}
+,{"stream_name":"stdout","time":1824.749130356,"data":"| 0.03 | 117.338 | 30.9 | 0.807 |\n"}
+,{"stream_name":"stdout","time":1824.749134079,"data":"| 0.1 | 147.907 | 48.8 | 0.803 |\n"}
+,{"stream_name":"stdout","time":1824.749137804,"data":"| 0.3 | 238.417 | 91.3 | 0.795 |\n"}
+,{"stream_name":"stdout","time":1824.749141575,"data":"| 1.0 | 847.944 | 259.5 | 0.782 |\n"}
+,{"stream_name":"stdout","time":1824.749145192,"data":"\n"}
+,{"stream_name":"stdout","time":1824.749149301,"data":"\n"}
+,{"stream_name":"stdout","time":1824.749151728,"data":"===== /kaggle/working/results/job_2_5181.log\n"}
+,{"stream_name":"stdout","time":1824.749154598,"data":"7, -0.1202] | -0.288 [-0.345, -0.233] |\n"}
+,{"stream_name":"stdout","time":1824.749159854,"data":"| S-NEM v3, calibrated (network only) | 4.61 [0.14, 9.04] | -0.259 [-0.290, -0.226] | -0.1575 [-0.2030, -0.1185] | -0.286 [-0.342, -0.231] |\n"}
+,{"stream_name":"stdout","time":1824.74916446,"data":"| S-NEM v3 + feed exposure, content resonance off (alpha=0) | 648.56 [572.53, 727.73] | -0.062 [-0.093, -0.033] | -0.0414 [-0.0881, -0.0030] | -0.056 [-0.106, -0.013] |\n"}
+,{"stream_name":"stdout","time":1824.749168506,"data":"| S-NEM v3 + feed exposure, network off (beta_0=0) | 1.07 [-0.67, 2.69] | 0.002 [-0.000, 0.004] | 0.0027 [-0.0001, 0.0062] | 0.007 [0.002, 0.014] |\n"}
+,{"stream_name":"stdout","time":1824.749173174,"data":"| Content similarity only (ranking) | n/a | -0.039 [-0.048, -0.029] | -0.0798 [-0.1032, -0.0569] | -0.114 [-0.161, -0.066] |\n"}
+,{"stream_name":"stdout","time":1824.74917725,"data":"| Subreddit activity only (ranking) | n/a | -0.037 [-0.069, -0.008] | 0.0052 [-0.0442, 0.0478] | -0.022 [-0.075, 0.023] |\n"}
+,{"stream_name":"stdout","time":1824.749181566,"data":"| Constant size (calibration median comment count) | -0.03 [-3.20, 2.99] | n/a | n/a | n/a |\n"}
+,{"stream_name":"stdout","time":1824.749185528,"data":"\n"}
+,{"stream_name":"stdout","time":1824.749189082,"data":"## Same predictions scored with the earlier benchmarks' definitions\n"}
+,{"stream_name":"stdout","time":1824.749193191,"data":"\n"}
+,{"stream_name":"stdout","time":1824.749197081,"data":"F1 against every participant of the thread (also users without a persona, whom no model can predict) and size error against the number of comments, as in `run_v3_benchmarks.py`.\n"}
+,{"stream_name":"stdout","time":1824.749201435,"data":"\n"}
+,{"stream_name":"stdout","time":1824.749205086,"data":"| Method | F1 (all participants) | MAE (vs. comment count) |\n"}
+,{"stream_name":"stdout","time":1824.749225548,"data":"|---|---|---|\n"}
+,{"stream_name":"stdout","time":1824.74922969,"data":"| Seed only | 0.057 [0.044, 0.072] | 76.47 [59.95, 94.68] |\n"}
+,{"stream_name":"stdout","time":1824.749237701,"data":"| Constant size (calibration median) | n/a | 60.88 [44.76, 78.54] |\n"}
+,{"stream_name":"stdout","time":1824.7492418,"data":"| Constant size (calibration mean) | n/a | 54.03 [38.93, 71.09] |\n"}
+,{"stream_name":"stdout","time":1824.749246064,"data":"| IC (p=0.05, calibrated) | 0.057 [0.044, 0.072] | 70.09 [54.14, 88.21] |\n"}
+,{"stream_name":"stdout","time":1824.749254463,"data":"| S-NEM v3, original settings, fixed topic vector | 0.057 [0.044, 0.072] | 76.46 [59.94, 94.67] |\n"}
+,{"stream_name":"stdout","time":1824.749258554,"data":"| S-NEM v3, original settings, root-comment vector | 0.057 [0.044, 0.072] | 76.46 [59.94, 94.67] |\n"}
+,{"stream_name":"stdout","time":1824.749262534,"data":"| S-NEM v3, calibrated (network only) | 0.056 [0.044, 0.071] | 68.14 [53.82, 83.73] |\n"}
+,{"stream_name":"stdout","time":1824.749266446,"data":"| S-NEM v3 + feed exposure, calibrated | 0.057 [0.044, 0.071] | 66.81 [51.08, 84.21] |\n"}
+,{"stream_name":"stdout","time":1824.749270379,"data":"| S-NEM v3 + feed exposure, content resonance off (alpha=0) | 0.083 [0.065, 0.102] | 626.52 [551.37, 705.90] |\n"}
+,{"stream_name":"stdout","time":1824.749274702,"data":"| S-NEM v3 + feed exposure, network off (beta_0=0) | 0.057 [0.044, 0.072] | 68.68 [52.24, 86.92] |\n"}
+,{"stream_name":"stdout","time":1824.749278757,"data":"| Constant size (calibration median comment count) | n/a | 55.34 [40.03, 72.57] |\n"}
+,{"stream_name":"stdout","time":1824.749282736,"data":"\n"}
+,{"stream_name":"stdout","time":1824.749286938,"data":"## Calibrated settings\n"}
+,{"stream_name":"stdout","time":1824.749290909,"data":"\n"}
+,{"stream_name":"stdout","time":1824.749293883,"data":"- IC: p = 0.05\n"}
+,{"stream_name":"stdout","time":1824.749296468,"data":"- S-NEM (network only): {'beta_0': 0.03, 'beta_feed': 0.0, 'alpha': 5.0, 'theta': 0.6, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}\n"}
+,{"stream_name":"stdout","time":1824.749301261,"data":"- S-NEM + feed exposure: {'beta_0': 0.03, 'beta_feed': 0.08, 'alpha': 10.0, 'theta': 0.7, 'community_weight': 0.0, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}\n"}
+,{"stream_name":"stdout","time":1824.749305938,"data":"\n"}
+,{"stream_name":"stdout","time":1824.749309744,"data":"## Calibration log-loss as a function of beta_0 (network rate), other settings calibrated\n"}
+,{"stream_name":"stdout","time":1824.749313753,"data":"\n"}
+,{"stream_name":"stdout","time":1824.749317743,"data":"| beta_0 | log-loss | mean size | AUC |\n"}
+,{"stream_name":"stdout","time":1824.749321642,"data":"|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":1824.749325638,"data":"| 0.0 | 141.607 | 8.3 | 0.810 |\n"}
+,{"stream_name":"stdout","time":1824.749329362,"data":"| 0.001 | 140.201 | 8.4 | 0.810 |\n"}
+,{"stream_name":"stdout","time":1824.749333202,"data":"| 0.003 | 138.668 | 8.5 | 0.810 |\n"}
+,{"stream_name":"stdout","time":1824.749337214,"data":"| 0.01 | 131.350 | 10.0 | 0.809 |\n"}
+,{"stream_name":"stdout","time":1824.749340873,"data":"| 0.03 | 126.269 | 14.5 | 0.807 |\n"}
+,{"stream_name":"stdout","time":1824.749344106,"data":"| 0.1 | 147.588 | 30.8 | 0.802 |\n"}
+,{"stream_name":"stdout","time":1824.749347501,"data":"| 0.3 | 194.317 | 58.4 | 0.792 |\n"}
+,{"stream_name":"stdout","time":1824.749350732,"data":"| 1.0 | 574.472 | 181.9 | 0.776 |\n"}
+,{"stream_name":"stdout","time":1824.749354177,"data":"\n"}
+,{"stream_name":"stdout","time":1824.749357452,"data":"\n"}
+,{"stream_name":"stderr","time":1827.585054492,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1827.585092888,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1827.94394613,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1827.943984207,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1829.905640826,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1831.178151251,"data":"[NbConvertApp] Writing 315614 bytes to __results__.html\n"}
+]

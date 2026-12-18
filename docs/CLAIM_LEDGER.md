@@ -9,7 +9,7 @@ Status: **KEEP** = supported as stated; **NARROW** = keep with the stated limit;
 | # | Claim | Status | Evidence / required wording |
 |---|---|---|---|
 | A1 | Content does not travel along Reddit reply ties (~10% of participants ever replied to the author; ~99% already active in the subreddit) | KEEP | HANDOVER 6.1 |
-| A2 | The feed channel predicts who joins far better than a calibrated IC (Reddit AUC 0.963 vs 0.747; news 0.9515 vs 0.768; PolitiFact 0.701 vs 0.492; BuzzFeed 0.753 vs 0.502) | KEEP (IC numbers from the older calibrated run; S-NEM numbers frozen) | frozen tables; `follower_*.json`; Log 1 |
+| A2 | The feed channel predicts who joins far better than a calibrated IC (Reddit AUC 0.963 vs 0.747; news 0.9515 vs 0.768; PolitiFact 0.764 (0.701 for the seed-42 calibration; Log 20) vs 0.498; BuzzFeed 0.753 vs 0.502) | KEEP (IC numbers from the older calibrated run; S-NEM numbers frozen) | frozen tables; `follower_*.json`; Log 1 |
 | A3 | S-NEM beats the learned logistic baselines | **DROP / NARROW** | Reddit: AUC +0.0006 [0.0001, 0.0012] and Recall@100 +0.007 over the best logistic (all features), AP and log-loss tied; news: tied on all four metrics. Say "matches a learned logistic model, with about six tuned parameters and no fitted weights" |
 | A4 | A learned logistic edges the simulator (old HANDOVER wording) | REPLACE | With the re-tuned model the order reverses or ties (A3) |
 | A5 | Most of the ranking comes from activity (activity-only AUC 0.955-0.957 Reddit, 0.941 news) | KEEP | frozen tables; ablation: audience weighting off costs AUC 0.102 (Log 15) |
@@ -19,6 +19,7 @@ Status: **KEEP** = supported as stated; **NARROW** = keep with the stated limit;
 | A9 | Community blend of the meme matters | DROP | c_w 0 vs 0.1: AUC -0.0001 [-0.0002, 0.0001] (Log 15) |
 | A10 | Cascade size can be predicted | DROP | best covariate model MAE 2.062 vs constant 2.117, gain 0.055 [0.041, 0.069] (Log 3a). Constant beats raw simulator on MAE |
 | A11 | The simulator reproduces the cascade size distribution | KEEP (after the seed boost) | CRPS 1.713 vs marginal 1.665; singletons were 64% before vs 17% observed (Log 3). Boost b=16 is a fitted parameter |
+| A19 | Resonance matters on Twitter | NARROW | PolitiFact: AUC 0.764 vs 0.709 without resonance in four of five calibrations (Log 20), none in the seed-42 calibration; BuzzFeed: none (Log 1). Report as calibration-dependent on PolitiFact |
 | A12 | Network channel helps | NARROW | Reddit: any beta_0 > 0 hurts (Log 6b), calibrated 0. Follower graphs: switching it off worsens log-loss by +7.3 [1.9, 13.2] PolitiFact, +15.2 [7.7, 23.5] BuzzFeed, **AUC unchanged** (Log 4). Never write "beta_0 improves" without "log-loss" |
 | A13 | Frailty/virality helps | DROP (negative result) | best gamma shape = 0 (Log 3c) |
 | A14 | Volume recalibration changes only calibration | KEEP | AUC/AP/R@100 unchanged, log-loss 21.55 to 21.14 (Log 3d) |
