@@ -23,10 +23,19 @@ Full numbers, files and caveats are in `RESULTS_LOG_sem2.md` (sections reference
 | News transfer (no recalibration) | New settings beat old on all metrics; AUC only ties the best logistic, AP and log-loss are worse than logistic | 10 |
 | Follower graphs, boost | PolitiFact unchanged; BuzzFeed log-loss improves (-8.9), AUC/AP not | 11 |
 
+| Frozen protocol (3 seeds) | Reddit: S-NEM AUC 0.9630, best logistic 0.9624 (tie, marginal edge); news: 0.9515 vs 0.9517 (tie). Both beat activity-only and resonance-off | 16 |
+| Robustness / ablation, final model | Ranking insensitive to n_sims and steps; audience weighting is the main component (AUC -0.102 if removed), resonance next (-0.007), community blend nothing | 15 |
+| Persona recipe | v2 weights give no benefit; plain mean equal (AUC 0.9624 vs 0.9618) | 17 |
+| BuzzFeed, 3 calibrations | AUC 0.753 (0.744-0.759) vs IC 0.50 | 18 |
+| Theory additions | Seed boost scales (size-1); blocking displacement formula; tests | 14, `THEORY_sem2_additions.md` |
+
+## Paper-readiness files
+`docs/CLAIM_LEDGER.md` (what each claim needs), `docs/REPRODUCE_sem2.md` (commands and Kaggle jobs), `paper_assets/` (generated tables and figures), `docs/THEORY_sem2_additions.md`.
+
 ## Not done / next
-- Semantics on BuzzFeed: negative; test a better persona for article sharers (more history per user), or more articles.
-- Seven states: free-form (phase-type) delays for the reduced variants (the paired bootstrap is done, section 8).
-- News: recalibrate on news and compare (only the transfer was run); Twitter15/16-type data have no text.
+- Semantics on BuzzFeed: negative; a better persona is untested (the persona-recipe ablation suggests the recipe matters little on Reddit).
+- Seven states: constrained phase-type delays per reduced variant (free-form delays are uninformative, log section 19).
+- A second month of Reddit is not available on Kaggle (May 2015 only).
 - Interventions: only expected size on 100 cascades; displacement is a model assumption, untested.
-- Papers, supplement and deck still carry the old numbers; update when ready.
-- LICENSE choice, `data_utils` consolidation and Kaggle key rotation remain with the project owners.
+- Papers, supplement and deck still carry the old numbers; update when ready (claim ledger lists what changes).
+- Kaggle key rotation; choose the license (MIT placeholder added); merge `new-work` into `main`.

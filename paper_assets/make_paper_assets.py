@@ -79,6 +79,27 @@ def main():
     if rows:
         write_table('tab_follower', ['Platform', 'Model'] + [h for _, h, _ in KEYS], rows, 'Twitter follower graphs (FakeNewsNet), evaluation cascades.')
 
+
+    # follower graphs, 3 independent calibrations per platform
+    rows = []
+    for P in ('PolitiFact', 'BuzzFeed'):
+        runs = [load(f) for f in sorted(glob.glob(R('frozen', f'follower_{P}_seed*.json')))]
+        runs = [r for r in runs if r]
+        if not runs:
+            continue
+        for key in ('IC', 'S-NEM v3, calibrated (network only)', 'S-NEM v3 + feed exposure, calibrated'):
+            vals = {}
+            for r in runs:
+                m = next((k for k in r['summary'] if (k.startswith('IC') if key == 'IC' else k == key)), None)
+                if m:
+                    for k, _, nd in KEYS:
+                        if k in r['summary'][m]:
+                            vals.setdefault(k, []).append(r['summary'][m][k]['mean'])
+            rows.append([P, 'IC (calibrated)' if key == 'IC' else key] + [f"{np.mean(vals[k]):.{nd}f} ({min(vals[k]):.{nd}f}-{max(vals[k]):.{nd}f})" if k in vals else 'n/a' for k, _, nd in KEYS])
+    if rows:
+        write_table('tab_follower_seeds', ['Platform', 'Model'] + [h for _, h, _ in KEYS], rows,
+                    'Twitter follower graphs: mean over 3 independent calibrations (range in parentheses).')
+
     # ablation
     a = load(R('sem2_ablation_final.json')) or load(R('sem2_ablation_v2.json'))
     if a:

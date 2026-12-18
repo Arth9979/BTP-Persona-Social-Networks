@@ -11,7 +11,5 @@
     "arth99/snem-bundle-politifact"
   ],
   "competition_sources": [],
-  "kernel_sources": [
-    "arth99/snem-fakenews"
-  ]
+  "kernel_sources": []
 }
