@@ -47,3 +47,7 @@ presentations/*.bak*.tex
 Thumbs.db
 .idea/
 .vscode/
+
+# embedded code copies inside downloaded Kaggle job outputs
+kaggle/jobs_output/*/repo/
+kaggle/jobs_output/*/results/**/bundle_*/

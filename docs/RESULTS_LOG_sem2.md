@@ -379,7 +379,7 @@ Five full calibrations from scratch (77 evaluation cascades):
 | 3 | 121.7 | 0.762 [0.729, 0.793] | 0.700 | 0.725 |
 | 4 | 115.1 | 0.765 [0.731, 0.796] | 0.711 | 0.725 |
 The four better calibrations (lower calibration log-loss, selected on calibration data only) agree: community weight 0 (vs 0.6), AUC 0.762-0.765, AP 0.169-0.173, log-loss 146-159, and now content resonance adds about +0.05 AUC (0.764 vs 0.709) instead of nothing,
-which agrees with the within-activity semantics result for PolitiFact (0.657). The feed model also sits above activity-only (0.725), but with 77 cascades the intervals overlap (paired differences not computed).
+which agrees with the within-activity semantics result for PolitiFact (0.657). The feed model also sits above activity-only (0.725), but with 77 cascades the unpaired intervals overlap. CORRECTION (section 23): the paired differences were already in the JSON files and are significant for four of five calibrations.
 - Consequences: the paper's PolitiFact numbers should come from this table (mean of the five or of the lowest-calibration-loss runs, reporting the spread honestly), not from the single seed-42 run; the "resonance is minor on Twitter" sentence in HANDOVER 10.6 must be revised for PolitiFact.
 - The network channel: beta_0 0.01 on seeds 42/1/2/4 and 0.03 on seed 3 (BuzzFeed 0.001); network-off AUC is unchanged (seed 4: 0.764 vs 0.765).
 - Lesson: on small datasets the calibration is not unique; report several calibrations. BuzzFeed shows the same (section 18) but with stable ranking.
@@ -397,3 +397,10 @@ base MiniLM 0.602 / 0.524; plain mean 0.601 / 0.524; chunked text 0.588 / 0.523;
 Full pipeline (3 independent calibrations, 136 evaluation cascades) with the selected persona: S-NEM + feed AUC 0.781 / 0.776 / 0.781 (old persona 0.744-0.759), AP 0.077 / 0.102 / 0.076;
 activity-only 0.7605, resonance off 0.7605 (identical to activity-only), content similarity alone 0.703-0.704. So content resonance now adds about +0.015 to +0.02 AUC over activity on BuzzFeed, and the model ranks above activity-only in all three calibrations.
 Caveats: paired intervals versus activity-only were not computed (marginal gains, 136 cascades; per-seed intervals overlap); the recipe differs from PolitiFact/Reddit (MPNet + smoothing), so cross-platform comparisons must say so; the persona choice was made on calibration cascades only.
+
+## 23. Paired tests against activity-only (from the saved per-cascade bootstraps; no new runs)
+Activity-only minus S-NEM + feed, AUC, paired cascade bootstrap (negative = S-NEM better):
+- PolitiFact (77 cascades): seeds 1-4: -0.0387 [-0.073, -0.008], -0.0393 [-0.075, -0.009], -0.0372 [-0.069, -0.008], -0.0398 [-0.072, -0.009]: S-NEM significantly better. Seed 42 (the local optimum): +0.024 [-0.014, +0.064], not different.
+- BuzzFeed, MPNet persona (136 cascades): -0.0151 [-0.031, +0.0008] (seed 1), -0.0205 [-0.032, -0.0087] (seed 2), -0.0205 [-0.032, -0.0087] (seed 42): better in two of three, borderline in the third.
+- BuzzFeed, MiniLM persona: +0.001, +0.017, +0.005 (activity-only equal or better).
+The earlier statement that the PolitiFact gap over activity-only is not significant was based on unpaired intervals and is withdrawn for the four good calibrations. AP is not different on either platform; BuzzFeed log-loss is better with resonance off (279.7 vs 285.7).

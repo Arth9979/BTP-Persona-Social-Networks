@@ -82,12 +82,14 @@ def main():
 
     # follower graphs, 3 independent calibrations per platform
     rows = []
-    for P in ('PolitiFact', 'BuzzFeed'):
-        runs = [load(f) for f in sorted(glob.glob(R('frozen', f'follower_{P}_seed*.json')))]
+    for P, pat in (('PolitiFact', 'follower_PolitiFact_seed*.json'), ('BuzzFeed (MiniLM persona)', 'follower_BuzzFeed_seed*.json'),
+                   ('BuzzFeed (MPNet + smoothed persona)', 'follower_BuzzFeed_mpnet_seed*.json')):
+        runs = [load(f) for f in sorted(glob.glob(R('frozen', pat))) if '.params' not in f]
         runs = [r for r in runs if r]
         if not runs:
             continue
-        for key in ('IC', 'S-NEM v3, calibrated (network only)', 'S-NEM v3 + feed exposure, calibrated'):
+        for key in ('IC', 'S-NEM v3, calibrated (network only)', 'S-NEM v3 + feed exposure, calibrated',
+                    'S-NEM v3 + feed exposure, content resonance off (alpha=0)', 'Subreddit activity only (ranking)'):
             vals = {}
             for r in runs:
                 m = next((k for k in r['summary'] if (k.startswith('IC') if key == 'IC' else k == key)), None)
@@ -98,7 +100,7 @@ def main():
             rows.append([P, 'IC (calibrated)' if key == 'IC' else key] + [f"{np.mean(vals[k]):.{nd}f} ({min(vals[k]):.{nd}f}-{max(vals[k]):.{nd}f})" if k in vals else 'n/a' for k, _, nd in KEYS])
     if rows:
         write_table('tab_follower_seeds', ['Platform', 'Model'] + [h for _, h, _ in KEYS], rows,
-                    'Twitter follower graphs: mean over independent calibrations (range in parentheses; PolitiFact 5 including the original seed 42, BuzzFeed 3).')
+                    'Twitter follower graphs: mean over independent calibrations (range in parentheses; PolitiFact 5 including the original seed 42, BuzzFeed 3 per persona recipe).')
 
     # ablation
     a = load(R('sem2_ablation_final.json')) or load(R('sem2_ablation_v2.json'))

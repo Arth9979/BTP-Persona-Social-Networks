@@ -12,6 +12,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import calibrate_snem as cs
 import run_robustness_suite as rs
+import learned_baselines as lb
 
 KEYS = ('log_loss', 'auc', 'ap', 'recall_at_k')
 
@@ -27,6 +28,8 @@ def main():
     ap.add_argument('--theta', type=float, required=True); ap.add_argument('--alpha', type=float, required=True)
     ap.add_argument('--cw', type=float, required=True)
     ap.add_argument('--logit-neg', type=int, default=300)
+    ap.add_argument('--learners', action='store_true', help='also fit GBDT and MLP baselines')
+    ap.add_argument('--skip-snem', action='store_true')
     a = ap.parse_args()
     data = cs.Bundle(a.bundle_dir)
     base = json.load(open(a.params))['snem_feed']['config']
@@ -52,6 +55,11 @@ def main():
         res = cs.evaluate(data, evalc, lambda c, rng, m=m: m.predict(c), a.seed, 73)
         per[name] = {k: res[k] for k in KEYS}
         log(f'{name}: ' + ' '.join(f'{k}={np.nanmean(res[k]):.4f}' for k in KEYS))
+    if a.learners:
+        for name, m in lb.fit_learners(data, calib, cw, a.logit_neg, a.seed, log):
+            res = cs.evaluate(data, evalc, lambda c, rng, m=m: m.predict(c), a.seed, 75)
+            per[name] = {k: res[k] for k in KEYS}
+            log(f'{name}: ' + ' '.join(f'{k}={np.nanmean(res[k]):.4f}' for k in KEYS))
     res = cs.evaluate(data, evalc, lambda c, rng: data.user_sub[:, data.c_sub[c]] if data.c_sub[c] >= 0 else np.zeros(data.n),
                       a.seed, 74, is_probability=False)
     per['Subreddit activity only'] = {k: res[k] for k in ('auc', 'ap', 'recall_at_k')}
