@@ -361,3 +361,9 @@ For each variant a new bundle was built and the final-model comparison run (Redd
 BuzzFeed, three independent calibrations (grid search from scratch, seed changes the Monte-Carlo streams; 136 evaluation cascades): S-NEM + feed AUC 0.759 / 0.744 / 0.755 (mean 0.753), AP 0.070 / 0.069 / 0.071,
 log-loss 292.4 / 290.0 / 290.9, versus IC AUC 0.501 / 0.504 / 0.501. The selected configurations differ between seeds (theta 0.2-0.5, alpha 2-5, community weight 0.3-1.0): the calibration is not sharply identified, the ranking is stable.
 PolitiFact: first attempt failed (its bundle was not in the current `snem-fakenews` output); rerun as `followpf` with the bundle attached as the private dataset `snem-bundle-politifact`.
+
+## 19. Why free-form (phase-type) delays are not run for the reduced funnels
+A timing test that gives each variant an arbitrary monotone map from simulated steps to minutes cannot discriminate: any one-dimensional delay distribution can be matched exactly by a monotone (quantile) map,
+so every variant would reach the empirical-histogram reference (-3.31) and the comparison would be empty by construction. The informative test is therefore the parametric one: the structure of the funnel
+(rates tied to the states) with at most a low-dimensional time map. Sections 8 and 12 report that test (one scale; scale + power-law warp); the seven-state funnel stays ahead (+0.08 to +0.26 log-lik with the warp).
+A stronger test would constrain the reduced variants to their own fitted rate parameters (phase-type with free rates, recalibrated per variant on timing) and is left as future work; it is the only open item on the seven-state question.
