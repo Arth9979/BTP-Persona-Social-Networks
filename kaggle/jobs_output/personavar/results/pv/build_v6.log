@@ -1,0 +1,32 @@
+BuzzFeed: 182 articles, 182 with text, 15257 users, 22779 shares, 634750 follow links
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 1850.45it/s]
+graph: 7290 users with a persona, 211348 directed edges (undirected follow links in both directions)
+{
+ "subreddits": [
+  "BuzzFeed"
+ ],
+ "min_size": 2,
+ "n_cascades": 268,
+ "model": "sentence-transformers/all-MiniLM-L6-v2",
+ "platform": "BuzzFeed",
+ "articles": {
+  "with_text": 182,
+  "train": 91,
+  "calibration": 45,
+  "evaluation": 46
+ },
+ "seeds_per_article": 3,
+ "graph": {
+  "users": 7290,
+  "directed_edges": 211348
+ },
+ "cascade_size_in_graph": {
+  "mean": 47.6044776119403,
+  "median": 24.0
+ },
+ "tie_check": {
+  "sharers_with_follow_tie_to_another_sharer": 0.09471089373823421,
+  "random_graph_users_with_tie_to_a_sharer": 0.10955841098100126
+ }
+}

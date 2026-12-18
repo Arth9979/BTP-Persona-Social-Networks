@@ -383,3 +383,9 @@ which agrees with the within-activity semantics result for PolitiFact (0.657). T
 - Consequences: the paper's PolitiFact numbers should come from this table (mean of the five or of the lowest-calibration-loss runs, reporting the spread honestly), not from the single seed-42 run; the "resonance is minor on Twitter" sentence in HANDOVER 10.6 must be revised for PolitiFact.
 - The network channel: beta_0 0.01 on seeds 42/1/2/4 and 0.03 on seed 3 (BuzzFeed 0.001); network-off AUC is unchanged (seed 4: 0.764 vs 0.765).
 - Lesson: on small datasets the calibration is not unique; report several calibrations. BuzzFeed shows the same (section 18) but with stable ranking.
+
+## 21. Constrained phase-type delays (local; `benchmarks/phase_type_delays.py`, `results/sem2_phase_type_delays.json`)
+Delay (root post -> first comment) modelled as a chain of k exponential stages with free rates (hypoexponential), fitted on calibration delays (27,632), scored on evaluation delays (27,029).
+Held-out log-likelihood per delay: -3.2866 for every k = 1..6 (shape-free empirical reference -3.184). Extra stages collapse to near-instant rates; the best fit is one exponential (mean about 340 min).
+Interpretation: the family is structurally unable to represent over-dispersed (heavy-tailed) delays, since a chain of exponentials has coefficient of variation <= 1. The test therefore neither supports nor refutes funnel depth.
+It also shows the observed delay law is not "stages in series"; the earlier simulator timing advantage (sections 8, 12) comes from the joint exposure + funnel dynamics. Seven-state framing stays exploratory; this closes the open item.

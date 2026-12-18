@@ -34,7 +34,12 @@ import sys
 import numpy as np
 import pandas as pd
 
-MODEL = 'sentence-transformers/all-MiniLM-L6-v2'
+MODEL = os.environ.get('FNN_MODEL', 'sentence-transformers/all-MiniLM-L6-v2')
+# persona variants (defaults reproduce the original bundle exactly)
+PERSONA = os.environ.get('FNN_PERSONA', 'log')       # log | plain
+SMOOTH = float(os.environ.get('FNN_SMOOTH', '0'))     # neighbour-persona weight
+CENTER = os.environ.get('FNN_CENTER', '0') == '1'     # subtract train-mean article vector
+CHUNK = os.environ.get('FNN_CHUNK', '0') == '1'       # embed 6000 chars in 1000-char chunks
 SEEDS_PER_ARTICLE = 3
 SPLIT_SEED = 7
 CALIB_T0, EVAL_T0 = 0, 2_000_000_000     # either side of SPLIT_UTC
@@ -53,7 +58,7 @@ def load(D, P):
             body = f"{r['title'] if isinstance(r['title'], str) else ''}. " \
                    f"{r['text'] if isinstance(r['text'], str) else ''}"
             if len(body.strip()) > 20:
-                text[key] = body[:3000]
+                text[key] = body[:6000 if os.environ.get('FNN_CHUNK') == '1' else 3000]
     return news, nu, uu, n_users, text
 
 
@@ -68,6 +73,17 @@ def encode(texts):
                         'sentence-transformers'], check=False)
         from sentence_transformers import SentenceTransformer
     enc = SentenceTransformer(MODEL)
+    if CHUNK:
+        pieces, owner = [], []
+        for i, t in enumerate(texts):
+            for k in range(0, max(len(t), 1), 1000):
+                pieces.append(t[k:k + 1000])
+                owner.append(i)
+        v = enc.encode(pieces, batch_size=64, normalize_embeddings=True,
+                       show_progress_bar=False)
+        out = np.zeros((len(texts), v.shape[1]))
+        np.add.at(out, np.array(owner), v)
+        return out / np.linalg.norm(out, axis=1, keepdims=True)
     return enc.encode(texts, batch_size=64, normalize_embeddings=True,
                       show_progress_bar=False)
 
@@ -86,6 +102,11 @@ def main(D, OUT, P):
     train, calib, evalu = perm[:n_tr], perm[n_tr:n_tr + n_ca], perm[n_tr + n_ca:]
 
     vec = encode([text[news[k - 1]] for k in arts])
+    if CENTER:            # remove the component shared by all news (train articles only)
+        pos = {k: i for i, k in enumerate(arts)}
+        mu = vec[[pos[int(a)] for a in train]].mean(0)
+        vec = vec - mu
+        vec = vec / np.linalg.norm(vec, axis=1, keepdims=True)
     art_vec = {k: vec[i] for i, k in enumerate(arts)}
 
     sharers = collections.defaultdict(dict)          # article -> {user: count}
@@ -97,7 +118,7 @@ def main(D, OUT, P):
     activity = collections.Counter()
     for a in train:
         for u, c in sharers[int(a)].items():
-            acc[u] += (1.0 + np.log(c)) * art_vec[int(a)]
+            acc[u] += (1.0 + (np.log(c) if PERSONA == 'log' else 0.0)) * art_vec[int(a)]
             activity[u] += 1
     users = sorted(acc)
     idx = {u: i for i, u in enumerate(users)}
@@ -114,6 +135,14 @@ def main(D, OUT, P):
             pairs.add((i, j))
             pairs.add((j, i))
     pairs = np.array(sorted(pairs), dtype=np.int32).reshape(-1, 2)
+    if SMOOTH > 0:        # add the mean persona of the user's follow neighbours (train info only)
+        S = np.zeros_like(emb)
+        deg = np.zeros(n)
+        np.add.at(S, pairs[:, 0], emb[pairs[:, 1]])
+        np.add.at(deg, pairs[:, 0], 1.0)
+        S = S / np.maximum(deg, 1)[:, None]
+        emb = emb + SMOOTH * S
+        emb = (emb / np.linalg.norm(emb, axis=1, keepdims=True)).astype(np.float32)
     print(f'graph: {n} users with a persona, {len(pairs)} directed edges '
           f'(undirected follow links in both directions)')
 

@@ -28,6 +28,8 @@ for rel, blob in FILES.items():
 os.makedirs(OUT, exist_ok=True)
 found = glob.glob('/kaggle/input/**/bundle.npz', recursive=True)
 BUNDLE = os.path.dirname(found[0]) if found else ''
+_d = glob.glob('/kaggle/input/**/BuzzFeedNewsUser.txt', recursive=True)
+DATA = os.path.dirname(_d[0]) if _d else ''
 os.makedirs(os.path.join(REPO, 'datasets'), exist_ok=True)
 link = os.path.join(REPO, 'datasets', 'bundle')
 if BUNDLE and not os.path.exists(link):
@@ -39,7 +41,7 @@ for group in CMDS:
         for m in re.findall(r'\{BUNDLE_(\w+)\}', cmd):          # named bundles, e.g. {BUNDLE_PolitiFact}
             hit = glob.glob('/kaggle/input/**/bundle_%s/bundle.npz' % m, recursive=True)
             cmd = cmd.replace('{BUNDLE_%s}' % m, os.path.dirname(hit[0]) if hit else '')
-        cmd = cmd.replace('{BUNDLE}', BUNDLE).replace('{OUT}', OUT).replace('{REPO}', REPO)
+        cmd = cmd.replace('{DATA}', DATA).replace('{BUNDLE}', BUNDLE).replace('{OUT}', OUT).replace('{REPO}', REPO)
         print('$', cmd, flush=True)
         procs.append(subprocess.Popen([sys.executable, '-u'] + cmd.split(),
                      stdout=open(os.path.join(OUT, f'job_{len(procs)}_{abs(hash(cmd))%10000}.log'), 'w'),

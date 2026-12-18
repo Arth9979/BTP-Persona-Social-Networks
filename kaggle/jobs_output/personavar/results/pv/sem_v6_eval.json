@@ -1,0 +1,32 @@
+{
+  "n_cascades": 136,
+  "note": "AUC inside (subreddit-activity x total-activity) strata, pairs pooled",
+  "cos(persona, root comment)": {
+    "auc": 0.5226619471167457,
+    "ci95": [
+      0.4773453415050487,
+      0.5696003500553385
+    ]
+  },
+  "cos(persona, blended meme, w=0.3)": {
+    "auc": 0.49285889223531437,
+    "ci95": [
+      0.45224918016374466,
+      0.5359822163741923
+    ]
+  },
+  "cos(persona, subreddit centroid)": {
+    "auc": 0.40058760296785484,
+    "ci95": [
+      0.3771475766479366,
+      0.4268903883393051
+    ]
+  },
+  "random score (control)": {
+    "auc": 0.5032629657963977,
+    "ci95": [
+      0.48930702554894673,
+      0.5171015951367135
+    ]
+  }
+}

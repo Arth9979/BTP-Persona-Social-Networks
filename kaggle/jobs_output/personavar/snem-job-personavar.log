@@ -1,0 +1,21 @@
+[{"stream_name":"stdout","time":1.446921336,"data":"$ kaggle/fakenews/persona_variants.py /kaggle/input/datasets/mdepak/fakenewsnet /kaggle/working/results/pv BuzzFeed\n"}
+,{"stream_name":"stdout","time":710.57198381,"data":"exit 0\n"}
+,{"stream_name":"stdout","time":710.57252622,"data":"===== /kaggle/working/results/job_0_4290.log\n"}
+,{"stream_name":"stdout","time":710.574639105,"data":"base (MiniLM, log weights)     calib 0.6016 [0.538,0.671]  eval 0.5242 [0.475,0.575]\n"}
+,{"stream_name":"stdout","time":710.574655082,"data":"plain mean                     calib 0.6014 [0.538,0.671]  eval 0.5240 [0.474,0.574]\n"}
+,{"stream_name":"stdout","time":710.574661228,"data":"smooth 0.5                     calib 0.6120 [0.551,0.680]  eval 0.5355 [0.487,0.584]\n"}
+,{"stream_name":"stdout","time":710.57466643,"data":"smooth 1                       calib 0.6170 [0.557,0.682]  eval 0.5441 [0.500,0.588]\n"}
+,{"stream_name":"stdout","time":710.574671456,"data":"smooth 2                       calib 0.6159 [0.557,0.681]  eval 0.5491 [0.513,0.584]\n"}
+,{"stream_name":"stdout","time":710.574676657,"data":"centered                       calib 0.6183 [0.559,0.685]  eval 0.5334 [0.486,0.581]\n"}
+,{"stream_name":"stdout","time":710.574681505,"data":"chunked text                   calib 0.5884 [0.522,0.662]  eval 0.5227 [0.477,0.570]\n"}
+,{"stream_name":"stdout","time":710.574686337,"data":"MPNet                          calib 0.6223 [0.563,0.692]  eval 0.5349 [0.490,0.581]\n"}
+,{"stream_name":"stdout","time":710.574691372,"data":"MPNet + smooth 1               calib 0.6282 [0.572,0.696]  eval 0.5512 [0.511,0.592]\n"}
+,{"stream_name":"stdout","time":710.57469646,"data":"MiniLM centered + smooth 1     calib 0.6238 [0.567,0.689]  eval 0.5411 [0.497,0.586]\n"}
+,{"stream_name":"stdout","time":710.574708951,"data":"\n"}
+,{"stream_name":"stderr","time":713.531543712,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":713.531587711,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":713.873959198,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":713.873994657,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":714.910427293,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":716.422421953,"data":"[NbConvertApp] Writing 309374 bytes to __results__.html\n"}
+]

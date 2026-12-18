@@ -57,6 +57,8 @@ def main():
     ap.add_argument('--n-eval', type=int, default=3000)
     ap.add_argument('--n-boot', type=int, default=2000)
     ap.add_argument('--seed', type=int, default=42)
+    ap.add_argument('--split', choices=['eval', 'calib'], default='eval',
+                    help='calib = cascades before the split date (for model selection)')
     a = ap.parse_args()
     d = np.load(os.path.join(a.bundle_dir, 'bundle.npz'))
     emb = d['emb'].astype(np.float32)
@@ -71,7 +73,7 @@ def main():
     cen /= np.maximum(np.linalg.norm(cen, axis=1, keepdims=True), 1e-12)
     tb = bucket(total)
     rng = np.random.default_rng(a.seed)
-    ev = np.where(c_t0 >= SPLIT_UTC)[0]
+    ev = np.where(c_t0 >= SPLIT_UTC)[0] if a.split == 'eval' else np.where(c_t0 < SPLIT_UTC)[0]
     ev = rng.permutation(ev)[:a.n_eval]
     names = ['cos(persona, root comment)', 'cos(persona, blended meme, w=0.3)',
              'cos(persona, subreddit centroid)', 'random score (control)']

@@ -1,0 +1,15 @@
+{
+  "id": "arth99/snem-job-personavar",
+  "title": "snem-job-personavar",
+  "code_file": "job.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "mdepak/fakenewsnet"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}
