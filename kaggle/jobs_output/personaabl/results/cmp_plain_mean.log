@@ -1,0 +1,22 @@
+S-NEM: log_loss=21.0939 auc=0.9624 ap=0.0496 recall_at_k=0.3458 (388s)
+S-NEM alpha=0: log_loss=21.2198 auc=0.9553 ap=0.0379 recall_at_k=0.3052
+    fitted Logistic: activity + community rate: 303108 rows, ridge=0.001 (4s)
+    fitted Logistic: + content similarity: 303108 rows, ridge=0.001 (5s)
+    fitted Logistic: + prior replies (all features): 303108 rows, ridge=0.001 (5s)
+      ridge=1        held-out loss=4759.67
+      ridge=10       held-out loss=4752.90
+      ridge=100      held-out loss=4684.85
+      ridge=1000     held-out loss=4550.86
+      ridge=10000    held-out loss=4809.96
+    fitted Logistic: + learned resonance: 303108 rows, ridge=1000 (683s)
+Logistic: activity + community rate: log_loss=21.5204 auc=0.9551 ap=0.0374 recall_at_k=0.3075
+Logistic: + content similarity: log_loss=21.1659 auc=0.9617 ap=0.0463 recall_at_k=0.3320
+Logistic: + prior replies (all features): log_loss=21.1093 auc=0.9617 ap=0.0481 recall_at_k=0.3298
+Logistic: + learned resonance: log_loss=21.3215 auc=0.9597 ap=0.0481 recall_at_k=0.3299
+S-NEM + feed (re-tuned) {'log_loss': 21.0939, 'auc': 0.9624, 'ap': 0.0496, 'recall_at_k': 0.3458} {}
+S-NEM + feed, resonance off {'log_loss': 21.2198, 'auc': 0.9553, 'ap': 0.0379, 'recall_at_k': 0.3052} {'log_loss': [0.1259, 0.0123, 0.2196], 'auc': [-0.0071, -0.0086, -0.0058], 'ap': [-0.0117, -0.015, -0.0087], 'recall_at_k': [-0.0406, -0.0505, -0.0307]}
+Logistic: activity + community rate {'log_loss': 21.5204, 'auc': 0.9551, 'ap': 0.0374, 'recall_at_k': 0.3075} {'log_loss': [0.4265, 0.1609, 0.6438], 'auc': [-0.0073, -0.0092, -0.0057], 'ap': [-0.0123, -0.0155, -0.0093], 'recall_at_k': [-0.0383, -0.0484, -0.028]}
+Logistic: + content similarity {'log_loss': 21.1659, 'auc': 0.9617, 'ap': 0.0463, 'recall_at_k': 0.332} {'log_loss': [0.072, -0.2092, 0.302], 'auc': [-0.0007, -0.0013, -0.0002], 'ap': [-0.0033, -0.0052, -0.0014], 'recall_at_k': [-0.0138, -0.0204, -0.0069]}
+Logistic: + prior replies (all features) {'log_loss': 21.1093, 'auc': 0.9617, 'ap': 0.0481, 'recall_at_k': 0.3298} {'log_loss': [0.0154, -0.2741, 0.2489], 'auc': [-0.0006, -0.0012, -0.0001], 'ap': [-0.0015, -0.0047, 0.0015], 'recall_at_k': [-0.016, -0.0238, -0.0079]}
+Logistic: + learned resonance {'log_loss': 21.3215, 'auc': 0.9597, 'ap': 0.0481, 'recall_at_k': 0.3299} {'log_loss': [0.2275, 0.056, 0.3879], 'auc': [-0.0027, -0.0039, -0.0015], 'ap': [-0.0016, -0.005, 0.0018], 'recall_at_k': [-0.0159, -0.026, -0.006]}
+Subreddit activity only {'auc': 0.9553, 'ap': 0.0379, 'recall_at_k': 0.3053} {'auc': [-0.0071, -0.0086, -0.0058], 'ap': [-0.0117, -0.015, -0.0087], 'recall_at_k': [-0.0405, -0.0506, -0.0303]}

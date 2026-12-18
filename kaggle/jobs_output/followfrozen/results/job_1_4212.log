@@ -1,0 +1,4 @@
+usage: run_follower_benchmark.py [-h] --bundle-dir BUNDLE_DIR --output OUTPUT
+                                 [--n-sims N_SIMS] [--calib-sims CALIB_SIMS]
+                                 [--steps STEPS] [--seed SEED]
+run_follower_benchmark.py: error: argument --bundle-dir: expected one argument

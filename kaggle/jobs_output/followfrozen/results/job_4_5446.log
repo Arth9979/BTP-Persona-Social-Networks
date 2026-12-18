@@ -1,0 +1,282 @@
+  Graph: 7290 users, 211348 edges
+  Cascades: 268 usable; calibration pool 132 (using 132), evaluation pool 136 (using 136)
+  Evaluation size in graph: mean 50.40, median 22
+  Calibrating IC...
+    IC p=0.0005  log-loss=702.396  mean size=1.01
+    IC p=0.001   log-loss=700.875  mean size=1.03
+    IC p=0.002   log-loss=695.625  mean size=1.07
+    IC p=0.005   log-loss=678.197  mean size=1.32
+    IC p=0.01    log-loss=605.097  mean size=5.74
+    IC p=0.02    log-loss=654.878  mean size=211.14
+    IC p=0.03    log-loss=1220.834  mean size=583.53
+    IC p=0.05    log-loss=2883.067  mean size=1138.95
+    IC p=0.08    log-loss=5455.706  mean size=1752.45
+    IC p=0.12    log-loss=8453.660  mean size=2392.19
+    IC p=0.2     log-loss=inf
+    IC p=0.3     log-loss=inf
+    -> p = 0.01
+  Calibrating S-NEM (network only)...
+    {'beta_0': 0.0, 'beta_feed': 0.0, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=704.801  mean size=1.00
+    {'beta_0': 0.001, 'beta_feed': 0.0, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=680.162  mean size=1.28
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=624.904  mean size=9.56
+    {'beta_0': 0.01, 'beta_feed': 0.0, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=1082.027  mean size=490.74
+    {'beta_0': 0.03, 'beta_feed': 0.0, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=3695.631  mean size=1563.45
+    {'beta_0': 0.1, 'beta_feed': 0.0, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 0.3, 'beta_feed': 0.0, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 1.0, 'beta_feed': 0.0, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=600.852  mean size=11.33
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 10.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=622.462  mean size=15.90
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 20.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=640.162  mean size=22.03
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 40.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=640.974  mean size=29.95
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.1, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=618.020  mean size=164.03
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.2, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=584.115  mean size=84.15
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=563.148  mean size=53.86
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=577.886  mean size=24.29
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.6, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=634.274  mean size=4.74
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.7, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=646.864  mean size=2.83
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.3, 'community_weight': 0.0, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=587.638  mean size=20.14
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.3, 'community_weight': 0.6, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=573.626  mean size=128.13
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.3, 'community_weight': 1.0, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=608.082  mean size=155.74
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.5, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=697.628  mean size=1.15
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 1.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=703.391  mean size=1.01
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.02}  log-loss=629.226  mean size=4.31
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.05}  log-loss=664.261  mean size=1.77
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.1}  log-loss=682.827  mean size=1.30
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.2}  log-loss=693.597  mean size=1.10
+    {'beta_0': 0.0, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=704.801  mean size=1.00
+    {'beta_0': 0.001, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=672.571  mean size=1.51
+    {'beta_0': 0.01, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=1802.678  mean size=936.06
+    {'beta_0': 0.03, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=6246.173  mean size=2204.11
+    {'beta_0': 0.1, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 0.3, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 1.0, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 5.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=616.708  mean size=155.57
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 10.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=752.643  mean size=286.72
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 20.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=859.400  mean size=391.20
+    {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 40.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=916.376  mean size=445.48
+    -> {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  (at grid edge: ['alpha', 'lambda_t'])
+  Calibrating S-NEM (network + feed exposure)...
+    {'beta_0': 0.0, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=266.642  mean size=12.43
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=252.587  mean size=27.85
+    {'beta_0': 0.003, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=417.574  mean size=236.36
+    {'beta_0': 0.01, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=7581.961  mean size=2286.97
+    {'beta_0': 0.03, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 0.1, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 0.3, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 1.0, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 0.001, 'beta_feed': 0.02, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=385.910  mean size=2.04
+    {'beta_0': 0.001, 'beta_feed': 0.04, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=337.731  mean size=3.45
+    {'beta_0': 0.001, 'beta_feed': 0.06, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=286.292  mean size=9.60
+    {'beta_0': 0.001, 'beta_feed': 0.1, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=262.278  mean size=89.52
+    {'beta_0': 0.001, 'beta_feed': 0.13, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=665.215  mean size=424.37
+    {'beta_0': 0.001, 'beta_feed': 0.16, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=3434.691  mean size=1361.84
+    {'beta_0': 0.001, 'beta_feed': 0.2, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 0.001, 'beta_feed': 0.3, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 0.001, 'beta_feed': 0.5, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 0.001, 'beta_feed': 0.8, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 0.001, 'beta_feed': 1.2, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 0.001, 'beta_feed': 2.0, 'alpha': 5.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=256.005  mean size=26.80
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 10.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=256.827  mean size=32.97
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 20.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=266.651  mean size=40.25
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 40.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=302.814  mean size=48.69
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.1, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=391.529  mean size=236.16
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.2, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=325.351  mean size=159.76
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=265.741  mean size=78.16
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=252.025  mean size=43.50
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.6, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=258.840  mean size=19.92
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.7, 'community_weight': 0.3, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=260.275  mean size=16.29
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.0, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=265.627  mean size=17.46
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.6, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=283.543  mean size=106.54
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 1.0, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=320.738  mean size=167.26
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=279.092  mean size=39.45
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 0.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=262.820  mean size=38.69
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=246.041  mean size=47.94
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 2.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=264.009  mean size=43.35
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 3.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=304.135  mean size=24.96
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.5, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=287.799  mean size=7.66
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 1.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=296.046  mean size=5.76
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.02}  log-loss=310.783  mean size=4.45
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.05}  log-loss=346.530  mean size=2.34
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.1}  log-loss=377.032  mean size=1.66
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.2}  log-loss=414.195  mean size=1.28
+    {'beta_0': 0.0, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=266.310  mean size=12.76
+    {'beta_0': 0.003, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=1337.197  mean size=617.31
+    {'beta_0': 0.01, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=12610.999  mean size=2964.42
+    {'beta_0': 0.03, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 0.1, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 0.3, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 1.0, 'beta_feed': 0.08, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 0.001, 'beta_feed': 0.02, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=371.059  mean size=2.86
+    {'beta_0': 0.001, 'beta_feed': 0.04, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=324.254  mean size=5.71
+    {'beta_0': 0.001, 'beta_feed': 0.06, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=268.061  mean size=16.26
+    {'beta_0': 0.001, 'beta_feed': 0.1, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=326.965  mean size=137.00
+    {'beta_0': 0.001, 'beta_feed': 0.13, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=1228.356  mean size=495.30
+    {'beta_0': 0.001, 'beta_feed': 0.16, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=4061.923  mean size=1219.24
+    {'beta_0': 0.001, 'beta_feed': 0.2, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=11967.482  mean size=2784.91
+    {'beta_0': 0.001, 'beta_feed': 0.3, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 0.001, 'beta_feed': 0.5, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 0.001, 'beta_feed': 0.8, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 0.001, 'beta_feed': 1.2, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 0.001, 'beta_feed': 2.0, 'alpha': 5.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=inf  (rejected)
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=245.718  mean size=33.15
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 10.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=265.297  mean size=74.50
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 20.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=309.658  mean size=108.57
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 40.0, 'theta': 0.4, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=348.991  mean size=130.22
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.1, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=264.299  mean size=80.77
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.2, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=249.620  mean size=57.11
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=249.043  mean size=47.35
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.5, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=245.438  mean size=27.58
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.6, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=250.117  mean size=22.75
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.7, 'community_weight': 0.3, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=254.105  mean size=18.95
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.5, 'community_weight': 0.0, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=259.439  mean size=16.88
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.5, 'community_weight': 0.6, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=243.902  mean size=44.16
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.5, 'community_weight': 1.0, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=241.444  mean size=53.72
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.5, 'community_weight': 1.0, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=277.895  mean size=49.07
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.5, 'community_weight': 1.0, 'audience_power': 0.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=264.921  mean size=53.69
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.5, 'community_weight': 1.0, 'audience_power': 1.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=250.860  mean size=57.35
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.5, 'community_weight': 1.0, 'audience_power': 2.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=255.335  mean size=55.88
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.5, 'community_weight': 1.0, 'audience_power': 3.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=296.643  mean size=27.39
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.5, 'community_weight': 1.0, 'audience_power': 1.5, 'influence_power': 0.5, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=279.158  mean size=8.98
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.5, 'community_weight': 1.0, 'audience_power': 1.5, 'influence_power': 1.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  log-loss=289.489  mean size=7.13
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.5, 'community_weight': 1.0, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.02}  log-loss=306.592  mean size=4.86
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.5, 'community_weight': 1.0, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.05}  log-loss=350.647  mean size=2.39
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.5, 'community_weight': 1.0, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.1}  log-loss=380.817  mean size=1.66
+    {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.5, 'community_weight': 1.0, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.2}  log-loss=417.790  mean size=1.28
+    -> {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.5, 'community_weight': 1.0, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}  (at grid edge: ['alpha', 'community_weight', 'lambda_t'])
+  Seed only: f1=0.1278  pred_size=1.0000  abs_err=49.3971  f1_all_participants=0.0899  abs_err_comments=167.8750  log_loss=796.1872  auc=0.5000  ap=0.0082  recall_at_k=0.0143  (0s)
+  Constant size (calibration median): pred_size=24.5000  abs_err=40.0809  abs_err_comments=153.1765  (0s)
+  Constant size (calibration mean): pred_size=44.7273  abs_err=44.2433  abs_err_comments=148.6477  (0s)
+  IC (p=0.01, calibrated): f1=0.1278  pred_size=8.5638  abs_err=45.9918  f1_all_participants=0.0899  abs_err_comments=163.1115  log_loss=624.4859  auc=0.5044  ap=0.0079  recall_at_k=0.0133  (2s)
+  S-NEM v3, original settings, fixed topic vector: f1=0.1278  pred_size=1.5322  abs_err=49.5116  f1_all_participants=0.0899  abs_err_comments=167.3428  log_loss=781.9773  auc=0.4987  ap=0.0079  recall_at_k=0.0110  (10s)
+  S-NEM v3, original settings, root-comment vector: f1=0.1278  pred_size=1.0619  abs_err=49.3352  f1_all_participants=0.0899  abs_err_comments=167.8131  log_loss=792.6983  auc=0.4979  ap=0.0079  recall_at_k=0.0161  (9s)
+  S-NEM v3, calibrated (network only): f1=0.1266  pred_size=63.9815  abs_err=75.3776  f1_all_participants=0.0888  abs_err_comments=173.5197  log_loss=573.4992  auc=0.5159  ap=0.0086  recall_at_k=0.0203  (71s)
+  S-NEM v3 + feed exposure, calibrated: f1=0.1262  pred_size=58.5375  abs_err=54.7666  f1_all_participants=0.0894  abs_err_comments=154.7588  log_loss=289.9994  auc=0.7437  ap=0.0686  recall_at_k=0.2228  (50s)
+  S-NEM v3 + feed exposure, content resonance off (alpha=0): f1=0.1268  pred_size=39.4068  abs_err=46.8775  f1_all_participants=0.0890  abs_err_comments=153.5508  log_loss=283.8393  auc=0.7574  ap=0.0718  recall_at_k=0.2343  (43s)
+  S-NEM v3 + feed exposure, network off (beta_0=0): f1=0.1278  pred_size=17.5845  abs_err=40.8003  f1_all_participants=0.0899  abs_err_comments=156.5407  log_loss=302.3806  auc=0.7248  ap=0.0696  recall_at_k=0.2215  (23s)
+  Content similarity only (ranking): auc=0.6487  ap=0.0458  recall_at_k=0.1223  (1s)
+  Subreddit activity only (ranking): auc=0.7605  ap=0.0722  recall_at_k=0.2389  (0s)
+  Constant size (calibration median comment count): pred_size=44.5000  abs_err=44.1765  abs_err_comments=148.6912  (0s)
+/kaggle/working/repo/benchmarks/calibrate_snem.py:585: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  spearmanr(pc['pred_size'], sizes_eval)[0])
+beta_0 profile around the calibrated network + feed model:
+  beta_0 profile 0.0 {'log_loss': 257.9521838842065, 'mean_size': 17.884388489007677, 'auc': 0.7840664234452576}
+  beta_0 profile 0.001 {'log_loss': 246.937306614415, 'mean_size': 57.81044641189437, 'auc': 0.7993708136189198}
+  beta_0 profile 0.003 {'log_loss': 1395.1248988863488, 'mean_size': 707.1125386354531, 'auc': 0.7910577723807443}
+  beta_0 profile 0.01 None
+  beta_0 profile 0.03 None
+  beta_0 profile 0.1 None
+  beta_0 profile 0.3 None
+  beta_0 profile 1.0 None
+# Calibrated Cascade Benchmark
+
+**Generated:** 2026-12-17T21:51:53.413728  
+**Graph (shared by all models):** 7290 users, 211348 edges  
+**Cascades:** 132 calibration (25-27 May), 136 evaluation (28-31 May), out of 268 usable  
+**Actual size in graph (evaluation):** mean 50.40, median 22; 136 cascades have a participant besides the root (ranking metrics use these)  
+**Intervals:** bootstrap 95% over evaluation cascades
+
+| Method | MAE | F1 | AUC | Avg. precision | Recall@100 | Mean pred. size | Size rank corr. |
+|---|---|---|---|---|---|---|---|
+| Seed only | 49.40 [40.29, 59.99] | 0.128 [0.107, 0.151] | 0.500 [0.500, 0.500] | 0.0082 [0.0068, 0.0098] | 0.014 [0.009, 0.021] | 1.00 | n/a |
+| Constant size (calibration median) | 40.08 [31.82, 49.18] | n/a | n/a | n/a | n/a | 24.50 | n/a |
+| Constant size (calibration mean) | 44.24 [37.52, 51.85] | n/a | n/a | n/a | n/a | 44.73 | nan |
+| IC (p=0.01, calibrated) | 45.99 [37.08, 56.07] | 0.128 [0.107, 0.151] | 0.504 [0.491, 0.517] | 0.0079 [0.0066, 0.0095] | 0.013 [0.008, 0.019] | 8.56 | -0.031 |
+| S-NEM v3, original settings, fixed topic vector | 49.51 [40.40, 59.98] | 0.128 [0.107, 0.151] | 0.499 [0.496, 0.501] | 0.0079 [0.0065, 0.0096] | 0.011 [0.007, 0.015] | 1.53 | 0.004 |
+| S-NEM v3, original settings, root-comment vector | 49.34 [40.19, 59.91] | 0.128 [0.107, 0.151] | 0.498 [0.495, 0.500] | 0.0079 [0.0066, 0.0094] | 0.016 [0.010, 0.022] | 1.06 | -0.054 |
+| S-NEM v3, calibrated (network only) | 75.38 [61.05, 90.98] | 0.127 [0.105, 0.149] | 0.516 [0.502, 0.530] | 0.0086 [0.0072, 0.0102] | 0.020 [0.013, 0.030] | 63.98 | -0.081 |
+| S-NEM v3 + feed exposure, calibrated | 54.77 [47.34, 62.75] | 0.126 [0.106, 0.148] | 0.744 [0.720, 0.769] | 0.0686 [0.0532, 0.0872] | 0.223 [0.180, 0.269] | 58.54 | -0.088 |
+| S-NEM v3 + feed exposure, content resonance off (alpha=0) | 46.88 [39.19, 55.09] | 0.127 [0.106, 0.149] | 0.757 [0.732, 0.782] | 0.0718 [0.0557, 0.0910] | 0.234 [0.190, 0.280] | 39.41 | -0.108 |
+| S-NEM v3 + feed exposure, network off (beta_0=0) | 40.80 [31.94, 50.82] | 0.128 [0.107, 0.151] | 0.725 [0.698, 0.751] | 0.0696 [0.0539, 0.0885] | 0.222 [0.179, 0.267] | 17.58 | -0.036 |
+| Content similarity only (ranking) | n/a | n/a | 0.649 [0.620, 0.678] | 0.0458 [0.0332, 0.0605] | 0.122 [0.092, 0.155] | n/a | n/a |
+| Subreddit activity only (ranking) | n/a | n/a | 0.760 [0.738, 0.783] | 0.0722 [0.0563, 0.0913] | 0.239 [0.194, 0.285] | n/a | n/a |
+| Constant size (calibration median comment count) | 44.18 [37.44, 51.80] | n/a | n/a | n/a | n/a | 44.50 | n/a |
+
+## Paired difference to calibrated IC
+
+| Method | MAE | AUC | Avg. precision | Recall@100 |
+|---|---|---|---|---|
+| Seed only | 3.41 [1.49, 5.30] | -0.004 [-0.017, 0.009] | 0.0003 [-0.0006, 0.0012] | 0.001 [-0.007, 0.010] |
+| Constant size (calibration median) | -5.91 [-8.77, -3.16] | n/a | n/a | n/a |
+| Constant size (calibration mean) | -1.75 [-7.27, 3.29] | n/a | n/a | n/a |
+| S-NEM v3, original settings, fixed topic vector | 3.52 [1.68, 5.34] | -0.006 [-0.018, 0.007] | -0.0000 [-0.0006, 0.0006] | -0.002 [-0.008, 0.004] |
+| S-NEM v3, original settings, root-comment vector | 3.34 [1.39, 5.28] | -0.006 [-0.018, 0.005] | -0.0000 [-0.0006, 0.0005] | 0.003 [-0.004, 0.010] |
+| S-NEM v3, calibrated (network only) | 29.39 [15.72, 43.92] | 0.011 [0.002, 0.021] | 0.0007 [-0.0000, 0.0013] | 0.007 [-0.001, 0.016] |
+| S-NEM v3 + feed exposure, calibrated | 8.77 [0.86, 16.41] | 0.239 [0.214, 0.265] | 0.0606 [0.0451, 0.0794] | 0.210 [0.165, 0.256] |
+| S-NEM v3 + feed exposure, content resonance off (alpha=0) | 0.89 [-3.99, 5.64] | 0.253 [0.230, 0.277] | 0.0638 [0.0480, 0.0832] | 0.221 [0.174, 0.268] |
+| S-NEM v3 + feed exposure, network off (beta_0=0) | -5.19 [-7.56, -2.93] | 0.220 [0.189, 0.250] | 0.0616 [0.0459, 0.0805] | 0.208 [0.164, 0.255] |
+| Content similarity only (ranking) | n/a | 0.144 [0.111, 0.178] | 0.0379 [0.0253, 0.0521] | 0.109 [0.079, 0.142] |
+| Subreddit activity only (ranking) | n/a | 0.256 [0.231, 0.280] | 0.0642 [0.0484, 0.0835] | 0.226 [0.179, 0.272] |
+| Constant size (calibration median comment count) | -1.82 [-7.30, 3.21] | n/a | n/a | n/a |
+
+## Paired difference to "Seed only"
+
+| Method | MAE | AUC | Avg. precision | Recall@100 |
+|---|---|---|---|---|
+| Constant size (calibration median) | -9.32 [-11.83, -6.88] | n/a | n/a | n/a |
+| Constant size (calibration mean) | -5.15 [-10.64, 0.10] | n/a | n/a | n/a |
+| IC (p=0.01, calibrated) | -3.41 [-5.30, -1.49] | 0.004 [-0.009, 0.017] | -0.0003 [-0.0012, 0.0006] | -0.001 [-0.010, 0.007] |
+| S-NEM v3, original settings, fixed topic vector | 0.11 [-0.19, 0.61] | -0.001 [-0.004, 0.001] | -0.0003 [-0.0013, 0.0007] | -0.003 [-0.011, 0.003] |
+| S-NEM v3, original settings, root-comment vector | -0.06 [-0.14, -0.01] | -0.002 [-0.005, 0.000] | -0.0003 [-0.0012, 0.0004] | 0.002 [-0.006, 0.010] |
+| S-NEM v3, calibrated (network only) | 25.98 [11.79, 40.75] | 0.016 [0.002, 0.030] | 0.0004 [-0.0006, 0.0013] | 0.006 [-0.004, 0.017] |
+| S-NEM v3 + feed exposure, calibrated | 5.37 [-2.96, 13.88] | 0.244 [0.220, 0.269] | 0.0604 [0.0448, 0.0791] | 0.208 [0.166, 0.255] |
+| S-NEM v3 + feed exposure, content resonance off (alpha=0) | -2.52 [-7.91, 2.90] | 0.257 [0.232, 0.282] | 0.0636 [0.0476, 0.0829] | 0.220 [0.175, 0.266] |
+| S-NEM v3 + feed exposure, network off (beta_0=0) | -8.60 [-10.33, -6.79] | 0.225 [0.198, 0.251] | 0.0614 [0.0457, 0.0802] | 0.207 [0.165, 0.253] |
+| Content similarity only (ranking) | n/a | 0.149 [0.120, 0.178] | 0.0376 [0.0250, 0.0518] | 0.108 [0.077, 0.141] |
+| Subreddit activity only (ranking) | n/a | 0.260 [0.238, 0.283] | 0.0639 [0.0480, 0.0835] | 0.225 [0.180, 0.271] |
+| Constant size (calibration median comment count) | -5.22 [-10.69, 0.02] | n/a | n/a | n/a |
+
+## Paired difference to calibrated S-NEM + feed exposure
+
+| Method | MAE | AUC | Avg. precision | Recall@100 |
+|---|---|---|---|---|
+| Seed only | -5.37 [-13.88, 2.96] | -0.244 [-0.269, -0.220] | -0.0604 [-0.0791, -0.0448] | -0.208 [-0.255, -0.166] |
+| Constant size (calibration median) | -14.69 [-21.84, -7.96] | n/a | n/a | n/a |
+| Constant size (calibration mean) | -10.52 [-16.37, -5.37] | n/a | n/a | n/a |
+| IC (p=0.01, calibrated) | -8.77 [-16.41, -0.86] | -0.239 [-0.265, -0.214] | -0.0606 [-0.0794, -0.0451] | -0.210 [-0.256, -0.165] |
+| S-NEM v3, original settings, fixed topic vector | -5.26 [-13.45, 2.88] | -0.245 [-0.270, -0.221] | -0.0607 [-0.0793, -0.0451] | -0.212 [-0.258, -0.169] |
+| S-NEM v3, original settings, root-comment vector | -5.43 [-13.99, 2.92] | -0.246 [-0.270, -0.222] | -0.0607 [-0.0793, -0.0451] | -0.207 [-0.254, -0.163] |
+| S-NEM v3, calibrated (network only) | 20.61 [7.37, 33.60] | -0.228 [-0.252, -0.203] | -0.0600 [-0.0785, -0.0445] | -0.202 [-0.250, -0.158] |
+| S-NEM v3 + feed exposure, content resonance off (alpha=0) | -7.89 [-12.07, -3.44] | 0.014 [0.007, 0.020] | 0.0032 [0.0020, 0.0045] | 0.011 [0.002, 0.028] |
+| S-NEM v3 + feed exposure, network off (beta_0=0) | -13.97 [-21.85, -6.50] | -0.019 [-0.032, -0.006] | 0.0010 [0.0006, 0.0014] | -0.001 [-0.003, 0.000] |
+| Content similarity only (ranking) | n/a | -0.095 [-0.113, -0.077] | -0.0228 [-0.0310, -0.0158] | -0.100 [-0.142, -0.064] |
+| Subreddit activity only (ranking) | n/a | 0.017 [0.009, 0.024] | 0.0036 [0.0024, 0.0048] | 0.016 [0.005, 0.033] |
+| Constant size (calibration median comment count) | -10.59 [-16.48, -5.42] | n/a | n/a | n/a |
+
+## Same predictions scored with the earlier benchmarks' definitions
+
+F1 against every participant of the thread (also users without a persona, whom no model can predict) and size error against the number of comments, as in `run_v3_benchmarks.py`.
+
+| Method | F1 (all participants) | MAE (vs. comment count) |
+|---|---|---|
+| Seed only | 0.090 [0.070, 0.112] | 167.88 [125.25, 216.00] |
+| Constant size (calibration median) | n/a | 153.18 [111.21, 201.09] |
+| Constant size (calibration mean) | n/a | 148.65 [107.08, 196.09] |
+| IC (p=0.01, calibrated) | 0.090 [0.070, 0.112] | 163.11 [120.46, 211.17] |
+| S-NEM v3, original settings, fixed topic vector | 0.090 [0.070, 0.112] | 167.34 [124.68, 215.59] |
+| S-NEM v3, original settings, root-comment vector | 0.090 [0.070, 0.112] | 167.81 [125.23, 215.95] |
+| S-NEM v3, calibrated (network only) | 0.089 [0.069, 0.111] | 173.52 [132.74, 220.85] |
+| S-NEM v3 + feed exposure, calibrated | 0.089 [0.070, 0.111] | 154.76 [114.66, 201.74] |
+| S-NEM v3 + feed exposure, content resonance off (alpha=0) | 0.089 [0.070, 0.111] | 153.55 [112.74, 200.40] |
+| S-NEM v3 + feed exposure, network off (beta_0=0) | 0.090 [0.070, 0.112] | 156.54 [114.55, 204.83] |
+| Constant size (calibration median comment count) | n/a | 148.69 [107.13, 196.16] |
+
+## Calibrated settings
+
+- IC: p = 0.01
+- S-NEM (network only): {'beta_0': 0.003, 'beta_feed': 0.0, 'alpha': 2.0, 'theta': 0.3, 'community_weight': 0.3, 'audience_power': 0.0, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}
+- S-NEM + feed exposure: {'beta_0': 0.001, 'beta_feed': 0.08, 'alpha': 2.0, 'theta': 0.5, 'community_weight': 1.0, 'audience_power': 1.5, 'influence_power': 0.0, 'community_rate_power': 0.0, 'sub_persona': 0, 'lambda_t': 0.0}
+
+## Calibration log-loss as a function of beta_0 (network rate), other settings calibrated
+
+| beta_0 | log-loss | mean size | AUC |
+|---|---|---|---|
+| 0.0 | 257.952 | 17.9 | 0.784 |
+| 0.001 | 246.937 | 57.8 | 0.799 |
+| 0.003 | 1395.125 | 707.1 | 0.791 |
+| 0.01 | rejected | | |
+| 0.03 | rejected | | |
+| 0.1 | rejected | | |
+| 0.3 | rejected | | |
+| 1.0 | rejected | | |
+

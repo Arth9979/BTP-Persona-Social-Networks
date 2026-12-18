@@ -339,3 +339,25 @@ news, logistic all-features AUC -0.0002 [-0.0009,+0.0004], AP -0.0006 [-0.0024,+
   Both clearly beat activity-only (Reddit +0.0065 AUC, news +0.0101) and S-NEM with resonance off (AUC -0.0064 Reddit, -0.0103 news).
   Seed-to-seed ranges of S-NEM are as wide as the gap to the logistic model, so "better than logistic" should not be claimed; "matches a learned model with no fitted weights beyond five parameters" is supportable.
 - Note the news setting was tuned on news calibration data; the Reddit setting on Reddit calibration data. The simulator has about 6 tuned parameters; each logistic has fitted weights per dataset.
+
+## 17. Persona-recipe ablation (GPU Kaggle job `personaabl`; `results/persona_ablation/`)
+The training comments of the 20,000 persona users (1,687,119 comments) were re-encoded; the v2 recipe (consistency x emotion x time-decay x score weights) was reproduced exactly (mean cosine 1.000 to the stored personas).
+For each variant a new bundle was built and the final-model comparison run (Reddit settings, 1,000 calibration / 2,500 evaluation cascades, seed 42; single run, no paired interval on the difference).
+| Persona | cos to v2 | S-NEM AUC | AP | R@100 | log-loss | resonance gain (AUC, on minus off) | logistic + content AUC |
+|---|---|---|---|---|---|---|---|
+| v2 (stored) | 1.000 | 0.9618 | 0.0495 | 0.344 | 21.19 | +0.0065 | 0.9611 |
+| plain mean | 0.981 | 0.9624 | 0.0496 | 0.346 | 21.09 | +0.0071 | 0.9617 |
+| v2 without consistency | 0.991 | 0.9623 | 0.0489 | 0.346 | 21.09 | +0.0071 | 0.9616 |
+| v2 without time decay | 1.000 | 0.9618 | 0.0494 | 0.345 | 21.18 | +0.0065 | 0.9611 |
+| v2 without score weight | 0.992 | 0.9618 | 0.0495 | 0.347 | 21.17 | +0.0065 | 0.9611 |
+| v2 without emotion weight | 0.999 | 0.9618 | 0.0498 | 0.344 | 21.19 | +0.0065 | 0.9611 |
+- The weighting recipe gives no measurable benefit: the plain mean of a user's comment embeddings is as good (AUC +0.0006, log-loss -0.10, both within what one seed can move).
+  Only the consistency weight changes the persona noticeably, and removing it also leaves results unchanged or slightly better.
+- The resonance gain is the same for all personas (about +0.007 AUC), so the semantic result does not depend on the recipe.
+- Consequence for the paper: do not present the v2 weights as a validated design choice; say that a plain mean performs equally and the weights were kept from the original design.
+  Power is limited: the variants are 98-100% similar to v2, and there is one seed.
+
+## 18. Follower graphs, 3 full re-calibrations (Kaggle `followfrozen`; BuzzFeed `results/frozen/follower_BuzzFeed_seed{1,2,3}.json`)
+BuzzFeed, three independent calibrations (grid search from scratch, seed changes the Monte-Carlo streams; 136 evaluation cascades): S-NEM + feed AUC 0.759 / 0.744 / 0.755 (mean 0.753), AP 0.070 / 0.069 / 0.071,
+log-loss 292.4 / 290.0 / 290.9, versus IC AUC 0.501 / 0.504 / 0.501. The selected configurations differ between seeds (theta 0.2-0.5, alpha 2-5, community weight 0.3-1.0): the calibration is not sharply identified, the ranking is stable.
+PolitiFact: first attempt failed (its bundle was not in the current `snem-fakenews` output); rerun as `followpf` with the bundle attached as the private dataset `snem-bundle-politifact`.

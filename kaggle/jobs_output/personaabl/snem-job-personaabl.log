@@ -1,0 +1,206 @@
+[{"stream_name":"stdout","time":1.620874658,"data":"$ kaggle/persona_ablation.py /kaggle/working/repo /kaggle/working/results 1000 2500\n"}
+,{"stream_name":"stdout","time":7548.056821641,"data":"exit 0\n"}
+,{"stream_name":"stdout","time":7548.057870735,"data":"===== /kaggle/working/results/cmp_no_consistency.log\n"}
+,{"stream_name":"stdout","time":7548.058218038,"data":"S-NEM: log_loss=21.0880 auc=0.9623 ap=0.0489 recall_at_k=0.3461 (500s)\n"}
+,{"stream_name":"stdout","time":7548.058229244,"data":"S-NEM alpha=0: log_loss=21.2097 auc=0.9553 ap=0.0379 recall_at_k=0.3052\n"}
+,{"stream_name":"stdout","time":7548.058234811,"data":"    fitted Logistic: activity + community rate: 303108 rows, ridge=0.001 (5s)\n"}
+,{"stream_name":"stdout","time":7548.058252621,"data":"    fitted Logistic: + content similarity: 303108 rows, ridge=0.001 (6s)\n"}
+,{"stream_name":"stdout","time":7548.05825982,"data":"    fitted Logistic: + prior replies (all features): 303108 rows, ridge=0.001 (7s)\n"}
+,{"stream_name":"stdout","time":7548.058265661,"data":"      ridge=1        held-out loss=4738.54\n"}
+,{"stream_name":"stdout","time":7548.058270863,"data":"      ridge=10       held-out loss=4731.82\n"}
+,{"stream_name":"stdout","time":7548.058275877,"data":"      ridge=100      held-out loss=4671.76\n"}
+,{"stream_name":"stdout","time":7548.058280859,"data":"      ridge=1000     held-out loss=4551.69\n"}
+,{"stream_name":"stdout","time":7548.058286135,"data":"      ridge=10000    held-out loss=4809.81\n"}
+,{"stream_name":"stdout","time":7548.058291184,"data":"    fitted Logistic: + learned resonance: 303108 rows, ridge=1000 (761s)\n"}
+,{"stream_name":"stdout","time":7548.058296516,"data":"Logistic: activity + community rate: log_loss=21.5204 auc=0.9551 ap=0.0374 recall_at_k=0.3075\n"}
+,{"stream_name":"stdout","time":7548.058301383,"data":"Logistic: + content similarity: log_loss=21.1577 auc=0.9616 ap=0.0465 recall_at_k=0.3321\n"}
+,{"stream_name":"stdout","time":7548.058305985,"data":"Logistic: + prior replies (all features): log_loss=21.1011 auc=0.9617 ap=0.0478 recall_at_k=0.3313\n"}
+,{"stream_name":"stdout","time":7548.058310567,"data":"Logistic: + learned resonance: log_loss=21.3247 auc=0.9595 ap=0.0483 recall_at_k=0.3268\n"}
+,{"stream_name":"stdout","time":7548.058315118,"data":"S-NEM + feed (re-tuned) {'log_loss': 21.088, 'auc': 0.9623, 'ap': 0.0489, 'recall_at_k': 0.3461} {}\n"}
+,{"stream_name":"stdout","time":7548.058319662,"data":"S-NEM + feed, resonance off {'log_loss': 21.2097, 'auc': 0.9553, 'ap': 0.0379, 'recall_at_k': 0.3052} {'log_loss': [0.1217, 0.027, 0.2062], 'auc': [-0.0071, -0.0085, -0.0057], 'ap': [-0.011, -0.014, -0.0082], 'recall_at_k': [-0.0409, -0.0511, -0.0305]}\n"}
+,{"stream_name":"stdout","time":7548.058326009,"data":"Logistic: activity + community rate {'log_loss': 21.5204, 'auc': 0.9551, 'ap': 0.0374, 'recall_at_k': 0.3075} {'log_loss': [0.4324, 0.187, 0.6381], 'auc': [-0.0073, -0.0092, -0.0056], 'ap': [-0.0115, -0.0146, -0.0087], 'recall_at_k': [-0.0386, -0.0487, -0.0283]}\n"}
+,{"stream_name":"stdout","time":7548.058331031,"data":"Logistic: + content similarity {'log_loss': 21.1577, 'auc': 0.9616, 'ap': 0.0465, 'recall_at_k': 0.3321} {'log_loss': [0.0697, -0.1915, 0.2829], 'auc': [-0.0007, -0.0013, -0.0001], 'ap': [-0.0024, -0.0043, -0.0005], 'recall_at_k': [-0.014, -0.021, -0.007]}\n"}
+,{"stream_name":"stdout","time":7548.058337282,"data":"Logistic: + prior replies (all features) {'log_loss': 21.1011, 'auc': 0.9617, 'ap': 0.0478, 'recall_at_k': 0.3313} {'log_loss': [0.0131, -0.2498, 0.2263], 'auc': [-0.0006, -0.0012, -0.0001], 'ap': [-0.0012, -0.0043, 0.0018], 'recall_at_k': [-0.0148, -0.0224, -0.0074]}\n"}
+,{"stream_name":"stdout","time":7548.058342725,"data":"Logistic: + learned resonance {'log_loss': 21.3247, 'auc': 0.9595, 'ap': 0.0483, 'recall_at_k': 0.3268} {'log_loss': [0.2367, 0.075, 0.3908], 'auc': [-0.0028, -0.0041, -0.0016], 'ap': [-0.0006, -0.0042, 0.0029], 'recall_at_k': [-0.0193, -0.0293, -0.0096]}\n"}
+,{"stream_name":"stdout","time":7548.058373107,"data":"Subreddit activity only {'auc': 0.9553, 'ap': 0.0379, 'recall_at_k': 0.3053} {'auc': [-0.0071, -0.0085, -0.0057], 'ap': [-0.011, -0.014, -0.0082], 'recall_at_k': [-0.0408, -0.051, -0.0306]}\n"}
+,{"stream_name":"stdout","time":7548.058378445,"data":"\n"}
+,{"stream_name":"stdout","time":7548.058382731,"data":"===== /kaggle/working/results/cmp_no_emotion.log\n"}
+,{"stream_name":"stdout","time":7548.058386817,"data":"S-NEM: log_loss=21.1852 auc=0.9618 ap=0.0498 recall_at_k=0.3442 (864s)\n"}
+,{"stream_name":"stdout","time":7548.058390546,"data":"S-NEM alpha=0: log_loss=21.2155 auc=0.9553 ap=0.0379 recall_at_k=0.3052\n"}
+,{"stream_name":"stdout","time":7548.058394647,"data":"    fitted Logistic: activity + community rate: 303108 rows, ridge=0.001 (5s)\n"}
+,{"stream_name":"stdout","time":7548.058398732,"data":"    fitted Logistic: + content similarity: 303108 rows, ridge=0.001 (7s)\n"}
+,{"stream_name":"stdout","time":7548.058402637,"data":"    fitted Logistic: + prior replies (all features): 303108 rows, ridge=0.001 (6s)\n"}
+,{"stream_name":"stdout","time":7548.058406617,"data":"      ridge=1        held-out loss=4757.95\n"}
+,{"stream_name":"stdout","time":7548.058411145,"data":"      ridge=10       held-out loss=4750.54\n"}
+,{"stream_name":"stdout","time":7548.058415008,"data":"      ridge=100      held-out loss=4688.01\n"}
+,{"stream_name":"stdout","time":7548.058419182,"data":"      ridge=1000     held-out loss=4560.32\n"}
+,{"stream_name":"stdout","time":7548.058423232,"data":"      ridge=10000    held-out loss=4809.23\n"}
+,{"stream_name":"stdout","time":7548.058427121,"data":"    fitted Logistic: + learned resonance: 303108 rows, ridge=1000 (809s)\n"}
+,{"stream_name":"stdout","time":7548.05843126,"data":"Logistic: activity + community rate: log_loss=21.5204 auc=0.9551 ap=0.0374 recall_at_k=0.3075\n"}
+,{"stream_name":"stdout","time":7548.058435718,"data":"Logistic: + content similarity: log_loss=21.1714 auc=0.9611 ap=0.0468 recall_at_k=0.3312\n"}
+,{"stream_name":"stdout","time":7548.058440381,"data":"Logistic: + prior replies (all features): log_loss=21.1169 auc=0.9612 ap=0.0484 recall_at_k=0.3302\n"}
+,{"stream_name":"stdout","time":7548.058445227,"data":"Logistic: + learned resonance: log_loss=21.3251 auc=0.9591 ap=0.0478 recall_at_k=0.3281\n"}
+,{"stream_name":"stdout","time":7548.058449816,"data":"S-NEM + feed (re-tuned) {'log_loss': 21.1852, 'auc': 0.9618, 'ap': 0.0498, 'recall_at_k': 0.3442} {}\n"}
+,{"stream_name":"stdout","time":7548.058454247,"data":"S-NEM + feed, resonance off {'log_loss': 21.2155, 'auc': 0.9553, 'ap': 0.0379, 'recall_at_k': 0.3052} {'log_loss': [0.0303, -0.1526, 0.1533], 'auc': [-0.0065, -0.008, -0.0052], 'ap': [-0.0119, -0.015, -0.0088], 'recall_at_k': [-0.039, -0.049, -0.0284]}\n"}
+,{"stream_name":"stdout","time":7548.058459113,"data":"Logistic: activity + community rate {'log_loss': 21.5204, 'auc': 0.9551, 'ap': 0.0374, 'recall_at_k': 0.3075} {'log_loss': [0.3352, 0.0096, 0.5867], 'auc': [-0.0067, -0.0086, -0.0051], 'ap': [-0.0124, -0.0156, -0.0094], 'recall_at_k': [-0.0367, -0.0471, -0.026]}\n"}
+,{"stream_name":"stdout","time":7548.058463383,"data":"Logistic: + content similarity {'log_loss': 21.1714, 'auc': 0.9611, 'ap': 0.0468, 'recall_at_k': 0.3312} {'log_loss': [-0.0138, -0.3573, 0.2506], 'auc': [-0.0007, -0.0013, -0.0001], 'ap': [-0.0029, -0.005, -0.0009], 'recall_at_k': [-0.013, -0.02, -0.0061]}\n"}
+,{"stream_name":"stdout","time":7548.058467561,"data":"Logistic: + prior replies (all features) {'log_loss': 21.1169, 'auc': 0.9612, 'ap': 0.0484, 'recall_at_k': 0.3302} {'log_loss': [-0.0683, -0.4138, 0.1936], 'auc': [-0.0006, -0.0011, -0.0], 'ap': [-0.0014, -0.0046, 0.0015], 'recall_at_k': [-0.014, -0.0214, -0.0066]}\n"}
+,{"stream_name":"stdout","time":7548.058476844,"data":"Logistic: + learned resonance {'log_loss': 21.3251, 'auc': 0.9591, 'ap': 0.0478, 'recall_at_k': 0.3281} {'log_loss': [0.1399, -0.0559, 0.3229], 'auc': [-0.0027, -0.004, -0.0015], 'ap': [-0.002, -0.0054, 0.0014], 'recall_at_k': [-0.0161, -0.0254, -0.0062]}\n"}
+,{"stream_name":"stdout","time":7548.058481239,"data":"Subreddit activity only {'auc': 0.9553, 'ap': 0.0379, 'recall_at_k': 0.3053} {'auc': [-0.0065, -0.008, -0.0052], 'ap': [-0.0119, -0.015, -0.0088], 'recall_at_k': [-0.0389, -0.0492, -0.0283]}\n"}
+,{"stream_name":"stdout","time":7548.058485115,"data":"\n"}
+,{"stream_name":"stdout","time":7548.058488469,"data":"===== /kaggle/working/results/cmp_no_score.log\n"}
+,{"stream_name":"stdout","time":7548.058491955,"data":"S-NEM: log_loss=21.1697 auc=0.9618 ap=0.0495 recall_at_k=0.3465 (765s)\n"}
+,{"stream_name":"stdout","time":7548.058495555,"data":"S-NEM alpha=0: log_loss=21.2202 auc=0.9553 ap=0.0379 recall_at_k=0.3052\n"}
+,{"stream_name":"stdout","time":7548.058499147,"data":"    fitted Logistic: activity + community rate: 303108 rows, ridge=0.001 (6s)\n"}
+,{"stream_name":"stdout","time":7548.058502697,"data":"    fitted Logistic: + content similarity: 303108 rows, ridge=0.001 (6s)\n"}
+,{"stream_name":"stdout","time":7548.058506156,"data":"    fitted Logistic: + prior replies (all features): 303108 rows, ridge=0.001 (7s)\n"}
+,{"stream_name":"stdout","time":7548.058509717,"data":"      ridge=1        held-out loss=4769.86\n"}
+,{"stream_name":"stdout","time":7548.058514825,"data":"      ridge=10       held-out loss=4762.51\n"}
+,{"stream_name":"stdout","time":7548.058522914,"data":"      ridge=100      held-out loss=4694.39\n"}
+,{"stream_name":"stdout","time":7548.05854701,"data":"      ridge=1000     held-out loss=4558.48\n"}
+,{"stream_name":"stdout","time":7548.058551053,"data":"      ridge=10000    held-out loss=4807.98\n"}
+,{"stream_name":"stdout","time":7548.058554673,"data":"    fitted Logistic: + learned resonance: 303108 rows, ridge=1000 (797s)\n"}
+,{"stream_name":"stdout","time":7548.058558404,"data":"Logistic: activity + community rate: log_loss=21.5204 auc=0.9551 ap=0.0374 recall_at_k=0.3075\n"}
+,{"stream_name":"stdout","time":7548.058564309,"data":"Logistic: + content similarity: log_loss=21.1787 auc=0.9611 ap=0.0467 recall_at_k=0.3318\n"}
+,{"stream_name":"stdout","time":7548.058568486,"data":"Logistic: + prior replies (all features): log_loss=21.1239 auc=0.9612 ap=0.0483 recall_at_k=0.3302\n"}
+,{"stream_name":"stdout","time":7548.058577107,"data":"Logistic: + learned resonance: log_loss=21.3265 auc=0.9593 ap=0.0472 recall_at_k=0.3324\n"}
+,{"stream_name":"stdout","time":7548.058581459,"data":"S-NEM + feed (re-tuned) {'log_loss': 21.1697, 'auc': 0.9618, 'ap': 0.0495, 'recall_at_k': 0.3465} {}\n"}
+,{"stream_name":"stdout","time":7548.058585891,"data":"S-NEM + feed, resonance off {'log_loss': 21.2202, 'auc': 0.9553, 'ap': 0.0379, 'recall_at_k': 0.3052} {'log_loss': [0.0505, -0.1111, 0.1646], 'auc': [-0.0065, -0.008, -0.0051], 'ap': [-0.0116, -0.0147, -0.0086], 'recall_at_k': [-0.0413, -0.0516, -0.0304]}\n"}
+,{"stream_name":"stdout","time":7548.058590164,"data":"Logistic: activity + community rate {'log_loss': 21.5204, 'auc': 0.9551, 'ap': 0.0374, 'recall_at_k': 0.3075} {'log_loss': [0.3507, 0.0454, 0.5943], 'auc': [-0.0067, -0.0086, -0.0051], 'ap': [-0.0121, -0.0153, -0.0091], 'recall_at_k': [-0.039, -0.0494, -0.0276]}\n"}
+,{"stream_name":"stdout","time":7548.058594492,"data":"Logistic: + content similarity {'log_loss': 21.1787, 'auc': 0.9611, 'ap': 0.0467, 'recall_at_k': 0.3318} {'log_loss': [0.009, -0.3207, 0.2645], 'auc': [-0.0007, -0.0013, -0.0001], 'ap': [-0.0028, -0.0049, -0.0007], 'recall_at_k': [-0.0147, -0.0218, -0.0073]}\n"}
+,{"stream_name":"stdout","time":7548.058599153,"data":"Logistic: + prior replies (all features) {'log_loss': 21.1239, 'auc': 0.9612, 'ap': 0.0483, 'recall_at_k': 0.3302} {'log_loss': [-0.0458, -0.3786, 0.2126], 'auc': [-0.0006, -0.0011, -0.0001], 'ap': [-0.0011, -0.0044, 0.0019], 'recall_at_k': [-0.0164, -0.0237, -0.0085]}\n"}
+,{"stream_name":"stdout","time":7548.05860868,"data":"Logistic: + learned resonance {'log_loss': 21.3265, 'auc': 0.9593, 'ap': 0.0472, 'recall_at_k': 0.3324} {'log_loss': [0.1567, -0.0333, 0.3392], 'auc': [-0.0025, -0.0038, -0.0014], 'ap': [-0.0023, -0.0057, 0.0009], 'recall_at_k': [-0.0142, -0.0239, -0.0043]}\n"}
+,{"stream_name":"stdout","time":7548.058613255,"data":"Subreddit activity only {'auc': 0.9553, 'ap': 0.0379, 'recall_at_k': 0.3053} {'auc': [-0.0065, -0.008, -0.0051], 'ap': [-0.0116, -0.0147, -0.0086], 'recall_at_k': [-0.0412, -0.0515, -0.0304]}\n"}
+,{"stream_name":"stdout","time":7548.058617251,"data":"\n"}
+,{"stream_name":"stdout","time":7548.058620519,"data":"===== /kaggle/working/results/cmp_no_time.log\n"}
+,{"stream_name":"stdout","time":7548.058623973,"data":"S-NEM: log_loss=21.1822 auc=0.9618 ap=0.0494 recall_at_k=0.3454 (644s)\n"}
+,{"stream_name":"stdout","time":7548.058628059,"data":"S-NEM alpha=0: log_loss=21.2194 auc=0.9553 ap=0.0379 recall_at_k=0.3052\n"}
+,{"stream_name":"stdout","time":7548.058632724,"data":"    fitted Logistic: activity + community rate: 303108 rows, ridge=0.001 (6s)\n"}
+,{"stream_name":"stdout","time":7548.058637178,"data":"    fitted Logistic: + content similarity: 303108 rows, ridge=0.001 (6s)\n"}
+,{"stream_name":"stdout","time":7548.058641419,"data":"    fitted Logistic: + prior replies (all features): 303108 rows, ridge=0.001 (7s)\n"}
+,{"stream_name":"stdout","time":7548.058645912,"data":"      ridge=1        held-out loss=4750.86\n"}
+,{"stream_name":"stdout","time":7548.05865013,"data":"      ridge=10       held-out loss=4743.26\n"}
+,{"stream_name":"stdout","time":7548.058654227,"data":"      ridge=100      held-out loss=4681.50\n"}
+,{"stream_name":"stdout","time":7548.058658221,"data":"      ridge=1000     held-out loss=4557.40\n"}
+,{"stream_name":"stdout","time":7548.058661641,"data":"      ridge=10000    held-out loss=4808.10\n"}
+,{"stream_name":"stdout","time":7548.058665025,"data":"    fitted Logistic: + learned resonance: 303108 rows, ridge=1000 (802s)\n"}
+,{"stream_name":"stdout","time":7548.058668663,"data":"Logistic: activity + community rate: log_loss=21.5204 auc=0.9551 ap=0.0374 recall_at_k=0.3075\n"}
+,{"stream_name":"stdout","time":7548.058672288,"data":"Logistic: + content similarity: log_loss=21.1739 auc=0.9611 ap=0.0468 recall_at_k=0.3324\n"}
+,{"stream_name":"stdout","time":7548.058676657,"data":"Logistic: + prior replies (all features): log_loss=21.1193 auc=0.9612 ap=0.0480 recall_at_k=0.3307\n"}
+,{"stream_name":"stdout","time":7548.058681051,"data":"Logistic: + learned resonance: log_loss=21.3253 auc=0.9591 ap=0.0484 recall_at_k=0.3262\n"}
+,{"stream_name":"stdout","time":7548.058685245,"data":"S-NEM + feed (re-tuned) {'log_loss': 21.1822, 'auc': 0.9618, 'ap': 0.0494, 'recall_at_k': 0.3454} {}\n"}
+,{"stream_name":"stdout","time":7548.058689362,"data":"S-NEM + feed, resonance off {'log_loss': 21.2194, 'auc': 0.9553, 'ap': 0.0379, 'recall_at_k': 0.3052} {'log_loss': [0.0372, -0.1412, 0.1551], 'auc': [-0.0065, -0.008, -0.0052], 'ap': [-0.0116, -0.0146, -0.0086], 'recall_at_k': [-0.0402, -0.0504, -0.0297]}\n"}
+,{"stream_name":"stdout","time":7548.058693557,"data":"Logistic: activity + community rate {'log_loss': 21.5204, 'auc': 0.9551, 'ap': 0.0374, 'recall_at_k': 0.3075} {'log_loss': [0.3383, 0.0092, 0.5899], 'auc': [-0.0067, -0.0086, -0.005], 'ap': [-0.0121, -0.0152, -0.0092], 'recall_at_k': [-0.0379, -0.0485, -0.0271]}\n"}
+,{"stream_name":"stdout","time":7548.058697645,"data":"Logistic: + content similarity {'log_loss': 21.1739, 'auc': 0.9611, 'ap': 0.0468, 'recall_at_k': 0.3324} {'log_loss': [-0.0083, -0.3513, 0.2473], 'auc': [-0.0007, -0.0013, -0.0001], 'ap': [-0.0026, -0.0046, -0.0007], 'recall_at_k': [-0.013, -0.0202, -0.0055]}\n"}
+,{"stream_name":"stdout","time":7548.058711521,"data":"Logistic: + prior replies (all features) {'log_loss': 21.1193, 'auc': 0.9612, 'ap': 0.048, 'recall_at_k': 0.3307} {'log_loss': [-0.0629, -0.4112, 0.2023], 'auc': [-0.0006, -0.0011, -0.0], 'ap': [-0.0014, -0.0047, 0.0015], 'recall_at_k': [-0.0147, -0.0223, -0.0068]}\n"}
+,{"stream_name":"stdout","time":7548.058716346,"data":"Logistic: + learned resonance {'log_loss': 21.3253, 'auc': 0.9591, 'ap': 0.0484, 'recall_at_k': 0.3262} {'log_loss': [0.1431, -0.0581, 0.3305], 'auc': [-0.0027, -0.004, -0.0015], 'ap': [-0.0011, -0.0045, 0.0022], 'recall_at_k': [-0.0192, -0.0289, -0.0093]}\n"}
+,{"stream_name":"stdout","time":7548.058720592,"data":"Subreddit activity only {'auc': 0.9553, 'ap': 0.0379, 'recall_at_k': 0.3053} {'auc': [-0.0065, -0.008, -0.0052], 'ap': [-0.0116, -0.0146, -0.0086], 'recall_at_k': [-0.0401, -0.0504, -0.0295]}\n"}
+,{"stream_name":"stdout","time":7548.058724539,"data":"\n"}
+,{"stream_name":"stdout","time":7548.058727844,"data":"===== /kaggle/working/results/cmp_plain_mean.log\n"}
+,{"stream_name":"stdout","time":7548.058731286,"data":"S-NEM: log_loss=21.0939 auc=0.9624 ap=0.0496 recall_at_k=0.3458 (388s)\n"}
+,{"stream_name":"stdout","time":7548.058734891,"data":"S-NEM alpha=0: log_loss=21.2198 auc=0.9553 ap=0.0379 recall_at_k=0.3052\n"}
+,{"stream_name":"stdout","time":7548.058742015,"data":"    fitted Logistic: activity + community rate: 303108 rows, ridge=0.001 (4s)\n"}
+,{"stream_name":"stdout","time":7548.058751748,"data":"    fitted Logistic: + content similarity: 303108 rows, ridge=0.001 (5s)\n"}
+,{"stream_name":"stdout","time":7548.058754417,"data":"    fitted Logistic: + prior replies (all features): 303108 rows, ridge=0.001 (5s)\n"}
+,{"stream_name":"stdout","time":7548.05877404,"data":"      ridge=1        held-out loss=4759.67\n"}
+,{"stream_name":"stdout","time":7548.058776551,"data":"      ridge=10       held-out loss=4752.90\n"}
+,{"stream_name":"stdout","time":7548.058779024,"data":"      ridge=100      held-out loss=4684.85\n"}
+,{"stream_name":"stdout","time":7548.058781487,"data":"      ridge=1000     held-out loss=4550.86\n"}
+,{"stream_name":"stdout","time":7548.058784003,"data":"      ridge=10000    held-out loss=4809.96\n"}
+,{"stream_name":"stdout","time":7548.058786452,"data":"    fitted Logistic: + learned resonance: 303108 rows, ridge=1000 (683s)\n"}
+,{"stream_name":"stdout","time":7548.058788976,"data":"Logistic: activity + community rate: log_loss=21.5204 auc=0.9551 ap=0.0374 recall_at_k=0.3075\n"}
+,{"stream_name":"stdout","time":7548.058791541,"data":"Logistic: + content similarity: log_loss=21.1659 auc=0.9617 ap=0.0463 recall_at_k=0.3320\n"}
+,{"stream_name":"stdout","time":7548.058794806,"data":"Logistic: + prior replies (all features): log_loss=21.1093 auc=0.9617 ap=0.0481 recall_at_k=0.3298\n"}
+,{"stream_name":"stdout","time":7548.058816871,"data":"Logistic: + learned resonance: log_loss=21.3215 auc=0.9597 ap=0.0481 recall_at_k=0.3299\n"}
+,{"stream_name":"stdout","time":7548.058821506,"data":"S-NEM + feed (re-tuned) {'log_loss': 21.0939, 'auc': 0.9624, 'ap': 0.0496, 'recall_at_k': 0.3458} {}\n"}
+,{"stream_name":"stdout","time":7548.058825881,"data":"S-NEM + feed, resonance off {'log_loss': 21.2198, 'auc': 0.9553, 'ap': 0.0379, 'recall_at_k': 0.3052} {'log_loss': [0.1259, 0.0123, 0.2196], 'auc': [-0.0071, -0.0086, -0.0058], 'ap': [-0.0117, -0.015, -0.0087], 'recall_at_k': [-0.0406, -0.0505, -0.0307]}\n"}
+,{"stream_name":"stdout","time":7548.058831439,"data":"Logistic: activity + community rate {'log_loss': 21.5204, 'auc': 0.9551, 'ap': 0.0374, 'recall_at_k': 0.3075} {'log_loss': [0.4265, 0.1609, 0.6438], 'auc': [-0.0073, -0.0092, -0.0057], 'ap': [-0.0123, -0.0155, -0.0093], 'recall_at_k': [-0.0383, -0.0484, -0.028]}\n"}
+,{"stream_name":"stdout","time":7548.058841259,"data":"Logistic: + content similarity {'log_loss': 21.1659, 'auc': 0.9617, 'ap': 0.0463, 'recall_at_k': 0.332} {'log_loss': [0.072, -0.2092, 0.302], 'auc': [-0.0007, -0.0013, -0.0002], 'ap': [-0.0033, -0.0052, -0.0014], 'recall_at_k': [-0.0138, -0.0204, -0.0069]}\n"}
+,{"stream_name":"stdout","time":7548.058847098,"data":"Logistic: + prior replies (all features) {'log_loss': 21.1093, 'auc': 0.9617, 'ap': 0.0481, 'recall_at_k': 0.3298} {'log_loss': [0.0154, -0.2741, 0.2489], 'auc': [-0.0006, -0.0012, -0.0001], 'ap': [-0.0015, -0.0047, 0.0015], 'recall_at_k': [-0.016, -0.0238, -0.0079]}\n"}
+,{"stream_name":"stdout","time":7548.058852108,"data":"Logistic: + learned resonance {'log_loss': 21.3215, 'auc': 0.9597, 'ap': 0.0481, 'recall_at_k': 0.3299} {'log_loss': [0.2275, 0.056, 0.3879], 'auc': [-0.0027, -0.0039, -0.0015], 'ap': [-0.0016, -0.005, 0.0018], 'recall_at_k': [-0.0159, -0.026, -0.006]}\n"}
+,{"stream_name":"stdout","time":7548.058856886,"data":"Subreddit activity only {'auc': 0.9553, 'ap': 0.0379, 'recall_at_k': 0.3053} {'auc': [-0.0071, -0.0086, -0.0058], 'ap': [-0.0117, -0.015, -0.0087], 'recall_at_k': [-0.0405, -0.0506, -0.0303]}\n"}
+,{"stream_name":"stdout","time":7548.058860955,"data":"\n"}
+,{"stream_name":"stdout","time":7548.058864853,"data":"===== /kaggle/working/results/cmp_v2.log\n"}
+,{"stream_name":"stdout","time":7548.058868489,"data":"S-NEM: log_loss=21.1888 auc=0.9618 ap=0.0495 recall_at_k=0.3445 (249s)\n"}
+,{"stream_name":"stdout","time":7548.058872371,"data":"S-NEM alpha=0: log_loss=21.2131 auc=0.9553 ap=0.0379 recall_at_k=0.3052\n"}
+,{"stream_name":"stdout","time":7548.058876286,"data":"    fitted Logistic: activity + community rate: 303108 rows, ridge=0.001 (3s)\n"}
+,{"stream_name":"stdout","time":7548.058880693,"data":"    fitted Logistic: + content similarity: 303108 rows, ridge=0.001 (4s)\n"}
+,{"stream_name":"stdout","time":7548.058885321,"data":"    fitted Logistic: + prior replies (all features): 303108 rows, ridge=0.001 (5s)\n"}
+,{"stream_name":"stdout","time":7548.058897798,"data":"      ridge=1        held-out loss=4752.71\n"}
+,{"stream_name":"stdout","time":7548.058901549,"data":"      ridge=10       held-out loss=4745.16\n"}
+,{"stream_name":"stdout","time":7548.058905475,"data":"      ridge=100      held-out loss=4683.31\n"}
+,{"stream_name":"stdout","time":7548.058909148,"data":"      ridge=1000     held-out loss=4558.34\n"}
+,{"stream_name":"stdout","time":7548.058912778,"data":"      ridge=10000    held-out loss=4808.14\n"}
+,{"stream_name":"stdout","time":7548.058916423,"data":"    fitted Logistic: + learned resonance: 303108 rows, ridge=1000 (565s)\n"}
+,{"stream_name":"stdout","time":7548.058920317,"data":"Logistic: activity + community rate: log_loss=21.5204 auc=0.9551 ap=0.0374 recall_at_k=0.3075\n"}
+,{"stream_name":"stdout","time":7548.058924253,"data":"Logistic: + content similarity: log_loss=21.1732 auc=0.9611 ap=0.0468 recall_at_k=0.3310\n"}
+,{"stream_name":"stdout","time":7548.058928205,"data":"Logistic: + prior replies (all features): log_loss=21.1186 auc=0.9612 ap=0.0483 recall_at_k=0.3303\n"}
+,{"stream_name":"stdout","time":7548.058933003,"data":"Logistic: + learned resonance: log_loss=21.3261 auc=0.9591 ap=0.0482 recall_at_k=0.3271\n"}
+,{"stream_name":"stdout","time":7548.058937003,"data":"S-NEM + feed (re-tuned) {'log_loss': 21.1888, 'auc': 0.9618, 'ap': 0.0495, 'recall_at_k': 0.3445} {}\n"}
+,{"stream_name":"stdout","time":7548.058940961,"data":"S-NEM + feed, resonance off {'log_loss': 21.2131, 'auc': 0.9553, 'ap': 0.0379, 'recall_at_k': 0.3052} {'log_loss': [0.0244, -0.1644, 0.147], 'auc': [-0.0065, -0.008, -0.0052], 'ap': [-0.0116, -0.0147, -0.0087], 'recall_at_k': [-0.0393, -0.0496, -0.0287]}\n"}
+,{"stream_name":"stdout","time":7548.058949659,"data":"Logistic: activity + community rate {'log_loss': 21.5204, 'auc': 0.9551, 'ap': 0.0374, 'recall_at_k': 0.3075} {'log_loss': [0.3317, 0.0032, 0.5837], 'auc': [-0.0067, -0.0086, -0.0051], 'ap': [-0.0121, -0.0153, -0.0093], 'recall_at_k': [-0.037, -0.0476, -0.0262]}\n"}
+,{"stream_name":"stdout","time":7548.058960403,"data":"Logistic: + content similarity {'log_loss': 21.1732, 'auc': 0.9611, 'ap': 0.0468, 'recall_at_k': 0.331} {'log_loss': [-0.0156, -0.3589, 0.2445], 'auc': [-0.0007, -0.0013, -0.0001], 'ap': [-0.0027, -0.0048, -0.0007], 'recall_at_k': [-0.0135, -0.0208, -0.0056]}\n"}
+,{"stream_name":"stdout","time":7548.058963978,"data":"Logistic: + prior replies (all features) {'log_loss': 21.1186, 'auc': 0.9612, 'ap': 0.0483, 'recall_at_k': 0.3303} {'log_loss': [-0.0701, -0.421, 0.1954], 'auc': [-0.0006, -0.0011, -0.0], 'ap': [-0.0012, -0.0045, 0.0017], 'recall_at_k': [-0.0142, -0.0219, -0.0064]}\n"}
+,{"stream_name":"stdout","time":7548.058966864,"data":"Logistic: + learned resonance {'log_loss': 21.3261, 'auc': 0.9591, 'ap': 0.0482, 'recall_at_k': 0.3271} {'log_loss': [0.1373, -0.0651, 0.327], 'auc': [-0.0027, -0.004, -0.0015], 'ap': [-0.0013, -0.0047, 0.002], 'recall_at_k': [-0.0174, -0.027, -0.0074]}\n"}
+,{"stream_name":"stdout","time":7548.058969776,"data":"Subreddit activity only {'auc': 0.9553, 'ap': 0.0379, 'recall_at_k': 0.3053} {'auc': [-0.0065, -0.008, -0.0052], 'ap': [-0.0116, -0.0147, -0.0087], 'recall_at_k': [-0.0392, -0.0493, -0.0286]}\n"}
+,{"stream_name":"stdout","time":7548.058972663,"data":"\n"}
+,{"stream_name":"stdout","time":7548.058975081,"data":"===== /kaggle/working/results/job_0_2370.log\n"}
+,{"stream_name":"stdout","time":7548.058977574,"data":" Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":7548.058980113,"data":"\n"}
+,{"stream_name":"stdout","time":7548.058982454,"data":"Loading weights:   0%|          | 0/103 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":7548.058985389,"data":"Loading weights: 100%|██████████| 103/103 [00:00\u003c00:00, 14369.79it/s]\n"}
+,{"stream_name":"stdout","time":7548.059007638,"data":"[   201s] encoded (18546, 384)\n"}
+,{"stream_name":"stdout","time":7548.05901026,"data":"[   208s] bundle written 43.466177 MB\n"}
+,{"stream_name":"stdout","time":7548.059012848,"data":"[  2281s] bundle no_time\n"}
+,{"stream_name":"stdout","time":7548.059015765,"data":"[     0s] datasets: /kaggle/working/var_no_time/data ['build_stats.json', 'fandom_chain_network.json', 'fandom_reply_network.json', 'fandom_user_embeddings_v2.npy', 'fandom_test_may2015.csv', 'fandom_train_may2015.csv', 'fandom_user_index_map.json']\n"}
+,{"stream_name":"stdout","time":7548.059018795,"data":"[     6s] graph: 19996 users, 430460 distinct edges\n"}
+,{"stream_name":"stdout","time":7548.059021415,"data":"[    89s] train activity done\n"}
+,{"stream_name":"stdout","time":7548.059023984,"data":"[   114s] 43350 cascades with size \u003e= 5\n"}
+,{"stream_name":"stdout","time":7548.059026712,"data":"[   116s] 18546 usable (root author in graph, root text present)\n"}
+,{"stream_name":"stdout","time":7548.059029316,"data":"[   170s] cascade tables done\n"}
+,{"stream_name":"stdout","time":7548.059031863,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":7548.059034598,"data":"\n"}
+,{"stream_name":"stdout","time":7548.05903704,"data":"Loading weights:   0%|          | 0/103 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":7548.059039665,"data":"Loading weights: 100%|██████████| 103/103 [00:00\u003c00:00, 5698.26it/s]\n"}
+,{"stream_name":"stdout","time":7548.059045718,"data":"[   253s] encoded (18546, 384)\n"}
+,{"stream_name":"stdout","time":7548.059048415,"data":"[   263s] bundle written 43.462495 MB\n"}
+,{"stream_name":"stdout","time":7548.059050979,"data":"[  2554s] bundle no_score\n"}
+,{"stream_name":"stdout","time":7548.059053526,"data":"[     0s] datasets: /kaggle/working/var_no_score/data ['build_stats.json', 'fandom_chain_network.json', 'fandom_reply_network.json', 'fandom_user_embeddings_v2.npy', 'fandom_test_may2015.csv', 'fandom_train_may2015.csv', 'fandom_user_index_map.json']\n"}
+,{"stream_name":"stdout","time":7548.059056492,"data":"[     8s] graph: 19996 users, 430460 distinct edges\n"}
+,{"stream_name":"stdout","time":7548.059059075,"data":"[   107s] train activity done\n"}
+,{"stream_name":"stdout","time":7548.059061622,"data":"[   138s] 43350 cascades with size \u003e= 5\n"}
+,{"stream_name":"stdout","time":7548.059064245,"data":"[   139s] 18546 usable (root author in graph, root text present)\n"}
+,{"stream_name":"stdout","time":7548.059066898,"data":"[   211s] cascade tables done\n"}
+,{"stream_name":"stdout","time":7548.059069424,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":7548.059072167,"data":"\n"}
+,{"stream_name":"stdout","time":7548.059074602,"data":"Loading weights:   0%|          | 0/103 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":7548.059077226,"data":"Loading weights: 100%|██████████| 103/103 [00:00\u003c00:00, 3855.75it/s]\n"}
+,{"stream_name":"stdout","time":7548.059079998,"data":"[   308s] encoded (18546, 384)\n"}
+,{"stream_name":"stdout","time":7548.059082536,"data":"[   321s] bundle written 43.462254 MB\n"}
+,{"stream_name":"stdout","time":7548.059085089,"data":"[  2888s] bundle no_emotion\n"}
+,{"stream_name":"stdout","time":7548.059087646,"data":"[     0s] datasets: /kaggle/working/var_no_emotion/data ['build_stats.json', 'fandom_chain_network.json', 'fandom_reply_network.json', 'fandom_user_embeddings_v2.npy', 'fandom_test_may2015.csv', 'fandom_train_may2015.csv', 'fandom_user_index_map.json']\n"}
+,{"stream_name":"stdout","time":7548.059090612,"data":"[     9s] graph: 19996 users, 430460 distinct edges\n"}
+,{"stream_name":"stdout","time":7548.059093195,"data":"[   131s] train activity done\n"}
+,{"stream_name":"stdout","time":7548.059095759,"data":"[   169s] 43350 cascades with size \u003e= 5\n"}
+,{"stream_name":"stdout","time":7548.05909875,"data":"[   171s] 18546 usable (root author in graph, root text present)\n"}
+,{"stream_name":"stdout","time":7548.059101415,"data":"[   261s] cascade tables done\n"}
+,{"stream_name":"stdout","time":7548.059103958,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":7548.059106693,"data":"\n"}
+,{"stream_name":"stdout","time":7548.059109137,"data":"Loading weights:   0%|          | 0/103 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":7548.059111772,"data":"Loading weights: 100%|██████████| 103/103 [00:00\u003c00:00, 2218.47it/s]\n"}
+,{"stream_name":"stdout","time":7548.059114561,"data":"[   379s] encoded (18546, 384)\n"}
+,{"stream_name":"stdout","time":7548.059117103,"data":"[   395s] bundle written 43.463506 MB\n"}
+,{"stream_name":"stdout","time":7548.059119653,"data":"[  6219s] final_compare v2 exit 0\n"}
+,{"stream_name":"stdout","time":7548.059122177,"data":"[  6219s] final_compare plain_mean exit 0\n"}
+,{"stream_name":"stdout","time":7548.059124713,"data":"[  6979s] final_compare no_consistency exit 0\n"}
+,{"stream_name":"stdout","time":7548.059129715,"data":"[  7265s] final_compare no_time exit 0\n"}
+,{"stream_name":"stdout","time":7548.059132382,"data":"[  7434s] final_compare no_score exit 0\n"}
+,{"stream_name":"stdout","time":7548.059134932,"data":"[  7543s] final_compare no_emotion exit 0\n"}
+,{"stream_name":"stdout","time":7548.059137514,"data":"\n"}
+,{"stream_name":"stderr","time":7550.107266053,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":7550.107297465,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":7550.298553832,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":7550.298579147,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":7551.086688329,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":7552.021237136,"data":"[NbConvertApp] Writing 345217 bytes to __results__.html\n"}
+]

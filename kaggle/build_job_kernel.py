@@ -58,6 +58,7 @@ def main():
     ap.add_argument('--embed', default='')
     ap.add_argument('--internet', action='store_true')
     ap.add_argument('--gpu', action='store_true')
+    ap.add_argument('--datasets', default='', help='comma list of Kaggle dataset slugs to attach')
     ap.add_argument('--sources', default='arth99/snem-bundle')
     a = ap.parse_args()
     embed = ['core/simulate_semantic_epidemic_v3.py'] + [e for e in a.embed.split(',') if e]
@@ -71,7 +72,7 @@ def main():
     json.dump({'id': f'arth99/snem-job-{a.name}', 'title': f'snem-job-{a.name}',
                'code_file': 'job.py', 'language': 'python', 'kernel_type': 'script',
                'is_private': True, 'enable_gpu': a.gpu, 'enable_internet': a.internet,
-               'dataset_sources': [], 'competition_sources': [],
+               'dataset_sources': [d for d in a.datasets.split(',') if d], 'competition_sources': [],
                'kernel_sources': [s for s in a.sources.split(',') if s]},
               open(os.path.join(out, 'kernel-metadata.json'), 'w'), indent=2)
     print('job written to', out)

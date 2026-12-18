@@ -1,0 +1,17 @@
+{
+  "id": "arth99/snem-job-followpf",
+  "title": "snem-job-followpf",
+  "code_file": "job.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "arth99/snem-bundle-politifact"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [
+    "arth99/snem-fakenews"
+  ]
+}

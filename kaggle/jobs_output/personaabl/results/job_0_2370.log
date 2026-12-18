@@ -1,0 +1,85 @@
+[     4s] data /kaggle/input/notebooks/arth99/snem-pipeline/datasets original bundle /kaggle/input/notebooks/arth99/snem-bundle users 20000
+[    24s] comments to encode 1687119 authors 20000
+  Encoder device: cuda
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 2431.67it/s]
+[   434s] encoded 100000 1687119
+[   539s] encoded 200000 1687119
+[   643s] encoded 300000 1687119
+[   733s] encoded 400000 1687119
+[   823s] encoded 500000 1687119
+[   907s] encoded 600000 1687119
+[   993s] encoded 700000 1687119
+[  1084s] encoded 800000 1687119
+[  1171s] encoded 900000 1687119
+[  1275s] encoded 1000000 1687119
+[  1369s] encoded 1100000 1687119
+[  1463s] encoded 1200000 1687119
+[  1549s] encoded 1300000 1687119
+[  1639s] encoded 1400000 1687119
+[  1729s] encoded 1500000 1687119
+[  1825s] encoded 1600000 1687119
+[  1918s] encoded 1687119 1687119
+[  1922s] v2 reproduction: mean cosine to the stored persona 1.0
+[  1925s] cosine to v2 {'plain_mean': 0.9814367294311523, 'no_consistency': 0.9907722473144531, 'no_time': 0.9998340010643005, 'no_score': 0.9922404289245605, 'no_emotion': 0.9989732503890991}
+[  1925s] bundle plain_mean
+[     0s] datasets: /kaggle/working/var_plain_mean/data ['build_stats.json', 'fandom_chain_network.json', 'fandom_reply_network.json', 'fandom_user_embeddings_v2.npy', 'fandom_test_may2015.csv', 'fandom_train_may2015.csv', 'fandom_user_index_map.json']
+[     2s] graph: 19996 users, 430460 distinct edges
+[    39s] train activity done
+[    53s] 43350 cascades with size >= 5
+[    53s] 18546 usable (root author in graph, root text present)
+[    78s] cascade tables done
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 16727.20it/s]
+[   129s] encoded (18546, 384)
+[   133s] bundle written 43.46831 MB
+[  2064s] bundle no_consistency
+[     0s] datasets: /kaggle/working/var_no_consistency/data ['build_stats.json', 'fandom_chain_network.json', 'fandom_reply_network.json', 'fandom_user_embeddings_v2.npy', 'fandom_test_may2015.csv', 'fandom_train_may2015.csv', 'fandom_user_index_map.json']
+[     4s] graph: 19996 users, 430460 distinct edges
+[    69s] train activity done
+[    89s] 43350 cascades with size >= 5
+[    90s] 18546 usable (root author in graph, root text present)
+[   132s] cascade tables done
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 14369.79it/s]
+[   201s] encoded (18546, 384)
+[   208s] bundle written 43.466177 MB
+[  2281s] bundle no_time
+[     0s] datasets: /kaggle/working/var_no_time/data ['build_stats.json', 'fandom_chain_network.json', 'fandom_reply_network.json', 'fandom_user_embeddings_v2.npy', 'fandom_test_may2015.csv', 'fandom_train_may2015.csv', 'fandom_user_index_map.json']
+[     6s] graph: 19996 users, 430460 distinct edges
+[    89s] train activity done
+[   114s] 43350 cascades with size >= 5
+[   116s] 18546 usable (root author in graph, root text present)
+[   170s] cascade tables done
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 5698.26it/s]
+[   253s] encoded (18546, 384)
+[   263s] bundle written 43.462495 MB
+[  2554s] bundle no_score
+[     0s] datasets: /kaggle/working/var_no_score/data ['build_stats.json', 'fandom_chain_network.json', 'fandom_reply_network.json', 'fandom_user_embeddings_v2.npy', 'fandom_test_may2015.csv', 'fandom_train_may2015.csv', 'fandom_user_index_map.json']
+[     8s] graph: 19996 users, 430460 distinct edges
+[   107s] train activity done
+[   138s] 43350 cascades with size >= 5
+[   139s] 18546 usable (root author in graph, root text present)
+[   211s] cascade tables done
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 3855.75it/s]
+[   308s] encoded (18546, 384)
+[   321s] bundle written 43.462254 MB
+[  2888s] bundle no_emotion
+[     0s] datasets: /kaggle/working/var_no_emotion/data ['build_stats.json', 'fandom_chain_network.json', 'fandom_reply_network.json', 'fandom_user_embeddings_v2.npy', 'fandom_test_may2015.csv', 'fandom_train_may2015.csv', 'fandom_user_index_map.json']
+[     9s] graph: 19996 users, 430460 distinct edges
+[   131s] train activity done
+[   169s] 43350 cascades with size >= 5
+[   171s] 18546 usable (root author in graph, root text present)
+[   261s] cascade tables done
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 2218.47it/s]
+[   379s] encoded (18546, 384)
+[   395s] bundle written 43.463506 MB
+[  6219s] final_compare v2 exit 0
+[  6219s] final_compare plain_mean exit 0
+[  6979s] final_compare no_consistency exit 0
+[  7265s] final_compare no_time exit 0
+[  7434s] final_compare no_score exit 0
+[  7543s] final_compare no_emotion exit 0

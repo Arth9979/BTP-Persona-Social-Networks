@@ -24,7 +24,7 @@ Status: **KEEP** = supported as stated; **NARROW** = keep with the stated limit;
 | A14 | Volume recalibration changes only calibration | KEEP | AUC/AP/R@100 unchanged, log-loss 21.55 to 21.14 (Log 3d) |
 | A15 | Parameters transfer across communities | NARROW | allocation transfers (same theta/alpha/c_w selected on news, Log 13); feed volume does not for log-loss (news prefers scale 0.5, Reddit 0.2) |
 | A16 | Results do not depend on simulation settings | KEEP | n_sims 20-80, steps 100-250: ranking identical, log-loss within 0.09 (Log 15) |
-| A17 | Persona v2 weighted embeddings | UNTESTED | no ablation against the plain mean in the repo |
+| A17 | Persona v2 weighting is needed | **DROP** | ablation (Log 17): plain mean AUC 0.9624 vs v2 0.9618, resonance gain +0.0071 vs +0.0065; no variant is worse. Describe the weighting as the original design, not a validated choice |
 | A18 | BuzzFeed "AUC 0.82" | DROP as an evaluation | it is a calibration AUC; evaluation AUC 0.753 [0.728, 0.777] |
 
 ## B. Seven states
