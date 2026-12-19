@@ -425,3 +425,19 @@ No recipe differs from the original beyond noise; smoothing and the stronger enc
 MLP (128, 64) on the six scalar features plus the 384 persona x meme products, trained unweighted on the sampled rows and prior-corrected by the weight ratio (the weighted fit of section 24 did not train).
 Reddit: AUC 0.9450 vs S-NEM 0.9620 (difference -0.0170 [-0.0195, -0.0145]), Recall@100 0.276 vs 0.353, log-loss 22.32 vs 21.32. News: AUC 0.9374 vs 0.9510 (-0.0136 [-0.0162, -0.0111]), Recall@100 0.323 vs 0.392, log-loss 29.87 vs 27.84.
 Single run, untuned (no hyper-parameter search): treat as "an untuned neural baseline", not a ceiling. Combined with section 24: on ranking S-NEM >= logistic ~ GBDT > MLP; on log-loss GBDT is best.
+
+## 27. Multi-start calibration, PolitiFact (Kaggle `mspf`; `results/multistart/ms_PolitiFact_start{0..7}.json`)
+Same bundle, same Monte-Carlo seed (7), coordinate descent started from the default point (start 0) and from 7 random grid points. Sorted by calibration log-loss:
+| start | calib log-loss | eval AUC | AP | eval log-loss | selected beta_feed / theta / alpha / audience power / c_w / beta_0 |
+|---|---|---|---|---|---|
+| 1 | 115.2 | 0.7468 | 0.129 | 150.8 | 0.13 / 0.7 / 10 / 0.5 / 0 / 0.1 |
+| 0 (default) | 116.2 | 0.7457 | 0.128 | 151.0 | 0.10 / 0.7 / 10 / 0.5 / 0 / 0.03 |
+| 3 | 127.3 | 0.7782 | 0.180 | 149.6 | 0.13 / 0.7 / 5 / 1.5 / 0 / 0.1 |
+| 4 | 138.9 | 0.7487 | 0.178 | 161.5 | 0.10 / 0.6 / 10 / 1.5 / 0.3 / 0.1 |
+| 7 | 141.2 | 0.7291 | 0.174 | 154.2 | 0.10 / 0.5 / 5 / 1.5 / 0.6 / 0.01 |
+| 2 | 146.4 | 0.7396 | 0.167 | 166.2 | 0.08 / 0.5 / 10 / 1.0 / 0.3 / 0.03 |
+| 5 | 149.1 | 0.7321 | 0.158 | 177.8 | 0.06 / 0.7 / 5 / 1.5 / 0.3 / 0.1 |
+| 6 | 151.0 | 0.6837 | 0.174 | 163.7 | 0.10 / 0.3 / 10 / 1.0 / 1.0 / 0.001 |
+Evaluation AUC spans 0.684-0.778 across starts; calibration log-loss spans 115-151, so the coordinate descent does end in different local optima. Spearman correlation between calibration log-loss rank and evaluation AUC rank: +0.74 (lower calibration loss, higher AUC).
+The pre-declared rule (lowest calibration log-loss) selects start 1: AUC 0.7468, above activity-only (0.7248) by +0.022; 7 of 8 starts are above activity-only. It does not select the best start (3: 0.778), which has a higher calibration loss.
+Note: these runs (MC seed 7, bundle rebuilt in the kernel) give a lower default-start AUC (0.746) than the earlier calibrations with seeds 1-4 (0.762-0.765): the Monte-Carlo stream moves the result by about 0.02. Reporting rule for the paper: give the selected-by-rule run, and the range over starts, never a single hand-picked calibration. Overall PolitiFact S-NEM+feed AUC: 0.68-0.78 over 13 calibrations (5 seed runs + 8 start runs), median about 0.75, activity-only 0.725.
