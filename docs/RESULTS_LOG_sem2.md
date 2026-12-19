@@ -441,3 +441,16 @@ Same bundle, same Monte-Carlo seed (7), coordinate descent started from the defa
 Evaluation AUC spans 0.684-0.778 across starts; calibration log-loss spans 115-151, so the coordinate descent does end in different local optima. Spearman correlation between calibration log-loss rank and evaluation AUC rank: +0.74 (lower calibration loss, higher AUC).
 The pre-declared rule (lowest calibration log-loss) selects start 1: AUC 0.7468, above activity-only (0.7248) by +0.022; 7 of 8 starts are above activity-only. It does not select the best start (3: 0.778), which has a higher calibration loss.
 Note: these runs (MC seed 7, bundle rebuilt in the kernel) give a lower default-start AUC (0.746) than the earlier calibrations with seeds 1-4 (0.762-0.765): the Monte-Carlo stream moves the result by about 0.02. Reporting rule for the paper: give the selected-by-rule run, and the range over starts, never a single hand-picked calibration. Overall PolitiFact S-NEM+feed AUC: 0.68-0.78 over 13 calibrations (5 seed runs + 8 start runs), median about 0.75, activity-only 0.725.
+
+## 28. Temporal robustness: evaluation day by day (Kaggle `tempdays`; `results/temporal/day{25..31}.json`)
+Final Reddit settings, personas frozen at 24 May. Each day is evaluated separately (1,500 cascades per day); the logistic baselines and the calibration cascades come from 25-27 May excluding the evaluated day. Days 25-27 are in-sample for the S-NEM hyper-parameters (tuned on a 25-27 May sample); 28-31 May are clean.
+| day | S-NEM AUC | R@100 | log-loss | logistic (all features) minus S-NEM, AUC | resonance off minus S-NEM, AUC | activity-only AUC |
+|---|---|---|---|---|---|---|
+| 25 (in-sample) | 0.9636 | 0.338 | 24.13 | -0.0019 [-0.0031, -0.0009] | -0.0075 [-0.0093, -0.0058] | 0.9561 |
+| 26 (in-sample) | 0.9654 | 0.366 | 22.65 | -0.0002 [-0.0008, 0.0003] | -0.0050 [-0.0066, -0.0035] | 0.9605 |
+| 27 (in-sample) | 0.9646 | 0.351 | 20.96 | -0.0001 [-0.0005, 0.0004] | -0.0068 [-0.0088, -0.0050] | 0.9579 |
+| 28 | 0.9646 | 0.349 | 22.01 | -0.0009 [-0.0014, -0.0002] | -0.0064 [-0.0081, -0.0048] | 0.9582 |
+| 29 | 0.9648 | 0.343 | 21.41 | -0.0004 [-0.0010, 0.0002] | -0.0063 [-0.0084, -0.0043] | 0.9585 |
+| 30 | 0.9590 | 0.320 | 23.17 | -0.0005 [-0.0011, 0.0000] | -0.0070 [-0.0089, -0.0052] | 0.9520 |
+| 31 | 0.9635 | 0.368 | 19.83 | -0.0006 [-0.0012, 0.0000] | -0.0075 [-0.0097, -0.0052] | 0.9560 |
+Findings: (i) S-NEM's AUC is stable (0.959-0.965) across all seven days, with no decline as the personas age (0-7 days after the freeze); the dip on 30 May affects every model equally (activity-only 0.952). (ii) The resonance gain is present every day (+0.005 to +0.0075 AUC). (iii) The tie with the learned logistic model holds every day (difference -0.0001 to -0.0019, only day 25 and 28 exclude zero). Not tested: a full rolling origin (persona rebuilt on another cut-off date, which requires re-encoding); stated as a limitation.
