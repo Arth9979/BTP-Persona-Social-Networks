@@ -420,3 +420,8 @@ The first MLP run (weighted fit) failed to train (AUC 0.67-0.83): invalid, not r
 ## 25. PolitiFact persona screen (`pfvar`; `results/sem2_persona_variants_PolitiFact.json`)
 Within-activity cosine AUC, calibration / evaluation: base MiniLM 0.834 / 0.657; MPNet 0.835 / 0.643; MPNet + smoothing 0.821 / 0.646; MiniLM + smoothing 0.5 0.831 / 0.660; others 0.78-0.83 / 0.636-0.651 (78 / 77 cascades, intervals +-0.06).
 No recipe differs from the original beyond noise; smoothing and the stronger encoder, which helped BuzzFeed, do nothing for PolitiFact. Decision (no evidence to change): keep the MiniLM persona for PolitiFact. The recipe choice is therefore dataset-specific and must be stated.
+
+## 26. MLP baseline, refit (Kaggle `mlpreddit`, `mlpnews`; `results/sem2_mlp_{reddit,news}_seed42.json`)
+MLP (128, 64) on the six scalar features plus the 384 persona x meme products, trained unweighted on the sampled rows and prior-corrected by the weight ratio (the weighted fit of section 24 did not train).
+Reddit: AUC 0.9450 vs S-NEM 0.9620 (difference -0.0170 [-0.0195, -0.0145]), Recall@100 0.276 vs 0.353, log-loss 22.32 vs 21.32. News: AUC 0.9374 vs 0.9510 (-0.0136 [-0.0162, -0.0111]), Recall@100 0.323 vs 0.392, log-loss 29.87 vs 27.84.
+Single run, untuned (no hyper-parameter search): treat as "an untuned neural baseline", not a ceiling. Combined with section 24: on ranking S-NEM >= logistic ~ GBDT > MLP; on log-loss GBDT is best.

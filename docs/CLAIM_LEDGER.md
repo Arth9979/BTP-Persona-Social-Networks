@@ -73,3 +73,6 @@ Status: **KEEP** = supported as stated; **NARROW** = keep with the stated limit;
 
 ## Addendum (BuzzFeed persona, RESULTS_LOG section 22)
 BuzzFeed with MPNet + neighbour-smoothed personas (selected on calibration cascades): AUC 0.776-0.781 over 3 calibrations vs activity-only 0.7605 and resonance-off 0.7605; the earlier 0.744-0.759 (MiniLM persona) should be reported as the baseline persona. Use the paired bootstrap before claiming a significant gain over activity-only. Delay test (section 21) is inconclusive by construction; keep the seven-state claim exploratory.
+
+## Addendum 2 (learned baselines, RESULTS_LOG 24-26)
+S-NEM vs learned models (paired): GBDT AUC -0.0015 to -0.0020 (S-NEM better, small; GBDT has better log-loss), logistic ties, untuned MLP -0.014 to -0.017. Say: "matches or marginally exceeds"; never "outperforms logistic". PolitiFact persona: no variant helps; BuzzFeed's MPNet+smoothing is dataset-specific (log 22, 25). PolitiFact paired gap over activity-only is significant in 4/5 calibrations (log 23).

@@ -1,0 +1,36 @@
+[{"stream_name":"stdout","time":3.208134044,"data":"$ benchmarks/final_compare.py --bundle-dir /kaggle/input/notebooks/arth99/snem-news-eval/bundle --params /kaggle/working/repo/results/calibrated_cascade_results.params.json --logit-neg 300 --n-eval 2000 --learners --n-calib 1000 --theta 0.9 --alpha 5 --cw 0 --scale 0.5 --seed 42 --output /kaggle/working/results/n42.json\n"}
+,{"stream_name":"stdout","time":1715.443027474,"data":"exit 0\n"}
+,{"stream_name":"stdout","time":1715.443680314,"data":"===== /kaggle/working/results/job_0_6258.log\n"}
+,{"stream_name":"stdout","time":1715.444065139,"data":"_loss=27.8447 auc=0.9510 ap=0.0613 recall_at_k=0.3917 (248s)\n"}
+,{"stream_name":"stdout","time":1715.44408015,"data":"S-NEM alpha=0: log_loss=28.0785 auc=0.9407 ap=0.0525 recall_at_k=0.3586\n"}
+,{"stream_name":"stdout","time":1715.444091018,"data":"    fitted Logistic: activity + community rate: 303897 rows, ridge=0.001 (1s)\n"}
+,{"stream_name":"stdout","time":1715.444097136,"data":"    fitted Logistic: + content similarity: 303897 rows, ridge=0.001 (1s)\n"}
+,{"stream_name":"stdout","time":1715.444104461,"data":"    fitted Logistic: + prior replies (all features): 303897 rows, ridge=0.001 (1s)\n"}
+,{"stream_name":"stdout","time":1715.444109917,"data":"      ridge=1        held-out loss=5125.42\n"}
+,{"stream_name":"stdout","time":1715.444115319,"data":"      ridge=10       held-out loss=5122.97\n"}
+,{"stream_name":"stdout","time":1715.444120383,"data":"      ridge=100      held-out loss=5104.87\n"}
+,{"stream_name":"stdout","time":1715.444125231,"data":"      ridge=1000     held-out loss=5095.95\n"}
+,{"stream_name":"stdout","time":1715.444130278,"data":"      ridge=10000    held-out loss=5457.22\n"}
+,{"stream_name":"stdout","time":1715.444135423,"data":"    fitted Logistic: + learned resonance: 303897 rows, ridge=1000 (151s)\n"}
+,{"stream_name":"stdout","time":1715.444141088,"data":"Logistic: activity + community rate: log_loss=28.1367 auc=0.9433 ap=0.0521 recall_at_k=0.3589\n"}
+,{"stream_name":"stdout","time":1715.44414671,"data":"Logistic: + content similarity: log_loss=27.7361 auc=0.9509 ap=0.0600 recall_at_k=0.3843\n"}
+,{"stream_name":"stdout","time":1715.444153066,"data":"Logistic: + prior replies (all features): log_loss=27.6605 auc=0.9509 ap=0.0603 recall_at_k=0.3880\n"}
+,{"stream_name":"stdout","time":1715.44415896,"data":"Logistic: + learned resonance: log_loss=28.2670 auc=0.9465 ap=0.0595 recall_at_k=0.3692\n"}
+,{"stream_name":"stdout","time":1715.444164703,"data":"    mlp: 7 epochs, 303897 rows, log weight ratio 4.20\n"}
+,{"stream_name":"stdout","time":1715.44416994,"data":"MLP (+ resonance products): log_loss=29.8735 auc=0.9374 ap=0.0480 recall_at_k=0.3225\n"}
+,{"stream_name":"stdout","time":1715.444174971,"data":"S-NEM + feed (re-tuned) {'log_loss': 27.8447, 'auc': 0.951, 'ap': 0.0613, 'recall_at_k': 0.3917} {}\n"}
+,{"stream_name":"stdout","time":1715.444180699,"data":"S-NEM + feed, resonance off {'log_loss': 28.0785, 'auc': 0.9407, 'ap': 0.0525, 'recall_at_k': 0.3586} {'log_loss': [0.2338, 0.0223, 0.3941], 'auc': [-0.0103, -0.0126, -0.0082], 'ap': [-0.0088, -0.0119, -0.0061], 'recall_at_k': [-0.0331, -0.0424, -0.0242]}\n"}
+,{"stream_name":"stdout","time":1715.444189699,"data":"Logistic: activity + community rate {'log_loss': 28.1367, 'auc': 0.9433, 'ap': 0.0521, 'recall_at_k': 0.3589} {'log_loss': [0.292, 0.0341, 0.5047], 'auc': [-0.0077, -0.01, -0.0056], 'ap': [-0.0092, -0.0124, -0.0064], 'recall_at_k': [-0.0328, -0.0419, -0.0241]}\n"}
+,{"stream_name":"stdout","time":1715.444195892,"data":"Logistic: + content similarity {'log_loss': 27.7361, 'auc': 0.9509, 'ap': 0.06, 'recall_at_k': 0.3843} {'log_loss': [-0.1086, -0.4154, 0.1249], 'auc': [-0.0002, -0.001, 0.0005], 'ap': [-0.0013, -0.0031, 0.0003], 'recall_at_k': [-0.0074, -0.0132, -0.0014]}\n"}
+,{"stream_name":"stdout","time":1715.444202476,"data":"Logistic: + prior replies (all features) {'log_loss': 27.6605, 'auc': 0.9509, 'ap': 0.0603, 'recall_at_k': 0.388} {'log_loss': [-0.1842, -0.493, 0.047], 'auc': [-0.0001, -0.0009, 0.0006], 'ap': [-0.001, -0.0034, 0.0011], 'recall_at_k': [-0.0037, -0.0103, 0.0028]}\n"}
+,{"stream_name":"stdout","time":1715.444232135,"data":"Logistic: + learned resonance {'log_loss': 28.267, 'auc': 0.9465, 'ap': 0.0595, 'recall_at_k': 0.3692} {'log_loss': [0.4223, 0.2183, 0.6173], 'auc': [-0.0045, -0.0062, -0.003], 'ap': [-0.0018, -0.0058, 0.002], 'recall_at_k': [-0.0225, -0.0338, -0.012]}\n"}
+,{"stream_name":"stdout","time":1715.444238139,"data":"MLP (+ resonance products) {'log_loss': 29.8735, 'auc': 0.9374, 'ap': 0.048, 'recall_at_k': 0.3225} {'log_loss': [2.0288, 1.7151, 2.3475], 'auc': [-0.0136, -0.0162, -0.0111], 'ap': [-0.0133, -0.0182, -0.009], 'recall_at_k': [-0.0692, -0.0829, -0.0553]}\n"}
+,{"stream_name":"stdout","time":1715.444243088,"data":"Subreddit activity only {'auc': 0.9407, 'ap': 0.0525, 'recall_at_k': 0.3586} {'auc': [-0.0103, -0.0126, -0.0082], 'ap': [-0.0088, -0.0119, -0.0061], 'recall_at_k': [-0.0331, -0.0423, -0.0243]}\n"}
+,{"stream_name":"stdout","time":1715.444248,"data":"\n"}
+,{"stream_name":"stderr","time":1718.441839138,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1718.441895053,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1718.809899791,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1718.809953078,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1720.928750813,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1722.312969202,"data":"[NbConvertApp] Writing 340148 bytes to __results__.html\n"}
+]
