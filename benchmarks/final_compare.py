@@ -30,13 +30,20 @@ def main():
     ap.add_argument('--logit-neg', type=int, default=300)
     ap.add_argument('--learners', action='store_true', help='also fit GBDT and MLP baselines')
     ap.add_argument('--skip-snem', action='store_true')
+    ap.add_argument('--eval-day', type=int, default=0, help='evaluate only cascades started on this May-2015 day (1-31); calibration cascades then exclude that day')
     a = ap.parse_args()
     data = cs.Bundle(a.bundle_dir)
     base = json.load(open(a.params))['snem_feed']['config']
     cfg = {**base, 'beta_feed': base['beta_feed'] * a.scale, 'theta': a.theta, 'alpha': a.alpha, 'community_weight': a.cw}
     is_cal = data.c_t0 < cs.SPLIT_UTC
-    calib = cs._stream(a.seed, 7).permutation(np.where(is_cal)[0])[:a.n_calib]
-    evalc = cs._stream(a.seed, 1).permutation(np.where(~is_cal)[0])[:a.n_eval]
+    if a.eval_day:
+        d0 = 1430438400 + (a.eval_day - 1) * 86400          # 1 May 2015 00:00 UTC
+        on_day = (data.c_t0 >= d0) & (data.c_t0 < d0 + 86400)
+        calib = cs._stream(a.seed, 7).permutation(np.where(is_cal & ~on_day)[0])[:a.n_calib]
+        evalc = cs._stream(a.seed, 1).permutation(np.where(on_day)[0])[:a.n_eval]
+    else:
+        calib = cs._stream(a.seed, 7).permutation(np.where(is_cal)[0])[:a.n_calib]
+        evalc = cs._stream(a.seed, 1).permutation(np.where(~is_cal)[0])[:a.n_eval]
     log = lambda s: print(s, flush=True)
     per = {}
     runner = cs.SnemRunner(data, {**cs.SNEM_ORIGINAL, 'beta_feed': 0.0})

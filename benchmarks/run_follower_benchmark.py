@@ -65,7 +65,13 @@ def main():
     ap.add_argument('--calib-sims', type=int, default=20)
     ap.add_argument('--steps', type=int, default=100)
     ap.add_argument('--seed', type=int, default=42)
+    ap.add_argument('--random-start', type=int, default=0,
+                    help='K > 0: start the coordinate descent from a random grid point (seed K) instead of SNEM_START')
     a = ap.parse_args()
+    if a.random_start:
+        rs = cs.np.random.default_rng(a.random_start)
+        cs.SNEM_START = {**cs.SNEM_START, **{k: float(rs.choice(v)) for k, v in grid.items() if k in cs.SNEM_START}}
+        print('random start', a.random_start, cs.SNEM_START, flush=True)
     os.makedirs(os.path.dirname(os.path.abspath(a.output)), exist_ok=True)
     ckpt = os.path.splitext(a.output)[0] + '.params.json'
     params = json.load(open(ckpt)) if os.path.exists(ckpt) else None
