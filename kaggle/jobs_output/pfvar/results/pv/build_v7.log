@@ -1,0 +1,32 @@
+PolitiFact: 240 articles, 120 with text, 23865 users, 32791 shares, 574744 follow links
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2082.90it/s]
+graph: 3428 users with a persona, 18002 directed edges (undirected follow links in both directions)
+{
+ "subreddits": [
+  "PolitiFact"
+ ],
+ "min_size": 2,
+ "n_cascades": 155,
+ "model": "sentence-transformers/all-mpnet-base-v2",
+ "platform": "PolitiFact",
+ "articles": {
+  "with_text": 120,
+  "train": 60,
+  "calibration": 30,
+  "evaluation": 30
+ },
+ "seeds_per_article": 3,
+ "graph": {
+  "users": 3428,
+  "directed_edges": 18002
+ },
+ "cascade_size_in_graph": {
+  "mean": 31.129032258064516,
+  "median": 18.0
+ },
+ "tie_check": {
+  "sharers_with_follow_tie_to_another_sharer": 0.021534196304538993,
+  "random_graph_users_with_tie_to_a_sharer": 0.027083125220521177
+ }
+}

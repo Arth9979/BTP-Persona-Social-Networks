@@ -40,22 +40,22 @@ class Learned:
             self.m.fit(X, y, sample_weight=w)
             log(f'    {self.kind}: {self.m.n_iter_} trees, {len(y)} rows')
         else:
+            # unweighted fit on the sampled rows, then prior correction of the logit by the
+            # weight ratio (a weighted MLP with weights ~500 on negatives does not train)
             self.m = MLPClassifier(hidden_layer_sizes=(128, 64), alpha=1e-3, batch_size=2048,
                                    early_stopping=True, n_iter_no_change=4, max_iter=25,
                                    random_state=seed)
-            # MLPClassifier takes weights from sklearn >= 1.7; resample as a fallback
-            try:
-                self.m.fit(X, y, sample_weight=w)
-            except TypeError:
-                p = w / w.sum()
-                pick = rng.choice(len(y), size=min(len(y), 400_000), p=p)
-                self.m.fit(X[pick], y[pick])
-            log(f'    mlp: {self.m.n_iter_} epochs, {len(y)} rows')
+            self.m.fit(X, y)
+            self.logW = float(np.log(w[y == 0].mean() / w[y == 1].mean()))
+            log(f'    mlp: {self.m.n_iter_} epochs, {len(y)} rows, log weight ratio {self.logW:.2f}')
         return self
 
     def predict(self, c):
         X = ((self.lg.features(c) - self.mu) / self.sd).astype(np.float32)
         p = self.m.predict_proba(X)[:, 1]
+        if self.kind == 'mlp_rich':
+            p = np.clip(p, 1e-9, 1 - 1e-9)
+            p = 1.0 / (1.0 + np.exp(-(np.log(p / (1 - p)) - self.logW)))
         p[self.data.c_root[c]] = 1.0
         return p
 
@@ -66,4 +66,6 @@ LEARNERS = [('GBDT (scalar features)', 'gbdt_scalar'),
 
 
 def fit_learners(data, cascades, cw, n_neg, seed, log):
-    return [(name, Learned(data, kind, cw).fit(cascades, n_neg, seed, log)) for name, kind in LEARNERS]
+    import os
+    only = os.environ.get('LEARNERS_ONLY', '')
+    return [(name, Learned(data, kind, cw).fit(cascades, n_neg, seed, log)) for name, kind in LEARNERS if only in kind]

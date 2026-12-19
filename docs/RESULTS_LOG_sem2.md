@@ -404,3 +404,19 @@ Activity-only minus S-NEM + feed, AUC, paired cascade bootstrap (negative = S-NE
 - BuzzFeed, MPNet persona (136 cascades): -0.0151 [-0.031, +0.0008] (seed 1), -0.0205 [-0.032, -0.0087] (seed 2), -0.0205 [-0.032, -0.0087] (seed 42): better in two of three, borderline in the third.
 - BuzzFeed, MiniLM persona: +0.001, +0.017, +0.005 (activity-only equal or better).
 The earlier statement that the PolitiFact gap over activity-only is not significant was based on unpaired intervals and is withdrawn for the four good calibrations. AP is not different on either platform; BuzzFeed log-loss is better with resonance off (279.7 vs 285.7).
+
+## 24. Stronger learned baselines: gradient-boosted trees (Kaggle `learners`, `learnersnews`; `results/sem2_learners_{reddit_seed42,reddit_seed43,news_seed42}.json`)
+Same training rows/weights and features as the logistic baselines; 1,500 (news 1,000) calibration cascades, 2,000 evaluation cascades; HistGradientBoosting (300/150 trees, early stopping). Paired bootstrap (model minus S-NEM).
+| | Reddit s42 AUC / R@100 / log-loss | Reddit s43 | News s42 |
+|---|---|---|---|
+| S-NEM + feed | 0.9620 / 0.353 / 21.32 | 0.9643 / 0.346 / 21.54 | 0.9510 / 0.392 / 27.84 |
+| Logistic (all features) | 0.9609 / 0.335 / 21.22 | 0.9637 / 0.345 / 21.46 | 0.9509 / 0.388 / 27.66 |
+| GBDT (scalar features) | 0.9603 / 0.323 / 20.89 | 0.9622 / 0.333 / 21.16 | 0.9495 / 0.387 / 27.46 |
+| GBDT (+ resonance products) | 0.9583 / 0.320 / 21.10 | 0.9583 / 0.319 / 21.35 | 0.9478 / 0.379 / 27.97 |
+GBDT AUC minus S-NEM: -0.0017 [-0.0029, -0.0006], -0.0020 [-0.0032, -0.0009] (Reddit), -0.0015 [-0.0030, -0.0002] (news); Recall@100 -0.030 / -0.014 / -0.004.
+Reading: trees do not beat S-NEM on ranking (S-NEM marginally better, small); trees have the best log-loss (about 0.3-0.4 below S-NEM), i.e. they are better calibrated in probability. Paper line: "S-NEM matches or marginally exceeds gradient-boosted trees and logistic models on ranking; trees are better calibrated".
+The first MLP run (weighted fit) failed to train (AUC 0.67-0.83): invalid, not reported; refit with prior correction (jobs `mlpreddit`, `mlpnews`).
+
+## 25. PolitiFact persona screen (`pfvar`; `results/sem2_persona_variants_PolitiFact.json`)
+Within-activity cosine AUC, calibration / evaluation: base MiniLM 0.834 / 0.657; MPNet 0.835 / 0.643; MPNet + smoothing 0.821 / 0.646; MiniLM + smoothing 0.5 0.831 / 0.660; others 0.78-0.83 / 0.636-0.651 (78 / 77 cascades, intervals +-0.06).
+No recipe differs from the original beyond noise; smoothing and the stronger encoder, which helped BuzzFeed, do nothing for PolitiFact. Decision (no evidence to change): keep the MiniLM persona for PolitiFact. The recipe choice is therefore dataset-specific and must be stated.
