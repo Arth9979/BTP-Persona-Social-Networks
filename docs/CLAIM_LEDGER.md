@@ -76,3 +76,6 @@ BuzzFeed with MPNet + neighbour-smoothed personas (selected on calibration casca
 
 ## Addendum 2 (learned baselines, RESULTS_LOG 24-26)
 S-NEM vs learned models (paired): GBDT AUC -0.0015 to -0.0020 (S-NEM better, small; GBDT has better log-loss), logistic ties, untuned MLP -0.014 to -0.017. Say: "matches or marginally exceeds"; never "outperforms logistic". PolitiFact persona: no variant helps; BuzzFeed's MPNet+smoothing is dataset-specific (log 22, 25). PolitiFact paired gap over activity-only is significant in 4/5 calibrations (log 23).
+
+## Addendum 3 (multi-start and temporal, RESULTS_LOG 27-29)
+Follower graphs: report the run selected by lowest calibration log-loss, plus the range over calibrations (PolitiFact AUC 0.68-0.78 over 13 calibrations, selected 0.747 vs activity-only 0.725; BuzzFeed-MPNet 0.762-0.788 over 7, selected 0.776 vs 0.7605). Do not quote the single best calibration. Reddit: S-NEM AUC is stable across 25-31 May (0.959-0.965), resonance gain +0.005-0.0075 every day, tie with logistic on every day; full rolling-origin persona rebuild not tested (limitation).

@@ -454,3 +454,14 @@ Final Reddit settings, personas frozen at 24 May. Each day is evaluated separate
 | 30 | 0.9590 | 0.320 | 23.17 | -0.0005 [-0.0011, 0.0000] | -0.0070 [-0.0089, -0.0052] | 0.9520 |
 | 31 | 0.9635 | 0.368 | 19.83 | -0.0006 [-0.0012, 0.0000] | -0.0075 [-0.0097, -0.0052] | 0.9560 |
 Findings: (i) S-NEM's AUC is stable (0.959-0.965) across all seven days, with no decline as the personas age (0-7 days after the freeze); the dip on 30 May affects every model equally (activity-only 0.952). (ii) The resonance gain is present every day (+0.005 to +0.0075 AUC). (iii) The tie with the learned logistic model holds every day (difference -0.0001 to -0.0019, only day 25 and 28 exclude zero). Not tested: a full rolling origin (persona rebuilt on another cut-off date, which requires re-encoding); stated as a limitation.
+
+## 29. Multi-start calibration, BuzzFeed with the MPNet + smoothed persona (Kaggle `msbf`; `results/multistart/ms_BuzzFeed_start{0..3}.json`)
+Same bundle and Monte-Carlo seed (7); default start plus 3 random starts. Sorted by calibration log-loss:
+| start | calib log-loss | eval AUC | AP | eval log-loss | activity-only minus S-NEM, AUC | beta_feed / theta / alpha / audience power / c_w / beta_0 |
+|---|---|---|---|---|---|---|
+| 1 | 233.6 | 0.7756 | 0.102 | 291.5 | -0.0151 | 0.13 / 0.7 / 10 / 1.5 / 0 / 0 |
+| 3 | 235.3 | 0.7878 | 0.080 | 280.8 | -0.0273 | 0.13 / 0.7 / 2 / 1.5 / 0 / 0.003 |
+| 0 (default) | 237.1 | 0.7801 | 0.082 | 282.8 | -0.0196 | 0.10 / 0.7 / 5 / 1.5 / 0.3 / 0 |
+| 2 | 245.5 | 0.7622 | 0.073 | 299.5 | -0.0017 | 0.10 / 0.4 / 2 / 1.5 / 0.3 / 0.003 |
+The rule (lowest calibration log-loss) selects start 1: AUC 0.7756, 0.015 above activity-only (0.7605). AUC range over starts 0.762-0.788; every start is at or above activity-only; the worst calibration (loss 245.5) gives the smallest gain (+0.002), the best three give +0.015 to +0.027. Together with the three earlier MPNet calibrations (0.776-0.781) there are 7 calibrations, AUC 0.762-0.788 (median 0.78), all >= activity-only. Network rate beta_0 is near 0 in the selected settings, as before.
+Takeaway for both follower graphs: calibration is start- and noise-dependent (spread 0.03 AUC on BuzzFeed, 0.09 on PolitiFact) but the selected-by-rule run is above activity-only on both; report the selected run plus the range.
